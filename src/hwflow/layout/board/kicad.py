@@ -17,9 +17,19 @@ def cli() -> str:
     raise FileNotFoundError("kicad-cli not found; set KICAD_CLI")
 
 
-def _run(args: list[str], timeout=600) -> subprocess.CompletedProcess:
-    # subprocess environment: the parent environment passes through to kicad-cli on purpose
+def _env() -> dict[str, str]:
+    """The kicad-cli environment: the parent environment passes through on purpose. KICAD10_3DMODEL_DIR (where the
+    footprints' `${KICAD10_3DMODEL_DIR}/...step` models are read for the GLB and the render) defaults to `3dmodels/` in
+    the KiCad share that hwflow found, unless the environment already sets it."""
     env = dict(os.environ, LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8", LANGUAGE="en")
+    share = get_settings().paths.kicad_share
+    if "KICAD10_3DMODEL_DIR" not in env and share and (Path(share) / "3dmodels").is_dir():
+        env["KICAD10_3DMODEL_DIR"] = str(Path(share) / "3dmodels")
+    return env
+
+
+def _run(args: list[str], timeout=600) -> subprocess.CompletedProcess:
+    env = _env()
     return subprocess.run([cli()] + args, capture_output=True, text=True, timeout=timeout, env=env)
 
 
@@ -131,7 +141,35 @@ def drc(pcb: Path, refill=True, parity=False, keepout_strict: bool | None = None
     return res
 
 
+# Per-layer PCB SVGs for a toggleable layer view: (output key, kicad layer, file). Every file uses the board-area page,
+# so they stack exactly. Inner copper is exported only when the board has the layer.
+PCB_LAYER_SVGS = (("pcb_layer_f_cu", "F.Cu", "pcb_F_Cu.svg"), ("pcb_layer_in1_cu", "In1.Cu", "pcb_In1_Cu.svg"),
+                  ("pcb_layer_in2_cu", "In2.Cu", "pcb_In2_Cu.svg"), ("pcb_layer_b_cu", "B.Cu", "pcb_B_Cu.svg"),
+                  ("pcb_layer_f_silk", "F.SilkS", "pcb_F_SilkS.svg"), ("pcb_layer_b_silk", "B.SilkS", "pcb_B_SilkS.svg"),
+                  ("pcb_layer_edge", "Edge.Cuts", "pcb_Edge_Cuts.svg"))
+GLB_MAX_BYTES = 10_000_000  # a richer GLB above this is exported again with the plain content (browser download and parse)
+
+
+def _board_layers(pcb: Path) -> set[str]:
+    """The layer names of the board's `(layers ...)` table (inner copper only when the board has it)."""
+    import re
+    head = Path(pcb).read_text(errors="replace")
+    m = re.search(r"\(layers\s(.*?)\n\t\)", head, re.S)
+    return set(re.findall(r'\(\d+\s+"([^"]+)"', m.group(1) if m else head[:4000]))
+
+
+def _glb_steps(pcb: Path, glb: Path, rich: bool) -> list[str]:
+    """kicad-cli export of the 3D view: board and component models (`--subst-models`: STEP where a VRML has one), no
+    tracks or zones; `rich` adds silkscreen and soldermask faces (measured 7 MB against 4 MB on a 300 x 200 mm board)."""
+    return ["pcb", "export", "glb", "--force", "--subst-models"] + (
+        ["--include-silkscreen", "--include-soldermask"] if rich else []) + ["-o", str(glb), str(pcb)]
+
+
 def export_fab(pcb: Path, sch: Path | None, outdir: Path) -> list[str]:
+    """Gerbers, positions, SVGs, schematic and 3D views of the board into `outdir`. Returns one message per step,
+    `<command>: ok` or `<command>: FAILED ...`. The viewer files (3D PNG, GLB, per-layer SVGs) are optional: a step of
+    them that fails ends `optional, not produced: ...` instead (no OpenGL on the worker, a missing 3D model), and the
+    stage still passes; the build report lists them."""
     outdir.mkdir(parents=True, exist_ok=True)
     g = outdir / "gerbers"
     g.mkdir(exist_ok=True)
@@ -143,16 +181,41 @@ def export_fab(pcb: Path, sch: Path | None, outdir: Path) -> list[str]:
          "--exclude-drawing-sheet", "-o", str(outdir / "pcb.svg"), str(pcb)],
         ["pcb", "export", "svg", "--mode-single", "--layers", "B.Cu,B.SilkS,Edge.Cuts", "--page-size-mode", "2",
          "--mirror", "--exclude-drawing-sheet", "-o", str(outdir / "pcb_bottom.svg"), str(pcb)],
-        ["pcb", "render", "--output", str(outdir / "pcb_3d_top.png"), "--width", "1600", "--height", "1200",
-         "--quality", "basic", str(pcb)],
     ]
     if sch:
+        # --no-background-color: a transparent sheet, so the viewer's own background shows
         steps += [["sch", "export", "pdf", "-o", str(outdir / "schematic.pdf"), str(sch)],
-                  ["sch", "export", "svg", "--exclude-drawing-sheet", "-o", str(outdir) + "/", str(sch)]]
+                  ["sch", "export", "svg", "--exclude-drawing-sheet", "--no-background-color", "-o", str(outdir) + "/",
+                   str(sch)]]
     msgs = []
     for s in steps:
         p = _run(s)
         msgs.append(f"{' '.join(s[:3])}: {'ok' if p.returncode == 0 else 'FAILED ' + (p.stderr or p.stdout)[-300:]}")
+
+    def optional(args: list[str], out: Path, label: str) -> bool:
+        out.unlink(missing_ok=True)
+        try:
+            p = _run(args)
+            err = "" if p.returncode == 0 and out.is_file() else (p.stderr or p.stdout or "no file written")[-300:]
+        except Exception as e:  # noqa: BLE001 - a viewer file never fails the build (timeout, tool missing)
+            err = f"{type(e).__name__}: {str(e)[-250:]}"
+        msgs.append(f"{label}: " + ("ok" if not err else "optional, not produced: " + err))
+        return not err
+
+    optional(["pcb", "render", "--output", str(outdir / "pcb_3d_top.png"), "--width", "1600", "--height", "1200",
+              "--quality", "basic", str(pcb)], outdir / "pcb_3d_top.png", "pcb render")
+    glb = outdir / "pcb.glb"
+    if optional(_glb_steps(pcb, glb, True), glb, "pcb export glb") and glb.stat().st_size > GLB_MAX_BYTES:
+        optional(_glb_steps(pcb, glb, False), glb, "pcb export glb (plain, rich one over the size cap)")
+    have = _board_layers(pcb)
+    for _, layer, fname in PCB_LAYER_SVGS:
+        if layer in have:
+            optional(["pcb", "export", "svg", "--mode-single", "--layers", layer, "--page-size-mode", "2",
+                      "--exclude-drawing-sheet", "-o", str(outdir / fname), str(pcb)], outdir / fname,
+                     f"pcb export svg {layer}")
+    one = outdir / f"{Path(sch).stem}.svg" if sch else None   # one sheet, always: hwflow writes no sub-sheets
+    if one is not None and one.is_file():
+        one.replace(outdir / "schematic.svg")
     return msgs
 
 

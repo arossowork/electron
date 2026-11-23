@@ -259,6 +259,8 @@ def write_report(d: Design, history: bool = False) -> str:
         L.append(f"- fab outputs{st('fab')}: {'OK' if s['fab']['ok'] else 'FAIL'} (build/fab)")
         if s["fab"].get("bottom"):
             L.append(f"  - bottom side (positions.csv, cpl.csv): {', '.join(s['fab']['bottom'])}")
+        for w in s["fab"].get("warnings") or []:
+            L.append(f"  - viewer file not produced: {w}")
         if s["fab"].get("tht"):
             L.append(f"  - through-hole, not placed by SMT (THT or hand soldering): {', '.join(s['fab']['tht'])}")
     if t["total"]:

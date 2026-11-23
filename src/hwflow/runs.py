@@ -74,7 +74,12 @@ STAGE_EVENT = {"running": "stage.started", "succeeded": "stage.completed", "fail
                "skipped": "stage.skipped"}
 RUN_EVENT = {("queued", "running"): "run.started", ("running", "waiting"): "run.waiting",
              ("waiting", "running"): "run.resumed"}
-USER_VISIBLE = frozenset({"REPORT.md", "board", "fab", "manifest.json"})  # artifact.created: the last path segment
+# artifact.created: the last path segment. `fab/<key>` for the web viewers (the keys of spec.FAB_OUTPUTS) and
+# `sch/sch_nets`, the schematic's net map (hwflow.schematic.netmap)
+VIEWER_FILES = ("board_glb", "board_png", "pcb_svg", "pcb_bottom_svg", "pcb_layer_f_cu", "pcb_layer_in1_cu",
+                "pcb_layer_in2_cu", "pcb_layer_b_cu", "pcb_layer_f_silk", "pcb_layer_b_silk", "pcb_layer_edge", "sch_svg",
+                "sch_pdf", "sch_nets", "bom_csv", "cpl_csv")
+USER_VISIBLE = frozenset({"REPORT.md", "board", "fab", "manifest.json", *VIEWER_FILES})
 
 
 class InvalidTransition(Exception):

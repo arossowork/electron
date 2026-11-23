@@ -1261,4 +1261,6 @@ def stage_fab(d: Design) -> dict:
         for r in d.bom():
             w.writerow([r["value"], r["refs"], (r["footprint"] or "").split(":")[-1], r["mpn"] or "",
                         r["lcsc"] or "", r["qty"], r["unit_price_usd"] or ""])
-    return {"ok": all(m.endswith("ok") for m in msgs), "steps": msgs, "bottom": sides["bottom"], "tht": sides["tht"]}
+    skipped = [m for m in msgs if "optional, not produced" in m]   # viewer files only: they never fail the stage
+    return {"ok": all(m.endswith("ok") for m in msgs if m not in skipped), "steps": msgs, "bottom": sides["bottom"],
+            "tht": sides["tht"], "warnings": skipped}
