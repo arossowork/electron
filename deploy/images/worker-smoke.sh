@@ -16,6 +16,8 @@ fwk=$HWFLOW_ROOT/fw/framework
 t gcc -std=c11 -Wall -Wextra -Werror -O1 -I$fwk/include -I$fwk/test -o /scratch/fwk_tests $fwk/src/fwk.c $fwk/test/fwk_sim.c $fwk/test/test_fwk.c
 t /scratch/fwk_tests
 kicad-cli version
+# the 3D models of the GLB export (build arg WITH_3D_MODELS, none leaves the folder empty)
+echo "3D models: $(ls "${KICAD10_3DMODEL_DIR:?KICAD10_3DMODEL_DIR unset}" | wc -l) folders in $KICAD10_3DMODEL_DIR"
 test -f "$KRT_DIR/rust_router/grid_router.so" || { echo "KRT router binary missing"; exit 1; }
 t hwflow lib show Device:R
 t hwflow check $P
