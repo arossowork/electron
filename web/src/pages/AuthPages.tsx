@@ -2,16 +2,40 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { auth } from "../api/api";
+import { isDemo } from "../api/transport";
 import { useAuth } from "../auth";
+import { IconMark } from "../components/icons";
+import { ThemeToggle } from "../components/Shell";
 import { ErrorBox } from "../components/ui";
 
-function Frame({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * The shared frame of the auth pages: a centred card on a dot grid that fades out toward the edges, a serif headline
+ * (the italic part is the emphasized word) and an engineering-figure caption. `inline` is the variant inside the
+ * signed-in shell (accept invitation), without the full-page background and the theme toggle.
+ */
+function Frame({ title, emphasis, lede, fig, inline, children }: { title: string; emphasis?: string; lede?: string; fig: string; inline?: boolean; children: ReactNode }) {
   return (
-    <main className="narrow">
-      <div className="card">
-        <h1>{title}</h1>
+    <main className={`auth${inline ? " inline" : ""}`}>
+      {inline ? null : (
+        <div className="auth-corner">
+          <ThemeToggle />
+        </div>
+      )}
+      <div className="auth-card">
+        {inline ? null : (
+          <div className="auth-brand">
+            <IconMark />
+            hwflow
+          </div>
+        )}
+        <h1 className="display">
+          {title}
+          {emphasis ? <> <em>{emphasis}</em></> : null}
+        </h1>
+        {lede ? <p className="auth-lede">{lede}</p> : null}
         {children}
       </div>
+      <p className="auth-fig caption">{fig}</p>
     </main>
   );
 }
@@ -23,7 +47,9 @@ export function LoginPage() {
   const [pw, setPw] = useState("");
   const [err, setErr] = useState<unknown>();
   const [busy, setBusy] = useState(false);
-  if (state.status === "authed") return <Navigate to="/projects" replace />;
+  const [q] = useSearchParams();
+  // demo mode bypasses auth, so the sign-in page would always bounce; `?preview` keeps it mounted (dead code in a production build)
+  if (state.status === "authed" && !(isDemo && q.has("preview"))) return <Navigate to="/projects" replace />;
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -38,14 +64,14 @@ export function LoginPage() {
     }
   }
   return (
-    <Frame title="Sign in">
+    <Frame title="Sign" emphasis="in" lede="Back to your boards." fig="FIG. A1 · Authentication">
       <form onSubmit={submit}>
         <label htmlFor="email">E-mail</label>
         <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="password">Password</label>
         <input id="password" type="password" autoComplete="current-password" required value={pw} onChange={(e) => setPw(e.target.value)} />
         <ErrorBox error={err} />
-        <div className="row" style={{ marginTop: 12 }}>
+        <div className="row auth-actions">
           <button className="primary" disabled={busy}>
             Sign in
           </button>
@@ -87,7 +113,7 @@ export function SignupPage() {
   }
   if (sent)
     return (
-      <Frame title="Check your e-mail">
+      <Frame title="Check your" emphasis="e-mail" fig="FIG. A3 · Verification">
         <p>
           We sent a verification link to <strong>{f.email}</strong>. Open it, or paste the token below.
         </p>
@@ -95,7 +121,7 @@ export function SignupPage() {
       </Frame>
     );
   return (
-    <Frame title="Create an account">
+    <Frame title="Create an" emphasis="account" lede="One organisation, as many boards as you like." fig="FIG. A2 · Registration">
       <form onSubmit={submit}>
         <label htmlFor="s-email">E-mail</label>
         <input id="s-email" type="email" autoComplete="username" required value={f.email} onChange={set("email")} />
@@ -106,7 +132,7 @@ export function SignupPage() {
         <label htmlFor="s-tenant">Organisation</label>
         <input id="s-tenant" required value={f.tenant_name} onChange={set("tenant_name")} />
         <ErrorBox error={err} />
-        <div className="row" style={{ marginTop: 12 }}>
+        <div className="row auth-actions">
           <button className="primary" disabled={busy}>
             Sign up
           </button>
@@ -153,7 +179,7 @@ function VerifyForm({ initial = "" }: { initial?: string }) {
       <label htmlFor="token">Verification token</label>
       <input id="token" value={token} onChange={(e) => setToken(e.target.value)} required />
       <ErrorBox error={err} />
-      <div className="row" style={{ marginTop: 12 }}>
+      <div className="row auth-actions">
         <button className="primary" disabled={busy || !token}>
           Verify
         </button>
@@ -166,7 +192,7 @@ function VerifyForm({ initial = "" }: { initial?: string }) {
 export function VerifyPage() {
   const [q] = useSearchParams();
   return (
-    <Frame title="Verify your e-mail">
+    <Frame title="Verify your" emphasis="e-mail" fig="FIG. A3 · Verification">
       <VerifyForm initial={q.get("token") ?? ""} />
     </Frame>
   );
@@ -190,16 +216,15 @@ export function AcceptInvitePage() {
     }
   }
   return (
-    <div className="card narrow">
-      <h1>Accept invitation</h1>
+    <Frame title="Accept the" emphasis="invitation" lede="Join the organisation that invited you." fig="FIG. A4 · Invitation" inline>
       <form onSubmit={submit}>
         <label htmlFor="inv">Invitation token</label>
         <input id="inv" value={token} onChange={(e) => setToken(e.target.value)} required />
         <ErrorBox error={err} />
-        <div className="row" style={{ marginTop: 12 }}>
+        <div className="row auth-actions">
           <button className="primary">Join</button>
         </div>
       </form>
-    </div>
+    </Frame>
   );
 }

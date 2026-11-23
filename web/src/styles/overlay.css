@@ -1,0 +1,326 @@
+/* The overlay language shared by every canvas tab, in the main bundle so that the skeletons and empty states of the lazy
+   viewer chunks are styled before the chunk arrives. One caption (.viewer-fig), one floating toolbar (.viewer-toolbar with
+   .vgroup and .vbtn), one set of states (.canvas-empty, .canvas-skeleton, .canvas-actions). The 2D viewers, the 3D viewer
+   and the empty states all use these classes. */
+
+/* Caption, top left: "FIG. 0n · NAME" */
+.viewer-fig {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 4px 8px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.viewer-fig .viewer-retry {
+  pointer-events: auto;
+  padding: 0 6px;
+  margin-left: 4px;
+  height: 18px;
+  font-size: var(--fs-label);
+}
+.viewer-note {
+  color: var(--faint);
+}
+
+/* Toolbar, bottom centre: groups of buttons separated by a hairline; it wraps when the canvas is narrow. */
+.viewer-toolbar {
+  position: absolute;
+  z-index: 3;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+.vgroup {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-right: 4px;
+  margin-right: 1px;
+  border-right: 1px solid var(--border);
+}
+.vgroup:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+.vbtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.vbtn.ghost {
+  color: var(--muted);
+}
+.vbtn.ghost:hover:not(:disabled) {
+  color: var(--text);
+}
+.vbtn .icon {
+  width: 14px;
+  height: 14px;
+}
+.vbtn.icon-btn {
+  width: 28px;
+  padding: 0;
+}
+/* a toggle that is on (aria-pressed) */
+.vbtn[aria-pressed="true"],
+.vbtn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-ring);
+  color: var(--accent);
+}
+.zoom-readout {
+  min-width: 52px;
+  padding: 0 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focusable drawing surfaces (pan and zoom view, 3D stage, BOM table scroller, tab panel): one ring, drawn inside the box. */
+.pz-viewport:focus-visible,
+.three-stage:focus-visible,
+.bom-scroll:focus-visible,
+.canvas-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Download menu (opens upward from the toolbar) */
+.dl-menu {
+  position: relative;
+}
+.dl-pop {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 8;
+}
+.dl-item {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius-sm);
+}
+.dl-hint {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.viewer-inline-err {
+  margin: 4px 6px 2px;
+  font-size: var(--fs-small);
+  color: var(--bad);
+}
+
+/* Empty, loading and failed states: dot grid, a caption, a headline or a skeleton, one line of state. */
+.canvas-empty {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+/* covers a viewer that stays mounted underneath */
+.canvas-empty.is-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  min-height: 0;
+}
+.canvas-empty-body {
+  text-align: center;
+  max-width: 460px;
+  padding: 28px 36px;
+  background: radial-gradient(closest-side, var(--canvas) 62%, transparent);
+}
+.canvas-empty-body .display {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+.canvas-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+.canvas-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.canvas-corner {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 4px 8px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--faint);
+}
+.dot.state-running {
+  color: var(--accent);
+}
+.dot.state-failed {
+  color: var(--bad);
+}
+.dot.state-done {
+  color: var(--ok);
+}
+.dot.state-pending {
+  color: var(--faint);
+}
+
+.canvas-skeleton {
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+}
+.skeleton-sheet {
+  width: min(520px, 70%);
+  aspect-ratio: 1.6;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.skeleton-sheet span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--elevated) 25%, var(--border) 50%, var(--elevated) 75%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+.skeleton-sheet span:nth-child(2) {
+  width: 70%;
+  animation-delay: 0.15s;
+}
+.skeleton-sheet span:nth-child(3) {
+  width: 85%;
+  height: 40%;
+  animation-delay: 0.3s;
+}
+.skeleton-sheet span:nth-child(4) {
+  width: 40%;
+  animation-delay: 0.45s;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.canvas-progress {
+  position: relative;
+  width: 220px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.canvas-progress > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.15s;
+}
+.canvas-progress[data-indeterminate="true"] > span {
+  width: 38%;
+  animation: progress-slide 1.2s ease-in-out infinite;
+}
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(270%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-sheet span {
+    animation: none;
+  }
+  .canvas-progress[data-indeterminate="true"] > span {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 640px) {
+  .viewer-fig {
+    top: 10px;
+    left: 10px;
+  }
+  .viewer-toolbar {
+    bottom: 10px;
+  }
+  .vbtn-text {
+    display: none;
+  }
+  /* a button that only lost its text becomes a square icon button */
+  .vgroup .vbtn:has(> .vbtn-text) {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  .zoom-readout {
+    min-width: 44px;
+  }
+}
