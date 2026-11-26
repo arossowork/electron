@@ -444,7 +444,7 @@ Behaviour that the tile authors rely on:
 | golden model | unit tests for each operation, a token run at 2, 4 and 8 bits, cache simulator | itself, hand-computed cases, properties |
 | compute unit | self-checking bench, each operation, three precisions, random and corner cases | golden operations |
 | tile | link in, expert compute, cache hits, misses, evictions, prefetch, backpressure, three precisions; RTL and gate level | golden tile trace |
-| system | control die plus four tiles, several tokens, three precisions, skewed and uniform routing | golden tokens, golden cache counters |
+| system | control die plus four real tiles (`chip/examples/moe_ctrl/tb/tb_moe_system.v`, RTL), 8 tokens and a run of 32, allocations b2, b4, b8 and mixed, skewed and uniform routing, pf_en 0 and 1, bytes offered late on all links; 10 system mutations | golden tokens (every output byte), golden per-tile cache counters, slow-memory words and transactions, packets and bytes |
 | mutation | at least 8 deliberate bugs, each caught | |
 
 ## 11. Measurements
