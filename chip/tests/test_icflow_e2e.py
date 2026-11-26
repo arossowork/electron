@@ -80,7 +80,7 @@ def test_broken_testbench_fails_the_build_with_the_bench_verdict(tmp_path, capsy
 @requires_tools
 def test_impossible_clock_fails_sta_for_a_real_reason(tmp_path, capsys):
     p = copy("counter8", tmp_path / "counter8")
-    edit_yaml(p / "chip.yaml", lambda d: d.update(clocks=[{"port": "clk", "period_ns": 3}]))
+    edit_yaml(p / "chip.yaml", lambda d: d.update(clocks=[{"port": "clk", "period_ns": 2.5}]))
     assert main(["build", str(p)]) == 1
     st = status(p, "sky130A")
     by = {s["stage"]: s for s in st["stages"]}

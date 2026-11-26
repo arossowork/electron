@@ -233,3 +233,5 @@ Simplifications against upstream: the shapes of a pin are merged only when they 
 ## Limits of this version
 
 One clock. No macros, pads or IO placement control. Timing, DRC and LVS are the tool's defaults for the PDK. The only profile is `tinytapeout`: digital tiles (no `micro`, no analog pins, no `uses_vapwr`), the PDKs `sky130A` and `gf180mcuD`.
+
+Timing simulation (`timing: sdf`) runs on Icarus Verilog only, with the limits in "Timing simulation": icflow's own setup, hold, width and period checks replace the ones Icarus cannot run, no conditional (`COND`) checks, and on `gf180mcuD` some `xor2` delays keep the model value. The repair settings of the slew and capacitance fix (`settings.PDKS`) are measured on one design, `rv32i_core`, and checked on the four others; they are not a proof for every design, and the gates after `sta` are what catches a design they do not fit. On `gf180mcuD` with the Tiny Tapeout profile the repair settings are not applied (OpenROAD aborts with them).
