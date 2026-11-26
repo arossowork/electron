@@ -69,33 +69,72 @@ class Control:
         return out
 
 
-class TileCache:
-    """One tile's fast memory as a cache of `slots` records (note 4.4). With 2 slots this is the note's policy
-    exactly: valid bits, tags, one `mru` bit (the slot used last); `slots` > 2 uses true least-recently-used."""
+POLICIES = ("lru", "lfu", "lfu_age", "perlayer")
 
-    def __init__(self, slots=S):
-        self.slots = slots
+
+class TileCache:
+    """One tile's fast memory as a cache of `slots` records (note 4.4). Policy `lru`: the note's rule, with 2 slots one
+    `mru` bit; `slots` > 2 uses true least-recently-used. The other policies (decision B of the note):
+
+    - `lfu`: a counter per record n (8 bits, saturating at 255), counted at every ACT of that record (hit or miss), never
+      by PREFETCH, kept while the record is not resident, cleared by `config`. The victim is the lowest-numbered
+      invalid slot, else the resident record with the lowest counter, a tie going to the least recently used of the tied.
+    - `lfu_age`: as `lfu`, but when an increment would pass 255 every counter is halved first (rounding down).
+    - `perlayer`: slot s serves layer s*layers//slots (needs slots % layers == 0); inside a partition the rule is `lru`.
+
+    The counter of an ACT is incremented when the ACT arrives, before the lookup (so before the victim is chosen)."""
+
+    def __init__(self, slots=S, policy="lru", layers=L, per_layer=N // T):
+        if policy not in POLICIES:
+            raise ValueError(f"policy {policy!r}: expected one of {POLICIES}")
+        if policy == "perlayer" and slots % layers:
+            raise ValueError(f"policy perlayer needs the slot count ({slots}) to be a multiple of the layers ({layers})")
+        self.slots, self.policy, self.layers, self.per_layer = slots, policy, layers, per_layer
         self.config()
 
     def config(self):
-        """CONFIG: clear all valid bits and reset the recency (mru = 0)."""
+        """CONFIG: clear all valid bits and the use counters, reset the recency (mru = 0)."""
         self.tag = [None] * self.slots
-        self.age = list(range(self.slots))      # slot order, least recently used first (tie-free: stamps)
+        self.age = list(range(self.slots))      # slot order, least recently used first
+        self.count = {}
 
     def _touch(self, slot):
         self.age.remove(slot)
         self.age.append(slot)
 
-    def lookup(self, n):
-        """The lookup shared by ACT and PREFETCH. Returns (hit, slot, evicted_tag): on a miss the victim is the
-        lowest-numbered invalid slot, else the least recently used valid slot; the record is loaded into it (the
-        caller counts the load), the tag is set and the victim becomes the most recently used."""
+    def _bump(self, n):
+        c = self.count.get(n, 0)
+        if c == 255:
+            if self.policy != "lfu_age":
+                return                          # lfu: saturated
+            self.count = {k: v >> 1 for k, v in self.count.items()}
+            c = self.count[n]
+        self.count[n] = c + 1
+
+    def _candidates(self, n):
+        if self.policy != "perlayer":
+            return range(self.slots)
+        layer = n // self.per_layer
+        return [s for s in range(self.slots) if s * self.layers // self.slots == layer]
+
+    def lookup(self, n, act=True):
+        """The lookup shared by ACT (`act`) and PREFETCH. Returns (hit, slot, evicted_tag): on a miss the victim is the
+        lowest-numbered invalid slot, else chosen by the policy (lru: the least recently used); the record is loaded
+        into it (the caller counts the load), the tag is set and the victim becomes the most recently used."""
+        if act and self.policy in ("lfu", "lfu_age"):
+            self._bump(n)
         for s in range(self.slots):
             if self.tag[s] == n:
                 self._touch(s)
                 return True, s, None
-        invalid = [s for s in range(self.slots) if self.tag[s] is None]
-        victim = invalid[0] if invalid else self.age[0]
+        cands = self._candidates(n)
+        invalid = [s for s in cands if self.tag[s] is None]
+        if invalid:
+            victim = invalid[0]
+        elif self.policy in ("lfu", "lfu_age"):
+            victim = min(cands, key=lambda s: (self.count.get(self.tag[s], 0), self.age.index(s)))
+        else:
+            victim = min(cands, key=self.age.index)
         evicted = self.tag[victim]
         self.tag[victim] = n
         self._touch(victim)
@@ -111,9 +150,9 @@ def _counters():
 class CacheSim:
     """Per-tile cache, counters and ordered trace for a sequence of control-to-tile messages."""
 
-    def __init__(self, tiles=T, slots=S, layers=L, experts=N):
-        self.tiles, self.slots, self.layers, self.experts = tiles, slots, layers, experts
-        self.cache = [TileCache(slots) for _ in range(tiles)]
+    def __init__(self, tiles=T, slots=S, layers=L, experts=N, policy="lru"):
+        self.tiles, self.slots, self.layers, self.experts, self.policy = tiles, slots, layers, experts, policy
+        self.cache = [TileCache(slots, policy, layers, experts // tiles) for _ in range(tiles)]
         self.bits = [8] * tiles
         self.counters = [_counters() for _ in range(tiles)]
         self.trace = [[] for _ in range(tiles)]
@@ -154,7 +193,7 @@ class CacheSim:
             self._reply(t, "ROW")
         elif m.kind in ("ACT", "PREFETCH"):
             n = tag_of(m.layer, m.expert, self.experts, self.tiles)
-            hit, slot, evicted = self.cache[t].lookup(n)
+            hit, slot, evicted = self.cache[t].lookup(n, act=m.kind == "ACT")
             if m.kind == "ACT":
                 c["acts"] += 1
                 result = "act_hit" if hit else "act_miss"
@@ -199,8 +238,8 @@ class CacheSim:
         return out
 
 
-def simulate(messages, slots=S, tiles=T, layers=L, experts=N):
-    return CacheSim(tiles, slots, layers, experts).run(messages)
+def simulate(messages, slots=S, tiles=T, layers=L, experts=N, policy="lru"):
+    return CacheSim(tiles, slots, layers, experts, policy).run(messages)
 
 
 # ---- synthetic routing traces -------------------------------------------------------------------------------------
@@ -270,9 +309,10 @@ def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, expe
     return out
 
 
-def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=False):
+def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=False,
+                    policy="lru"):
     return simulate(protocol_messages(routes, bits, prefetch, tokens, layers, experts, tiles, skip_busy), slots, tiles,
-                    layers, experts)
+                    layers, experts, policy)
 
 
 def hit_rate_table(skews=(0.0, 0.5, 1.0, 1.5, 2.0, 3.0), slots_list=(2, 3, 4), ntokens=2000, seed=1, bits=8):
