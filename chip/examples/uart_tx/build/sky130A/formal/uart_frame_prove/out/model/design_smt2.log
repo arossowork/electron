@@ -1,0 +1,73 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `uart_tx'. Setting top module to uart_tx.
+
+2.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+
+2.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Removed 0 unused modules.
+Module uart_tx directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== uart_tx ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      111 wires
+      588 wire bits
+       17 public wires
+      118 public wire bits
+        6 ports
+       13 port bits
+      122 cells
+        3   $add
+        6   $anyinit
+       12   $assert
+        3   $assume
+        1   $div
+       13   $eq
+        6   $ff
+        1   $ge
+        1   $le
+        3   $logic_and
+        3   $logic_not
+        1   $lt
+        1   $mod
+       56   $mux
+        2   $not
+        5   $pmux
+        1   $reduce_bool
+        1   $reduce_or
+        1   $shiftx
+        1   $shr
+        1   $sub
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module uart_tx.
+
+End of script. Logfile hash: e02f57b84a, time: 0.04s, user: 0.04s, system: 0.01s, MEM: 39.76 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 61% 2x write_smt2 (0 sec), 24% 2x read_rtlil (0 sec), ...

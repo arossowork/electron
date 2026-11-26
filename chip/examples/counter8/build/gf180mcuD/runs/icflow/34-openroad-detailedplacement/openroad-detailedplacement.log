@@ -1,0 +1,111 @@
++ define_corners nom_tt_025C_5v00
+Reading timing models for corner nom_tt_025C_5v00…
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz
+Reading OpenROAD database at '/work/runs/icflow/32-openroad-repairdesignpostgpl/counter8.odb'…
++ read_db /work/runs/icflow/32-openroad-repairdesignpostgpl/counter8.odb
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Thu Nov 26 18:44:00 2026
+###############################################################################
+current_design counter8
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 20.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {en}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[0]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[1]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[2]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[7]}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0729 [get_ports {count[7]}]
+set_load -pin_load 0.0729 [get_ports {count[6]}]
+set_load -pin_load 0.0729 [get_ports {count[5]}]
+set_load -pin_load 0.0729 [get_ports {count[4]}]
+set_load -pin_load 0.0729 [get_ports {count[3]}]
+set_load -pin_load 0.0729 [get_ports {count[2]}]
+set_load -pin_load 0.0729 [get_ports {count[1]}]
+set_load -pin_load 0.0729 [get_ports {count[0]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_4 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {en}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 3.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ detailed_placement -max_displacement  500 100 
+[INFO DPL-0006] Core area: 2654.00 um^2
+[INFO DPL-0007] Movable instances area: 1479.56 um^2
+[INFO DPL-0008] Fixed instances area within core: 180.01 um^2
+[INFO DPL-0009] Utilization: 62.5%
+[INFO DPL-0005] Diamond search max displacement: +/- 892 sites horizontally, +/- 25 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-892 sites, +/-25 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 86 cells
+[INFO DPL-0500] Runtime: 0.00s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves                   0
+total displacement         89.6 u
+average displacement        1.0 u
+max displacement           16.2 u
+original HPWL             958.0 u
+legalized HPWL            992.4 u
+delta HPWL                    4 %
+
+[INFO DPL-0020] Mirrored 13 instances
+[INFO DPL-0021] HPWL before             992.4 u
+[INFO DPL-0022] HPWL after              958.0 u
+[INFO DPL-0023] HPWL delta               -3.5 %
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Endcap cell                              26     114.15
+  Tap cell                                 15      65.86
+  Buffer                                    1      17.56
+  Timing Repair Buffer                      9     118.54
+  Inverter                                  1       8.78
+  Sequential cell                           8     509.29
+  Multi-Input combinational cell           26     825.40
+  Total                                    86    1659.57
+Writing OpenROAD database to '/work/runs/icflow/34-openroad-detailedplacement/counter8.odb'…
+Writing netlist to '/work/runs/icflow/34-openroad-detailedplacement/counter8.nl.v'…
+Writing powered netlist to '/work/runs/icflow/34-openroad-detailedplacement/counter8.pnl.v'…
+Writing layout to '/work/runs/icflow/34-openroad-detailedplacement/counter8.def'…
+Writing timing constraints to '/work/runs/icflow/34-openroad-detailedplacement/counter8.sdc'…

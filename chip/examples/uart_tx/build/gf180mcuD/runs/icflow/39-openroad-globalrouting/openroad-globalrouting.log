@@ -1,0 +1,132 @@
++ define_corners nom_tt_025C_5v00
+Reading timing models for corner nom_tt_025C_5v00…
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz
+Reading OpenROAD database at '/work/runs/icflow/37-openroad-resizertimingpostcts/uart_tx.odb'…
++ read_db /work/runs/icflow/37-openroad-resizertimingpostcts/uart_tx.odb
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Thu Nov 26 19:11:22 2026
+###############################################################################
+current_design uart_tx
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 20.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[0]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[1]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[2]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[3]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[4]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[5]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[6]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[7]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {start}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {busy}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {tx}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0729 [get_ports {busy}]
+set_load -pin_load 0.0729 [get_ports {tx}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_4 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {start}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[7]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[6]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[5]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[4]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[3]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[2]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[1]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[0]}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 3.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ set_routing_layers -signal Metal2-Metal5 -clock Metal2-Metal5
++ global_route -congestion_iterations 50 -verbose
+[INFO GRT-0020] Min routing layer: Metal2
+[INFO GRT-0021] Max routing layer: Metal5
+[INFO GRT-0022] Global adjustment: 30%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer Metal1  Track-Pitch = 0.5600  line-2-Via Pitch: 0.4750
+[INFO GRT-0088] Layer Metal2  Track-Pitch = 0.5600  line-2-Via Pitch: 0.5600
+[INFO GRT-0088] Layer Metal3  Track-Pitch = 0.5600  line-2-Via Pitch: 0.5600
+[INFO GRT-0088] Layer Metal4  Track-Pitch = 0.5600  line-2-Via Pitch: 0.5600
+[INFO GRT-0088] Layer Metal5  Track-Pitch = 0.9000  line-2-Via Pitch: 0.8200
+[INFO GRT-0003] Macros: 0
+[INFO GRT-0004] Blockages: 0
+[INFO GRT-0019] Found 6 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 11
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+Metal1     Horizontal          0             0          0.00%
+Metal2     Vertical         3564          2376          33.33%
+Metal3     Horizontal       3612          2408          33.33%
+Metal4     Vertical         3561          2374          33.33%
+Metal5     Horizontal       2212          1484          32.91%
+---------------------------------------------------------------
+
+[INFO GRT-0197] Via related to pin nodes: 1391
+[INFO GRT-0198] Via related Steiner nodes: 20
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 1676
+[INFO GRT-0112] Final usage 3D: 5932
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+Metal1               0             0            0.00%             0 /  0 /  0
+Metal2            2376           534           22.47%             0 /  0 /  0
+Metal3            2408           370           15.37%             0 /  0 /  0
+Metal4            2374             0            0.00%             0 /  0 /  0
+Metal5            1484             0            0.00%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total             8642           904           10.46%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 12306 um
+[INFO GRT-0014] Routed nets: 242
+[INFO GRT-0303] Global routing runtime = 00:00:00
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Endcap cell                              58     254.64
+  Tap cell                                 77     338.06
+  Buffer                                   13     267.81
+  Clock buffer                              7     583.92
+  Timing Repair Buffer                     15     219.52
+  Inverter                                 10      92.20
+  Sequential cell                          30    1909.82
+  Multi-Input combinational cell          158    4179.66
+  Total                                   368    7845.64
+Writing OpenROAD database to '/work/runs/icflow/39-openroad-globalrouting/uart_tx.odb'…
+Writing layout to '/work/runs/icflow/39-openroad-globalrouting/uart_tx.def'…

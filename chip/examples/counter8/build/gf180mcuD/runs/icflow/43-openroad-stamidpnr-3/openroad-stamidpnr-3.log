@@ -1,0 +1,1751 @@
++ set_cmd_units -time ns -capacitance pF -current mA -voltage V -resistance kOhm -distance um
++ define_corners nom_tt_025C_5v00
+Reading timing models for corner nom_tt_025C_5v00…
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz
+Reading OpenROAD database at '/work/runs/icflow/42-openroad-repairantennas/1-openroad-diodeinsertion/counter8.odb'…
++ read_db /work/runs/icflow/42-openroad-repairantennas/1-openroad-diodeinsertion/counter8.odb
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Thu Nov 26 18:44:37 2026
+###############################################################################
+current_design counter8
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 20.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {en}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[0]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[1]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[2]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[7]}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0729 [get_ports {count[7]}]
+set_load -pin_load 0.0729 [get_ports {count[6]}]
+set_load -pin_load 0.0729 [get_ports {count[5]}]
+set_load -pin_load 0.0729 [get_ports {count[4]}]
+set_load -pin_load 0.0729 [get_ports {count[3]}]
+set_load -pin_load 0.0729 [get_ports {count[2]}]
+set_load -pin_load 0.0729 [get_ports {count[1]}]
+set_load -pin_load 0.0729 [get_ports {count[0]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_4 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {en}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 3.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ estimate_parasitics -global_routing
+%OL_CREATE_REPORT min.rpt
+
+===========================================================================
+report_checks -path_delay min (Hold)
+============================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Startpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000670    0.535800 ^ _63_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.021516    0.254988    0.723000    1.258800 v _63_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net9 (net)
+                      0.254998    0.000964    1.259764 v _51_/B (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+     1    0.021850    0.533964    0.372109    1.631873 ^ _51_/ZN (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+                                                         _12_ (net)
+                      0.533965    0.000664    1.632537 ^ _53_/A1 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.006374    0.109986    0.091184    1.723721 v _53_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _06_ (net)
+                      0.109986    0.000256    1.723977 v _63_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.723977   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000741    0.592200 ^ _63_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.842200   clock uncertainty
+                                 -0.056329    0.785871   clock reconvergence pessimism
+                                  0.081733    0.867604   library hold time
+                                              0.867604   data required time
+---------------------------------------------------------------------------------------------
+                                              0.867604   data required time
+                                             -1.723977   data arrival time
+---------------------------------------------------------------------------------------------
+                                              0.856373   slack (MET)
+
+
+Startpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089888    0.000390    0.535520 ^ _62_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.023056    0.268521    0.732132    1.267653 v _62_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net8 (net)
+                      0.268527    0.000723    1.268375 v _36_/B (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+     1    0.022351    0.542633    0.380634    1.649009 ^ _36_/ZN (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+                                                         _20_ (net)
+                      0.542633    0.000671    1.649680 ^ _38_/A1 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.003879    0.099305    0.081532    1.731212 v _38_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _03_ (net)
+                      0.099305    0.000095    1.731307 v _62_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.731307   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089888    0.000431    0.591891 ^ _62_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.841891   clock uncertainty
+                                 -0.056329    0.785561   clock reconvergence pessimism
+                                  0.084157    0.869718   library hold time
+                                              0.869718   data required time
+---------------------------------------------------------------------------------------------
+                                              0.869718   data required time
+                                             -1.731307   data arrival time
+---------------------------------------------------------------------------------------------
+                                              0.861589   slack (MET)
+
+
+Startpoint: _61_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000737    0.535867 ^ _61_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.030635    0.335309    0.775790    1.311657 v _61_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net7 (net)
+                      0.335311    0.000568    1.312224 v _32_/B (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+     1    0.021093    0.521605    0.387536    1.699760 ^ _32_/ZN (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+                                                         _17_ (net)
+                      0.521606    0.000655    1.700415 ^ _34_/A1 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.005219    0.107067    0.087117    1.787532 v _34_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _04_ (net)
+                      0.107067    0.000122    1.787654 v _61_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.787654   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000815    0.592274 ^ _61_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.842274   clock uncertainty
+                                 -0.056329    0.785945   clock reconvergence pessimism
+                                  0.082396    0.868341   library hold time
+                                              0.868341   data required time
+---------------------------------------------------------------------------------------------
+                                              0.868341   data required time
+                                             -1.787654   data arrival time
+---------------------------------------------------------------------------------------------
+                                              0.919313   slack (MET)
+
+
+Startpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000741    0.535871 ^ _60_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.036629    0.387980    0.809992    1.345863 v _60_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net6 (net)
+                      0.387993    0.001340    1.347203 v _43_/B (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+     1    0.021585    0.534944    0.408158    1.755361 ^ _43_/ZN (gf180mcu_fd_sc_mcu7t5v0__oai21_1)
+                                                         _24_ (net)
+                      0.534944    0.000654    1.756015 ^ _45_/A1 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.004333    0.099213    0.083614    1.839629 v _45_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _01_ (net)
+                      0.099213    0.000105    1.839734 v _60_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.839734   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000819    0.592279 ^ _60_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.842278   clock uncertainty
+                                 -0.056329    0.785949   clock reconvergence pessimism
+                                  0.084178    0.870127   library hold time
+                                              0.870127   data required time
+---------------------------------------------------------------------------------------------
+                                              0.870127   data required time
+                                             -1.839734   data arrival time
+---------------------------------------------------------------------------------------------
+                                              0.969607   slack (MET)
+
+
+Startpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000820    0.536979 ^ _58_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.032186    0.349088    0.784973    1.321952 v _58_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net4 (net)
+                      0.349091    0.000637    1.322589 v _55_/A1 (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+     1    0.021666    0.772107    0.507385    1.829974 ^ _55_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+                                                         _15_ (net)
+                      0.772108    0.001280    1.831254 ^ _30_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.003400    0.230614    0.111557    1.942811 v _30_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _05_ (net)
+                      0.230614    0.000088    1.942899 v _58_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.942899   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000906    0.593503 ^ _58_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.843503   clock uncertainty
+                                 -0.056438    0.787065   clock reconvergence pessimism
+                                  0.048506    0.835571   library hold time
+                                              0.835571   data required time
+---------------------------------------------------------------------------------------------
+                                              0.835571   data required time
+                                             -1.942899   data arrival time
+---------------------------------------------------------------------------------------------
+                                              1.107328   slack (MET)
+
+
+Startpoint: _59_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _59_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000877    0.537036 ^ _59_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.039803    0.684385    0.997058    1.534094 ^ _59_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net5 (net)
+                      0.684396    0.001438    1.535532 ^ _39_/A1 (gf180mcu_fd_sc_mcu7t5v0__xor2_2)
+     1    0.019729    0.215883    0.364290    1.899822 ^ _39_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_2)
+                                                         _22_ (net)
+                      0.215883    0.000604    1.900425 ^ _41_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.003473    0.112844    0.093944    1.994369 v _41_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _02_ (net)
+                      0.112844    0.000091    1.994460 v _59_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.994460   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000969    0.593566 ^ _59_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.843566   clock uncertainty
+                                 -0.056438    0.787128   clock reconvergence pessimism
+                                  0.081298    0.868426   library hold time
+                                              0.868426   data required time
+---------------------------------------------------------------------------------------------
+                                              0.868426   data required time
+                                             -1.994460   data arrival time
+---------------------------------------------------------------------------------------------
+                                              1.126034   slack (MET)
+
+
+Startpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000818    0.536977 ^ _57_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.038463    0.404923    0.820516    1.357493 v _57_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net3 (net)
+                      0.405010    0.000731    1.358224 v _47_/A1 (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+     1    0.019632    0.713478    0.491924    1.850148 ^ _47_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+                                                         _27_ (net)
+                      0.713478    0.000593    1.850740 ^ _48_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.005455    0.228316    0.119996    1.970737 v _48_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _00_ (net)
+                      0.228316    0.000274    1.971011 v _57_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              1.971011   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000904    0.593501 ^ _57_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.843501   clock uncertainty
+                                 -0.056438    0.787063   clock reconvergence pessimism
+                                  0.049188    0.836251   library hold time
+                                              0.836251   data required time
+---------------------------------------------------------------------------------------------
+                                              0.836251   data required time
+                                             -1.971011   data arrival time
+---------------------------------------------------------------------------------------------
+                                              1.134760   slack (MET)
+
+
+Startpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000875    0.537034 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.045146    0.769447    1.043666    1.580701 ^ _56_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net2 (net)
+                      0.769464    0.001923    1.582623 ^ _29_/A1 (gf180mcu_fd_sc_mcu7t5v0__xnor2_4)
+     1    0.018685    0.146504    0.426811    2.009434 ^ _29_/ZN (gf180mcu_fd_sc_mcu7t5v0__xnor2_4)
+                                                         _09_ (net)
+                      0.146505    0.000582    2.010016 ^ _40_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.009373    0.112393    0.100755    2.110771 v _40_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _07_ (net)
+                      0.112393    0.000318    2.111089 v _56_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              2.111089   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000967    0.593564 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                  0.250000    0.843564   clock uncertainty
+                                 -0.056438    0.787126   clock reconvergence pessimism
+                                  0.081401    0.868527   library hold time
+                                              0.868527   data required time
+---------------------------------------------------------------------------------------------
+                                              0.868527   data required time
+                                             -2.111089   data arrival time
+---------------------------------------------------------------------------------------------
+                                              1.242562   slack (MET)
+
+
+Startpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[7] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000670    0.535800 ^ _63_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.021516    0.254988    0.723000    1.258800 v _63_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net9 (net)
+                      0.254991    0.000390    1.259190 v output9/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075406    0.752996    0.685291    1.944481 v output9/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[7] (net)
+                      0.753099    0.004781    1.949261 v count[7] (out)
+                                              1.949261   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -1.949261   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.699261   slack (MET)
+
+
+Startpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[6] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089888    0.000390    0.535520 ^ _62_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.023056    0.268521    0.732132    1.267653 v _62_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net8 (net)
+                      0.268525    0.000656    1.268308 v output8/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075512    0.753980    0.690020    1.958328 v output8/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[6] (net)
+                      0.754083    0.004790    1.963118 v count[6] (out)
+                                              1.963118   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -1.963118   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.713118   slack (MET)
+
+
+Startpoint: _61_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[5] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000737    0.535867 ^ _61_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.030635    0.335309    0.775790    1.311657 v _61_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net7 (net)
+                      0.335311    0.000536    1.312193 v output7/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.077031    0.768905    0.720866    2.033059 v output7/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[5] (net)
+                      0.768931    0.002430    2.035489 v count[5] (out)
+                                              2.035489   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.035489   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.785489   slack (MET)
+
+
+Startpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[2] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000820    0.536979 ^ _58_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.032186    0.349088    0.784973    1.321952 v _58_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net4 (net)
+                      0.349091    0.000714    1.322666 v output4/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.077056    0.769383    0.725976    2.048641 v output4/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[2] (net)
+                      0.769390    0.001225    2.049866 v count[2] (out)
+                                              2.049866   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.049866   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.799867   slack (MET)
+
+
+Startpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[4] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460    0.318308 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216822    0.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000741    0.535871 ^ _60_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.036629    0.387980    0.809992    1.345863 v _60_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net6 (net)
+                      0.387982    0.000634    1.346497 v output6/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.078319    0.781234    0.743117    2.089614 v output6/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[4] (net)
+                      0.781259    0.002450    2.092064 v count[4] (out)
+                                              2.092064   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.092064   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.842064   slack (MET)
+
+
+Startpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[1] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000818    0.536977 ^ _57_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.038463    0.404923    0.820516    1.357493 v _57_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net3 (net)
+                      0.405009    0.000653    1.358146 v output3/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075920    0.758447    0.734616    2.092762 v output3/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[1] (net)
+                      0.758473    0.002404    2.095166 v count[1] (out)
+                                              2.095166   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.095166   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.845166   slack (MET)
+
+
+Startpoint: _59_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[3] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000877    0.537036 ^ _59_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.039803    0.417485    0.828104    1.365140 v _59_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net5 (net)
+                      0.417488    0.000684    1.365824 v output5/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075830    0.757604    0.737660    2.103484 v output5/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[3] (net)
+                      0.757630    0.002415    2.105899 v count[3] (out)
+                                              2.105899   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.105899   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.855899   slack (MET)
+
+
+Startpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[0] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.071058    0.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244790    0.315848 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464    0.318313 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217846    0.536159 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000875    0.537034 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.045146    0.467063    0.857619    1.394653 v _56_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net2 (net)
+                      0.467077    0.001403    1.396056 v output2/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075023    0.749473    0.745330    2.141386 v output2/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[0] (net)
+                      0.749575    0.004765    2.146151 v count[0] (out)
+                                              2.146151   data arrival time
+
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  0.250000    0.250000   clock uncertainty
+                                  0.000000    0.250000   clock reconvergence pessimism
+                                 -4.000000   -3.750000   output external delay
+                                             -3.750000   data required time
+---------------------------------------------------------------------------------------------
+                                             -3.750000   data required time
+                                             -2.146151   data arrival time
+---------------------------------------------------------------------------------------------
+                                              5.896151   slack (MET)
+
+
+
+%OL_END_REPORT
+%OL_CREATE_REPORT max.rpt
+
+===========================================================================
+report_checks -path_delay max (Setup)
+============================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Startpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000967    0.593564 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.045146    0.769447    1.153526    1.747090 ^ _56_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net2 (net)
+                      0.769456    0.001550    1.748640 ^ output2/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075023    1.249961    0.959672    2.708312 ^ output2/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[0] (net)
+                      1.250025    0.005269    2.713582 ^ count[0] (out)
+                                              2.713582   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.713582   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.036420   slack (MET)
+
+
+Startpoint: _59_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[3] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000969    0.593566 ^ _59_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.039803    0.684385    1.102012    1.695578 ^ _59_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net5 (net)
+                      0.684387    0.000756    1.696334 ^ output5/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075830    1.263835    0.967929    2.664263 ^ output5/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[3] (net)
+                      1.263851    0.002670    2.666933 ^ count[3] (out)
+                                              2.666933   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.666933   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.083068   slack (MET)
+
+
+Startpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[4] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000819    0.592279 ^ _60_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     6    0.036629    0.633722    1.070856    1.663135 ^ _60_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net6 (net)
+                      0.633725    0.000701    1.663835 ^ output6/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.078319    1.303724    0.991203    2.655039 ^ output6/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[4] (net)
+                      1.303740    0.002708    2.657747 ^ count[4] (out)
+                                              2.657747   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.657747   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.092254   slack (MET)
+
+
+Startpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000904    0.593501 ^ _57_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.038463    0.662956    1.088898    1.682399 ^ _57_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net3 (net)
+                      0.662958    0.000722    1.683121 ^ output3/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075920    1.265296    0.968412    2.651534 ^ output3/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[1] (net)
+                      1.265312    0.002657    2.654191 ^ count[1] (out)
+                                              2.654191   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.654191   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.095809   slack (MET)
+
+
+Startpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[2] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000906    0.593503 ^ _58_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.032186    0.563873    1.028829    1.622332 ^ _58_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net4 (net)
+                      0.563876    0.000789    1.623120 ^ output4/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.077056    1.284183    0.976212    2.599332 ^ output4/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[2] (net)
+                      1.284187    0.001354    2.600687 ^ count[2] (out)
+                                              2.600687   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.600687   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.149314   slack (MET)
+
+
+Startpoint: _61_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000815    0.592274 ^ _61_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.030635    0.539417    1.013688    1.605962 ^ _61_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net7 (net)
+                      0.539419    0.000593    1.606555 ^ output7/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.077031    1.283457    0.973309    2.579865 ^ output7/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[5] (net)
+                      1.283473    0.002687    2.582551 ^ count[5] (out)
+                                              2.582551   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.582551   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.167450   slack (MET)
+
+
+Startpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[6] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089888    0.000431    0.591891 ^ _62_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     4    0.023056    0.420077    0.940974    1.532865 ^ _62_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net8 (net)
+                      0.420077    0.000725    1.533589 ^ output8/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075512    1.258786    0.948561    2.482151 ^ output8/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[6] (net)
+                      1.258850    0.005296    2.487447 ^ count[6] (out)
+                                              2.487447   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.487447   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.262554   slack (MET)
+
+
+Startpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[7] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002719    0.351814 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.239645    0.591460 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000741    0.592200 ^ _63_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     3    0.021516    0.395680    0.925924    1.518124 ^ _63_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net9 (net)
+                      0.395680    0.000431    1.518555 ^ output9/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075406    1.257219    0.945933    2.464488 ^ output9/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[7] (net)
+                      1.257282    0.005286    2.469774 ^ count[7] (out)
+                                              2.469774   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.469774   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.280226   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672477    0.001584    4.633715 ^ _49_/A4 (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+     9    0.063174    0.592639    0.400075    5.033790 v _49_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+                                                         _10_ (net)
+                      0.592643    0.002642    5.036432 v _52_/A2 (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+     1    0.024381    0.258767    0.672162    5.708594 v _52_/Z (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+                                                         _13_ (net)
+                      0.258768    0.001593    5.710187 v _53_/A2 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.006374    0.339305    0.221906    5.932094 ^ _53_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _06_ (net)
+                      0.339305    0.000283    5.932377 ^ _63_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.932377   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460   20.318310 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216820   20.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000671   20.535801 ^ _63_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.285803   clock uncertainty
+                                  0.000000   20.285803   clock reconvergence pessimism
+                                 -0.245017   20.040785   library setup time
+                                             20.040785   data required time
+---------------------------------------------------------------------------------------------
+                                             20.040785   data required time
+                                             -5.932377   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.108409   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _61_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672477    0.001584    4.633715 ^ _49_/A4 (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+     9    0.063174    0.592639    0.400075    5.033790 v _49_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+                                                         _10_ (net)
+                      0.592642    0.002264    5.036054 v _33_/A2 (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+     1    0.024585    0.259687    0.673137    5.709191 v _33_/Z (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+                                                         _18_ (net)
+                      0.259689    0.001593    5.710783 v _34_/A2 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.005219    0.331996    0.217216    5.927999 ^ _34_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _04_ (net)
+                      0.331996    0.000134    5.928133 ^ _61_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.928133   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460   20.318310 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216820   20.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000737   20.535868 ^ _61_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.285868   clock uncertainty
+                                  0.000000   20.285868   clock reconvergence pessimism
+                                 -0.244490   20.041378   library setup time
+                                             20.041378   data required time
+---------------------------------------------------------------------------------------------
+                                             20.041378   data required time
+                                             -5.928133   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.113243   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672477    0.001584    4.633715 ^ _49_/A4 (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+     9    0.063174    0.592639    0.400075    5.033790 v _49_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+                                                         _10_ (net)
+                      0.592644    0.002845    5.036635 v _37_/A2 (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+     1    0.022115    0.248604    0.661838    5.698473 v _37_/Z (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+                                                         _21_ (net)
+                      0.248604    0.000746    5.699220 v _38_/A2 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.003879    0.323568    0.207536    5.906755 ^ _38_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _03_ (net)
+                      0.323568    0.000105    5.906860 ^ _62_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.906860   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460   20.318310 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216820   20.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089888    0.000391   20.535521 ^ _62_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.285521   clock uncertainty
+                                  0.000000   20.285521   clock reconvergence pessimism
+                                 -0.243734   20.041788   library setup time
+                                             20.041788   data required time
+---------------------------------------------------------------------------------------------
+                                             20.041788   data required time
+                                             -5.906860   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.134928   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672477    0.001584    4.633715 ^ _49_/A4 (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+     9    0.063174    0.592639    0.400075    5.033790 v _49_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+                                                         _10_ (net)
+                      0.592643    0.002638    5.036428 v _44_/A3 (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+     1    0.021160    0.243810    0.646966    5.683394 v _44_/Z (gf180mcu_fd_sc_mcu7t5v0__or3_2)
+                                                         _25_ (net)
+                      0.243810    0.000731    5.684125 v _45_/A2 (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+     1    0.004333    0.326367    0.207911    5.892036 ^ _45_/ZN (gf180mcu_fd_sc_mcu7t5v0__aoi21_4)
+                                                         _01_ (net)
+                      0.326367    0.000116    5.892152 ^ _60_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.892152   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002460   20.318310 ^ clkbuf_1_1__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.021582    0.089888    0.216820   20.535130 ^ clkbuf_1_1__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_1__leaf_clk (net)
+                      0.089889    0.000743   20.535872 ^ _60_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.285873   clock uncertainty
+                                  0.000000   20.285873   clock reconvergence pessimism
+                                 -0.244030   20.041843   library setup time
+                                             20.041843   data required time
+---------------------------------------------------------------------------------------------
+                                             20.041843   data required time
+                                             -5.892152   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.149692   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _59_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672477    0.001584    4.633715 ^ _49_/A4 (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+     9    0.063174    0.592639    0.400075    5.033790 v _49_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand4_4)
+                                                         _10_ (net)
+                      0.592643    0.002691    5.036481 v _39_/A2 (gf180mcu_fd_sc_mcu7t5v0__xor2_2)
+     1    0.019729    0.222227    0.682396    5.718877 ^ _39_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_2)
+                                                         _22_ (net)
+                      0.222227    0.000667    5.719544 ^ _41_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.003473    0.252932    0.104462    5.824007 v _41_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _02_ (net)
+                      0.252932    0.000101    5.824107 v _59_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.824107   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464   20.318314 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217847   20.536160 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000876   20.537035 ^ _59_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.287037   clock uncertainty
+                                  0.000000   20.287037   clock reconvergence pessimism
+                                 -0.275010   20.012026   library setup time
+                                             20.012026   data required time
+---------------------------------------------------------------------------------------------
+                                             20.012026   data required time
+                                             -5.824107   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.187919   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672469    0.000760    4.632891 ^ _54_/A3 (gf180mcu_fd_sc_mcu7t5v0__nand3_1)
+     1    0.010071    0.387337    0.239808    4.872699 v _54_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand3_1)
+                                                         _14_ (net)
+                      0.387337    0.000314    4.873013 v _55_/A2 (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+     1    0.021666    0.433542    0.677018    5.550031 v _55_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+                                                         _15_ (net)
+                      0.433543    0.001415    5.551446 v _30_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.003400    0.229805    0.182373    5.733819 ^ _30_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _05_ (net)
+                      0.229805    0.000098    5.733917 ^ _58_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.733917   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464   20.318314 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217847   20.536160 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000819   20.536980 ^ _58_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.286980   clock uncertainty
+                                  0.000000   20.286980   clock reconvergence pessimism
+                                 -0.233570   20.053410   library setup time
+                                             20.053410   data required time
+---------------------------------------------------------------------------------------------
+                                             20.053410   data required time
+                                             -5.733917   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.319493   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.006707    0.156958    0.069085    4.069085 ^ en (in)
+                                                         en (net)
+                      0.156958    0.000000    4.069085 ^ input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.672466    0.563046    4.632131 ^ input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.672470    0.000988    4.633120 ^ _46_/A2 (gf180mcu_fd_sc_mcu7t5v0__nand2_1)
+     1    0.010211    0.330185    0.195487    4.828606 v _46_/ZN (gf180mcu_fd_sc_mcu7t5v0__nand2_1)
+                                                         _26_ (net)
+                      0.330185    0.000311    4.828917 v _47_/A2 (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+     1    0.019632    0.433349    0.641818    5.470735 v _47_/Z (gf180mcu_fd_sc_mcu7t5v0__xor2_1)
+                                                         _27_ (net)
+                      0.433349    0.000655    5.471390 v _48_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.005455    0.244813    0.192805    5.664196 ^ _48_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _00_ (net)
+                      0.244813    0.000303    5.664499 ^ _57_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.664499   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464   20.318314 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217847   20.536160 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000817   20.536978 ^ _57_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.286978   clock uncertainty
+                                  0.000000   20.286978   clock reconvergence pessimism
+                                 -0.235156   20.051823   library setup time
+                                             20.051823   data required time
+---------------------------------------------------------------------------------------------
+                                             20.051823   data required time
+                                             -5.664499   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.387323   slack (MET)
+
+
+Startpoint: en (input port clocked by clk)
+Endpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 v input external delay
+     1    0.006707    0.091626    0.042824    4.042824 v en (in)
+                                                         en (net)
+                      0.091626    0.000000    4.042824 v input1/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     4    0.038794    0.410331    0.480363    4.523187 v input1/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         net1 (net)
+                      0.410335    0.000807    4.523994 v _29_/A2 (gf180mcu_fd_sc_mcu7t5v0__xnor2_4)
+     1    0.018685    0.166000    0.920140    5.444135 ^ _29_/ZN (gf180mcu_fd_sc_mcu7t5v0__xnor2_4)
+                                                         _09_ (net)
+                      0.166002    0.000643    5.444778 ^ _40_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     1    0.009373    0.287467    0.113781    5.558559 v _40_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _07_ (net)
+                      0.287467    0.000351    5.558910 v _56_/D (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                              5.558910   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     1    0.029937    0.155465    0.071058   20.071058 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000   20.071058 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.244791   20.315849 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002464   20.318314 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.217847   20.536160 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000874   20.537033 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                 -0.250000   20.287035   clock uncertainty
+                                  0.000000   20.287035   clock reconvergence pessimism
+                                 -0.285770   20.001265   library setup time
+                                             20.001265   data required time
+---------------------------------------------------------------------------------------------
+                                             20.001265   data required time
+                                             -5.558910   data arrival time
+---------------------------------------------------------------------------------------------
+                                             14.442355   slack (MET)
+
+
+
+%OL_END_REPORT
+%OL_CREATE_REPORT checks.rpt
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Startpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.029937    0.155465    0.078538    0.078538 ^ clk (in)
+                                                         clk (net)
+                      0.155467    0.000000    0.078538 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     2    0.053867    0.118440    0.270557    0.349096 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.118460    0.002724    0.351819 ^ clkbuf_1_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.022933    0.091123    0.240778    0.592597 ^ clkbuf_1_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_1_0__leaf_clk (net)
+                      0.091125    0.000967    0.593564 ^ _56_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     5    0.045146    0.769447    1.153526    1.747090 ^ _56_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         net2 (net)
+                      0.769456    0.001550    1.748640 ^ output2/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.075023    1.249961    0.959672    2.708312 ^ output2/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         count[0] (net)
+                      1.250025    0.005269    2.713582 ^ count[0] (out)
+                                              2.713582   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.713582   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.036420   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 0 unannotated drivers.
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 0
+Writing metric design__max_slew_violation__count__corner:nom_tt_025C_5v00: 0
+max fanout violation count 0
+Writing metric design__max_fanout_violation__count__corner:nom_tt_025C_5v00: 0
+max cap violation count 0
+Writing metric design__max_cap_violation__count__corner:nom_tt_025C_5v00: 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
+%OL_END_REPORT
+%OL_CREATE_REPORT power.rpt
+
+===========================================================================
+ report_power
+============================================================================
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           2.065424e-04 1.020808e-05 3.164714e-09 2.167536e-04  23.7%
+Combinational        3.147322e-05 4.153888e-05 5.689301e-09 7.301779e-05   8.0%
+Clock                5.014497e-04 1.229777e-04 4.003150e-09 6.244314e-04  68.3%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                7.394652e-04 1.747246e-04 1.285717e-08 9.142027e-04 100.0%
+                            80.9%        19.1%         0.0%
+Writing metric power__internal__total: 0.0007394652348011732
+Writing metric power__switching__total: 0.0001747246424201876
+Writing metric power__leakage__total: 1.2857168663060747e-8
+Writing metric power__total: 0.0009142027120105922
+
+%OL_END_REPORT
+%OL_CREATE_REPORT skew.min.rpt
+
+===========================================================================
+Clock Skew (Hold)
+============================================================================
+Writing metric clock__skew__worst_hold__corner:nom_tt_025C_5v00: -0.3630596759325513
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Clock clk
+0.537034 source latency _56_/CLK ^
+-0.593564 target latency _56_/CLK ^
+-0.250000 clock uncertainty
+-0.056530 CRPR
+--------------
+-0.363060 hold skew
+
+%OL_END_REPORT
+%OL_CREATE_REPORT skew.max.rpt
+
+===========================================================================
+Clock Skew (Setup)
+============================================================================
+Writing metric clock__skew__worst_setup__corner:nom_tt_025C_5v00: 0.2747981919795488
+======================= nom_tt_025C_5v00 Corner ===================================
+
+Clock clk
+0.593566 source latency _59_/CLK ^
+-0.535520 target latency _62_/CLK ^
+0.250000 clock uncertainty
+-0.033247 CRPR
+--------------
+0.274798 setup skew
+
+%OL_END_REPORT
+%OL_CREATE_REPORT ws.min.rpt
+
+===========================================================================
+Worst Slack (Hold)
+============================================================================
+Writing metric timing__hold__ws__corner:nom_tt_025C_5v00: 0.856373274310915
+nom_tt_025C_5v00: 0.856373274310915
+%OL_END_REPORT
+%OL_CREATE_REPORT ws.max.rpt
+
+===========================================================================
+Worst Slack (Setup)
+============================================================================
+Writing metric timing__setup__ws__corner:nom_tt_025C_5v00: 13.036419424062908
+nom_tt_025C_5v00: 13.036419424062908
+%OL_END_REPORT
+%OL_CREATE_REPORT tns.min.rpt
+
+===========================================================================
+Total Negative Slack (Hold)
+============================================================================
+Writing metric timing__hold__tns__corner:nom_tt_025C_5v00: 0.0
+nom_tt_025C_5v00: 0.0
+%OL_END_REPORT
+%OL_CREATE_REPORT tns.max.rpt
+
+===========================================================================
+Total Negative Slack (Setup)
+============================================================================
+Writing metric timing__setup__tns__corner:nom_tt_025C_5v00: 0.0
+nom_tt_025C_5v00: 0.0
+%OL_END_REPORT
+%OL_CREATE_REPORT wns.min.rpt
+
+===========================================================================
+Worst Negative Slack (Hold)
+============================================================================
+Writing metric timing__hold__wns__corner:nom_tt_025C_5v00: 0
+nom_tt_025C_5v00: 0
+%OL_END_REPORT
+%OL_CREATE_REPORT wns.max.rpt
+
+===========================================================================
+Worst Negative Slack (Setup)
+============================================================================
+Writing metric timing__setup__wns__corner:nom_tt_025C_5v00: 0.0
+nom_tt_025C_5v00: 0.0
+%OL_END_REPORT
+%OL_CREATE_REPORT violator_list.rpt
+
+===========================================================================
+Violator List
+============================================================================
+Writing metric timing__hold_vio__count__corner:nom_tt_025C_5v00: 0
+Writing metric timing__hold_r2r__ws__corner:nom_tt_025C_5v00: 0.856373
+Writing metric timing__hold_r2r_vio__count__corner:nom_tt_025C_5v00: 0
+Writing metric timing__setup_vio__count__corner:nom_tt_025C_5v00: 0
+Writing metric timing__setup_r2r__ws__corner:nom_tt_025C_5v00: 1e30
+Writing metric timing__setup_r2r_vio__count__corner:nom_tt_025C_5v00: 0
+%OL_END_REPORT
+%OL_CREATE_REPORT unpropagated.rpt
+%OL_END_REPORT
+%OL_CREATE_REPORT clock.rpt
+Clock: clk
+Sources: clk 
+Generated: no
+Virtual: yes
+Propagated: no
+Period: 20.000000
+
+===========================================================================
+report_clock_properties
+============================================================================
+Clock                   Period          Waveform
+----------------------------------------------------
+clk                  20.000000    0.000000 10.000000
+
+===========================================================================
+report_clock_latency
+============================================================================
+Clock clk
+rise -> rise
+    min     max
+0.000000 0.000000 source latency
+0.535520         network latency _62_/CLK
+        0.593566 network latency _59_/CLK
+---------------
+0.535520 0.593566 latency
+        0.058045 skew
+
+fall -> fall
+    min     max
+0.000000 0.000000 source latency
+0.491047         network latency _62_/CLK
+        0.544499 network latency _59_/CLK
+---------------
+0.491047 0.544499 latency
+        0.053451 skew
+
+
+
+===========================================================================
+report_clock_min_period
+============================================================================
+clk period_min = 3.00 fmax = 333.52
+%OL_END_REPORT

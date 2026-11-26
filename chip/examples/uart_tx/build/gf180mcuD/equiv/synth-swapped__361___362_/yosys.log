@@ -1,0 +1,948 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Executing script file `/work/equiv/synth-swapped__361___362_/equiv.ys' --
+
+1. Executing Verilog-2005 frontend: /project/rtl/uart_tx.v
+Parsing SystemVerilog input from `/project/rtl/uart_tx.v' to AST representation.
+Generating RTLIL representation for module `\uart_tx'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+
+2.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $/project/rtl/uart_tx.v:29$proc$3 in module uart_tx.
+Marked 6 switch rules as full_case in process $/project/rtl/uart_tx.v:29$proc$3 in module uart_tx.
+Removed a total of 1 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~7 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+     1/5: $0\shreg[7:0]
+     2/5: $0\bit_idx[2:0]
+     3/5: $0\cnt[15:0]
+     4/5: $0\state[1:0]
+     5/5: $0\tx[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\uart_tx.\tx' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+  created $dff cell `$procdff$100' with positive edge clock.
+Creating register for signal `\uart_tx.\state' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+  created $dff cell `$procdff$101' with positive edge clock.
+Creating register for signal `\uart_tx.\cnt' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+  created $dff cell `$procdff$102' with positive edge clock.
+Creating register for signal `\uart_tx.\bit_idx' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+  created $dff cell `$procdff$103' with positive edge clock.
+Creating register for signal `\uart_tx.\shreg' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+  created $dff cell `$procdff$104' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+Removing empty process `uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.
+Cleaned up 7 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+<suppressed ~5 debug messages>
+
+4. Executing FLATTEN pass (flatten design).
+
+5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 31 unused wires.
+<suppressed ~1 debug messages>
+
+6. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+7. Executing JSON backend.
+Renaming module \uart_tx to \gold.
+
+8. Executing Liberty frontend: /work/equiv/synth-swapped__361___362_/cells.lib
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtn_1 with missing function on output IQ3.
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtn_2 with missing function on output IQ3.
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtn_4 with missing function on output IQ3.
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtp_1 with missing function on output IQ2.
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtp_2 with missing function on output IQ2.
+Ignoring cell gf180mcu_fd_sc_mcu7t5v0__icgtp_4 with missing function on output IQ2.
+Imported 223 cell types from liberty file.
+<suppressed ~24 debug messages>
+
+9. Executing Verilog-2005 frontend: /work/equiv/synth-swapped__361___362_/netlist.v
+Parsing SystemVerilog input from `/work/equiv/synth-swapped__361___362_/netlist.v' to AST representation.
+Generating RTLIL representation for module `\uart_tx'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+10.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__dffq_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or3_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand3_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__clkinv_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai221_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi22_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai21_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__xnor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand4_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__clkbuf_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand4_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai211_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__xor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi211_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi211_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_3
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__inv_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor3_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand2_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai211_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and2_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_8
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai32_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi22_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__mux2_2
+
+10.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__dffq_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or3_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand3_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__clkinv_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai221_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi22_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai21_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor2_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__xnor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand4_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__clkbuf_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand4_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai211_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or4_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__xor2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi211_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi211_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_3
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__inv_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__or3_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor3_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nor4_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__nand2_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai211_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and2_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__and2_1
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__buf_8
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai31_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__oai32_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi22_2
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__aoi21_4
+Used module:     \gf180mcu_fd_sc_mcu7t5v0__mux2_2
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xor3_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xor3_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xor3_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xor2_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xor2_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xnor2_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__xnor2_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__tiel'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__tieh'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__or4_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__or4_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__or3_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__or2_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__or2_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai222_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai222_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai222_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai221_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai221_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai211_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai33_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai33_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai33_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai32_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai32_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai22_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai22_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai22_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai21_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__oai21_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__nor3_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__nand4_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__nand3_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__nand2_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__mux4_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__mux4_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__mux4_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__mux2_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__mux2_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__latq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_3'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__invz_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_20'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_3'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__inv_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__hold'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__filltie'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fillcap_64'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fillcap_32'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fillcap_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fillcap_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fillcap_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_64'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_32'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__fill_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__endcap'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlya_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlya_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dlya_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_20'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_3'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_20'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_3'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_8'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_3'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__bufz_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__buf_20'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__buf_16'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__buf_12'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi211_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__aoi22_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__antenna'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__and4_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__and4_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__and3_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__and3_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__and2_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addh_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addh_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addh_1'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addf_4'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addf_2'.
+Removing unused module `\gf180mcu_fd_sc_mcu7t5v0__addf_1'.
+Removed 174 unused modules.
+
+11. Executing PROC pass (convert processes to netlists).
+
+11.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+11.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+11.4. Executing PROC_INIT pass (extract init attributes).
+
+11.5. Executing PROC_ARST pass (detect async resets in processes).
+
+11.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+11.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+11.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+11.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+11.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__or3_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai31_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__clkbuf_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai31_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__mux2_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai31_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__xnor2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai221_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__or4_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__dffq_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai211_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai211_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai21_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor4_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__buf_8.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__buf_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__buf_3.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__buf_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__buf_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor4_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor4_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor3_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__or2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor3_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor2_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi211_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor2_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi211_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nor2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi22_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi22_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi21_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi21_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__aoi21_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand4_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__xor2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__and4_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand4_1.
+Optimizing module uart_tx.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand3_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__and3_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand3_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__and2_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__and2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand2_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__clkinv_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__oai32_4.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__nand2_1.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__or3_2.
+Optimizing module gf180mcu_fd_sc_mcu7t5v0__inv_2.
+
+12. Executing FLATTEN pass (flatten design).
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__or3_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai31_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__clkbuf_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai31_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__mux2_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai31_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__xnor2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai221_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__or4_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__dffq_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai211_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai211_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai21_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor4_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__buf_8.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__buf_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__buf_3.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__buf_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__buf_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor4_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor4_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor3_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__or2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor3_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor2_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi211_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor2_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi211_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nor2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi22_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi22_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi21_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi21_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__aoi21_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand4_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__xor2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__and4_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand4_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand3_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__and3_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand3_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__and2_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__and2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand2_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__clkinv_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__oai32_4.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__nand2_1.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__or3_2.
+Deleting now unused module gf180mcu_fd_sc_mcu7t5v0__inv_2.
+<suppressed ~211 debug messages>
+
+13. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 60 unused cells and 408 unused wires.
+<suppressed ~91 debug messages>
+
+14. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+15. Executing JSON backend.
+Renaming module \uart_tx to \gate.
+
+16. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: tx_gold (\tx_gold), tx_gate (\_390_.IQ1_gate) -> tx
+Presumably equivalent wires: state[1]_gold (\state[1]_gold), state[1]_gate (\_389_.IQ1_gate) -> state[1]
+Presumably equivalent wires: state[0]_gold (\state[0]_gold), state[0]_gate (\_388_.IQ1_gate) -> state[0]
+Presumably equivalent wires: start_gold (\start_gold), start_gate (\start_gate) -> start
+Presumably equivalent wires: shreg[7]_gold (\shreg[7]_gold), shreg[7]_gate (\_368_.IQ1_gate) -> shreg[7]
+Presumably equivalent wires: shreg[6]_gold (\shreg[6]_gold), shreg[6]_gate (\_367_.IQ1_gate) -> shreg[6]
+Presumably equivalent wires: shreg[5]_gold (\shreg[5]_gold), shreg[5]_gate (\_366_.IQ1_gate) -> shreg[5]
+Presumably equivalent wires: shreg[4]_gold (\shreg[4]_gold), shreg[4]_gate (\_365_.IQ1_gate) -> shreg[4]
+Presumably equivalent wires: shreg[3]_gold (\shreg[3]_gold), shreg[3]_gate (\_364_.IQ1_gate) -> shreg[3]
+Presumably equivalent wires: shreg[2]_gold (\shreg[2]_gold), shreg[2]_gate (\_363_.IQ1_gate) -> shreg[2]
+Presumably equivalent wires: shreg[1]_gold (\shreg[1]_gold), shreg[1]_gate (\_362_.IQ1_gate) -> shreg[1]
+Presumably equivalent wires: shreg[0]_gold (\shreg[0]_gold), shreg[0]_gate (\_361_.IQ1_gate) -> shreg[0]
+Presumably equivalent wires: rst_gold (\rst_gold), rst_gate (\rst_gate) -> rst
+Presumably equivalent wires: data_gold (\data_gold), data_gate (\data_gate) -> data
+Presumably equivalent wires: cnt[9]_gold (\cnt[9]_gold), cnt[9]_gate (\_381_.IQ1_gate) -> cnt[9]
+Presumably equivalent wires: cnt[8]_gold (\cnt[8]_gold), cnt[8]_gate (\_380_.IQ1_gate) -> cnt[8]
+Presumably equivalent wires: cnt[7]_gold (\cnt[7]_gold), cnt[7]_gate (\_379_.IQ1_gate) -> cnt[7]
+Presumably equivalent wires: cnt[6]_gold (\cnt[6]_gold), cnt[6]_gate (\_378_.IQ1_gate) -> cnt[6]
+Presumably equivalent wires: cnt[5]_gold (\cnt[5]_gold), cnt[5]_gate (\_377_.IQ1_gate) -> cnt[5]
+Presumably equivalent wires: cnt[4]_gold (\cnt[4]_gold), cnt[4]_gate (\_376_.IQ1_gate) -> cnt[4]
+Presumably equivalent wires: cnt[3]_gold (\cnt[3]_gold), cnt[3]_gate (\_375_.IQ1_gate) -> cnt[3]
+Presumably equivalent wires: cnt[2]_gold (\cnt[2]_gold), cnt[2]_gate (\_374_.IQ1_gate) -> cnt[2]
+Presumably equivalent wires: cnt[1]_gold (\cnt[1]_gold), cnt[1]_gate (\_373_.IQ1_gate) -> cnt[1]
+Presumably equivalent wires: cnt[15]_gold (\cnt[15]_gold), cnt[15]_gate (\_387_.IQ1_gate) -> cnt[15]
+Presumably equivalent wires: cnt[14]_gold (\cnt[14]_gold), cnt[14]_gate (\_386_.IQ1_gate) -> cnt[14]
+Presumably equivalent wires: cnt[13]_gold (\cnt[13]_gold), cnt[13]_gate (\_385_.IQ1_gate) -> cnt[13]
+Presumably equivalent wires: cnt[12]_gold (\cnt[12]_gold), cnt[12]_gate (\_384_.IQ1_gate) -> cnt[12]
+Presumably equivalent wires: cnt[11]_gold (\cnt[11]_gold), cnt[11]_gate (\_383_.IQ1_gate) -> cnt[11]
+Presumably equivalent wires: cnt[10]_gold (\cnt[10]_gold), cnt[10]_gate (\_382_.IQ1_gate) -> cnt[10]
+Presumably equivalent wires: cnt[0]_gold (\cnt[0]_gold), cnt[0]_gate (\_372_.IQ1_gate) -> cnt[0]
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: busy_gold (\busy_gold), busy_gate (\_184_.A2_gate) -> busy
+Presumably equivalent wires: bit_idx[2]_gold (\bit_idx[2]_gold), bit_idx[2]_gate (\_371_.IQ1_gate) -> bit_idx[2]
+Presumably equivalent wires: bit_idx[1]_gold (\bit_idx[1]_gold), bit_idx[1]_gate (\_370_.IQ1_gate) -> bit_idx[1]
+Presumably equivalent wires: bit_idx[0]_gold (\bit_idx[0]_gold), bit_idx[0]_gate (\_369_.IQ1_gate) -> bit_idx[0]
+Changing input A of cell $flatten\_184_.$auto$liberty.cc:64:parse_func_reduce$1241_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_196_.$auto$liberty.cc:64:parse_func_reduce$1293_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_198_.$auto$liberty.cc:64:parse_func_reduce$223_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_244_.$auto$liberty.cc:64:parse_func_reduce$1239_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_281_.$auto$liberty.cc:64:parse_func_reduce$751_gate ($_NOT_): \_390_.IQ1_gate -> \tx
+Changing input A of cell $flatten\_283_.$auto$liberty.cc:64:parse_func_reduce$1493_gate ($_NOT_): \_390_.IQ1_gate -> \tx
+Changing input A of cell $flatten\_312_.$auto$liberty.cc:64:parse_func_reduce$1293_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_313_.$auto$liberty.cc:64:parse_func_reduce$1337_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_335_.$auto$liberty.cc:64:parse_func_reduce$1263_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_336_.$auto$liberty.cc:64:parse_func_reduce$1293_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_356_.$auto$liberty.cc:64:parse_func_reduce$1241_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_357_.$auto$liberty.cc:64:parse_func_reduce$1697_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $flatten\_359_.$auto$liberty.cc:64:parse_func_reduce$1269_gate ($_NOT_): \_184_.A2_gate -> \busy
+Changing input A of cell $/project/rtl/uart_tx.v:25$ne$1_gold ($reduce_bool): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:27$eq$2_gold ($eq): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:54$add$4_gold ($add): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:59$eq$5_gold ($eq): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:63$add$6_gold ($add): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:68$add$7_gold ($add): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $/project/rtl/uart_tx.v:75$add$8_gold ($add): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $procmux$12_gold ($mux): { 1'0 \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold } -> { 1'0 \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] }
+Changing input B of cell $procmux$12_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$14_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$16_gold ($pmux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$17_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$18_gold ($mux): { \shreg[7]_gold \shreg[6]_gold \shreg[5]_gold \shreg[4]_gold \shreg[3]_gold \shreg[2]_gold \shreg[1]_gold \shreg[0]_gold } -> { \shreg[7] \shreg[6] \shreg[5] \shreg[4] \shreg[3] \shreg[2] \shreg[1] \shreg[0] }
+Changing input A of cell $procmux$20_CMP0_gold ($logic_not): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input B of cell $procmux$27_gold ($mux): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $procmux$29_gold ($mux): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $procmux$31_gold ($pmux): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $procmux$32_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$34_gold ($mux): { \bit_idx[2]_gold \bit_idx[1]_gold \bit_idx[0]_gold } -> { \bit_idx[2] \bit_idx[1] \bit_idx[0] }
+Changing input A of cell $procmux$36_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$43_gold ($pmux): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $procmux$44_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$48_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$52_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$53_gold ($mux): { \cnt[15]_gold \cnt[14]_gold \cnt[13]_gold \cnt[12]_gold \cnt[11]_gold \cnt[10]_gold \cnt[9]_gold \cnt[8]_gold \cnt[7]_gold \cnt[6]_gold \cnt[5]_gold \cnt[4]_gold \cnt[3]_gold \cnt[2]_gold \cnt[1]_gold \cnt[0]_gold } -> { \cnt[15] \cnt[14] \cnt[13] \cnt[12] \cnt[11] \cnt[10] \cnt[9] \cnt[8] \cnt[7] \cnt[6] \cnt[5] \cnt[4] \cnt[3] \cnt[2] \cnt[1] \cnt[0] }
+Changing input A of cell $procmux$55_CMP0_gold ($logic_not): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$60_gold ($mux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$62_gold ($pmux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$63_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$66_gold ($mux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$68_gold ($mux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$70_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$72_gold ($mux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$74_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$75_gold ($mux): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$77_CMP0_gold ($logic_not): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$84_gold ($mux): \shreg[1]_gold -> \shreg[1]
+Changing input A of cell $procmux$86_gold ($mux): \tx_gold -> \tx
+Changing input A of cell $procmux$88_gold ($pmux): \tx_gold -> \tx
+Changing input A of cell $procmux$89_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$91_gold ($mux): \tx_gold -> \tx
+Changing input B of cell $procmux$91_gold ($mux): \shreg[0]_gold -> \shreg[0]
+Changing input A of cell $procmux$93_CMP0_gold ($eq): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+Changing input A of cell $procmux$96_CMP0_gold ($logic_not): { \state[1]_gold \state[0]_gold } -> { \state[1] \state[0] }
+
+17. Executing HIERARCHY pass (managing design hierarchy).
+
+17.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+17.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+18. Executing EQUIV_SIMPLE pass.
+Found 31 unproven $equiv cells (31 groups) in equiv:
+  Trying to prove $equiv for \tx:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \state[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \shreg[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[9]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[8]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[7]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[6]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[5]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[4]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[3]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[15]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[14]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[13]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[12]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[11]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[10]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \cnt[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \busy:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_idx[2]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_idx[1]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \bit_idx[0]:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+Proved 0 previously unproven $equiv cells.
+
+19. Executing EQUIV_INDUCT pass.
+Found 31 unproven $equiv cells in module equiv:
+  Proving existence of base case for step 1. (15207 clauses over 5889 variables)
+  Proving induction step 1. (31013 clauses over 11957 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (31014 clauses over 11957 variables)
+  Proving induction step 2. (46820 clauses over 18025 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (46821 clauses over 18025 variables)
+  Proving induction step 3. (62627 clauses over 24093 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (62628 clauses over 24093 variables)
+  Proving induction step 4. (78434 clauses over 30161 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 5. (78435 clauses over 30161 variables)
+  Proving induction step 5. (94241 clauses over 36229 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \shreg[1]: failed.
+  Trying to prove $equiv for \shreg[2]: success!
+  Trying to prove $equiv for \shreg[4]: success!
+  Trying to prove $equiv for \cnt[9]: success!
+  Trying to prove $equiv for \shreg[3]: success!
+  Trying to prove $equiv for \shreg[0]: failed.
+  Trying to prove $equiv for \cnt[14]: success!
+  Trying to prove $equiv for \cnt[13]: success!
+  Trying to prove $equiv for \cnt[15]: success!
+  Trying to prove $equiv for \cnt[5]: success!
+  Trying to prove $equiv for \cnt[4]: success!
+  Trying to prove $equiv for \cnt[6]: success!
+  Trying to prove $equiv for \cnt[12]: success!
+  Trying to prove $equiv for \cnt[11]: success!
+  Trying to prove $equiv for \cnt[2]: success!
+  Trying to prove $equiv for \cnt[3]: success!
+  Trying to prove $equiv for \cnt[1]: success!
+  Trying to prove $equiv for \bit_idx[2]: success!
+  Trying to prove $equiv for \bit_idx[1]: success!
+  Trying to prove $equiv for \cnt[8]: success!
+  Trying to prove $equiv for \tx: success!
+  Trying to prove $equiv for \state[1]: success!
+  Trying to prove $equiv for \shreg[7]: success!
+  Trying to prove $equiv for \state[0]: success!
+  Trying to prove $equiv for \shreg[6]: success!
+  Trying to prove $equiv for \shreg[5]: success!
+  Trying to prove $equiv for \cnt[7]: success!
+  Trying to prove $equiv for \cnt[10]: success!
+  Trying to prove $equiv for \cnt[0]: success!
+  Trying to prove $equiv for \busy: success!
+  Trying to prove $equiv for \bit_idx[0]: success!
+Proved 29 previously unproven $equiv cells.
+
+20. Executing EQUIV_STATUS pass.
+Found 31 $equiv cells in equiv:
+  Of those cells 29 are proven and 2 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$2300: \shreg[0]_gold \shreg[0]_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$2299: \shreg[1]_gold \shreg[1]_gate
+Found a total of 2 unproven $equiv cells.
+
+End of script. Logfile hash: 9374496091, time: 3.87s, user: 3.84s, system: 0.03s, MEM: 71.14 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 90% 1x equiv_simple (3 sec), 7% 1x equiv_induct (0 sec), ...

@@ -1,0 +1,26 @@
+read_verilog -sv -I/project/rtl /project/rtl/counter8.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/synth-stuck0__32_/gold.json
+rename counter8 gold
+design -stash gold
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/synth-stuck0__32_/cells.lib
+read_verilog -sv /work/equiv/synth-stuck0__32_/netlist.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/synth-stuck0__32_/gate.json
+rename counter8 gate
+design -stash gate
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status

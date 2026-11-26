@@ -1,0 +1,853 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Executing script file `/work/equiv/final-stuck1__32_/equiv.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: /work/equiv/final-stuck1__32_/gold_x.il
+
+2. Executing RTLIL frontend.
+Input filename: /work/equiv/final-stuck1__32_/gate_x.il
+
+3. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: rst_gold (\rst_gold), rst_gate (\rst_gate) -> rst
+Presumably equivalent wires: en_gold (\en_gold), en_gate (\en_gate) -> en
+Presumably equivalent wires: count_gold ({ \_63_.IQ1_gold \_62_.IQ1_gold \_61_.IQ1_gold \_60_.IQ1_gold \_59_.IQ1_gold \_58_.IQ1_gold \_57_.IQ1_gold \_56_.IQ1_gold }), count_gate ({ \_63_.IQ1_gate \_62_.IQ1_gate \_61_.IQ1_gate \_60_.IQ1_gate \_59_.IQ1_gate \_58_.IQ1_gate \_57_.IQ1_gate \_56_.IQ1_gate }) -> count
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: _63_.Q_gold (\_63_.IQ1_gold), _63_.Q_gate (\_63_.IQ1_gate) -> _63_.Q
+Presumably equivalent wires: _63_.IQ1_gold (\_63_.IQ1_gold), _63_.IQ1_gate (\_63_.IQ1_gate) -> _63_.IQ1
+Presumably equivalent wires: _63_.D_gold (\_63_.D_gold), _63_.D_gate (\_63_.D_gate) -> _63_.D
+Presumably equivalent wires: _63_.CLK_gold (\clk_gold), _63_.CLK_gate (\clk_gate) -> _63_.CLK
+Presumably equivalent wires: _62_.Q_gold (\_62_.IQ1_gold), _62_.Q_gate (\_62_.IQ1_gate) -> _62_.Q
+Presumably equivalent wires: _62_.IQ1_gold (\_62_.IQ1_gold), _62_.IQ1_gate (\_62_.IQ1_gate) -> _62_.IQ1
+Presumably equivalent wires: _62_.D_gold (\_62_.D_gold), _62_.D_gate (\_62_.D_gate) -> _62_.D
+Presumably equivalent wires: _62_.CLK_gold (\clk_gold), _62_.CLK_gate (\clk_gate) -> _62_.CLK
+Presumably equivalent wires: _61_.Q_gold (\_61_.IQ1_gold), _61_.Q_gate (\_61_.IQ1_gate) -> _61_.Q
+Presumably equivalent wires: _61_.IQ1_gold (\_61_.IQ1_gold), _61_.IQ1_gate (\_61_.IQ1_gate) -> _61_.IQ1
+Presumably equivalent wires: _61_.D_gold (\_61_.D_gold), _61_.D_gate (\_61_.D_gate) -> _61_.D
+Presumably equivalent wires: _61_.CLK_gold (\clk_gold), _61_.CLK_gate (\clk_gate) -> _61_.CLK
+Presumably equivalent wires: _60_.Q_gold (\_60_.IQ1_gold), _60_.Q_gate (\_60_.IQ1_gate) -> _60_.Q
+Presumably equivalent wires: _60_.IQ1_gold (\_60_.IQ1_gold), _60_.IQ1_gate (\_60_.IQ1_gate) -> _60_.IQ1
+Presumably equivalent wires: _60_.D_gold (\_60_.D_gold), _60_.D_gate (\_60_.D_gate) -> _60_.D
+Presumably equivalent wires: _60_.CLK_gold (\clk_gold), _60_.CLK_gate (\clk_gate) -> _60_.CLK
+Presumably equivalent wires: _59_.Q_gold (\_59_.IQ1_gold), _59_.Q_gate (\_59_.IQ1_gate) -> _59_.Q
+Presumably equivalent wires: _59_.IQ1_gold (\_59_.IQ1_gold), _59_.IQ1_gate (\_59_.IQ1_gate) -> _59_.IQ1
+Presumably equivalent wires: _59_.D_gold (\_59_.D_gold), _59_.D_gate (\_59_.D_gate) -> _59_.D
+Presumably equivalent wires: _59_.CLK_gold (\clk_gold), _59_.CLK_gate (\clk_gate) -> _59_.CLK
+Presumably equivalent wires: _58_.Q_gold (\_58_.IQ1_gold), _58_.Q_gate (\_58_.IQ1_gate) -> _58_.Q
+Presumably equivalent wires: _58_.IQ1_gold (\_58_.IQ1_gold), _58_.IQ1_gate (\_58_.IQ1_gate) -> _58_.IQ1
+Presumably equivalent wires: _58_.D_gold (\_58_.D_gold), _58_.D_gate (\_58_.D_gate) -> _58_.D
+Presumably equivalent wires: _58_.CLK_gold (\clk_gold), _58_.CLK_gate (\clk_gate) -> _58_.CLK
+Presumably equivalent wires: _57_.Q_gold (\_57_.IQ1_gold), _57_.Q_gate (\_57_.IQ1_gate) -> _57_.Q
+Presumably equivalent wires: _57_.IQ1_gold (\_57_.IQ1_gold), _57_.IQ1_gate (\_57_.IQ1_gate) -> _57_.IQ1
+Presumably equivalent wires: _57_.D_gold (\_57_.D_gold), _57_.D_gate (\_57_.D_gate) -> _57_.D
+Presumably equivalent wires: _57_.CLK_gold (\clk_gold), _57_.CLK_gate (\clk_gate) -> _57_.CLK
+Presumably equivalent wires: _56_.Q_gold (\_56_.IQ1_gold), _56_.Q_gate (\_56_.IQ1_gate) -> _56_.Q
+Presumably equivalent wires: _56_.IQ1_gold (\_56_.IQ1_gold), _56_.IQ1_gate (\_56_.IQ1_gate) -> _56_.IQ1
+Presumably equivalent wires: _56_.D_gold (\_56_.D_gold), _56_.D_gate (\_56_.D_gate) -> _56_.D
+Presumably equivalent wires: _56_.CLK_gold (\clk_gold), _56_.CLK_gate (\clk_gate) -> _56_.CLK
+Presumably equivalent wires: _55_.Z_gold (\_30_.A2_gold), _55_.Z_gate (\_30_.A2_gate) -> _55_.Z
+Presumably equivalent wires: _55_.A2_gold (\_55_.A2_gold), _55_.A2_gate (\_55_.A2_gate) -> _55_.A2
+Presumably equivalent wires: _55_.A1_gold (\_58_.IQ1_gold), _55_.A1_gate (\_58_.IQ1_gate) -> _55_.A1
+Presumably equivalent wires: _54_.ZN_gold (\_55_.A2_gold), _54_.ZN_gate (\_55_.A2_gate) -> _54_.ZN
+Presumably equivalent wires: _54_.A3_gold (\en_gold), _54_.A3_gate (\en_gate) -> _54_.A3
+Presumably equivalent wires: _54_.A2_gold (\_56_.IQ1_gold), _54_.A2_gate (\_56_.IQ1_gate) -> _54_.A2
+Presumably equivalent wires: _54_.A1_gold (\_57_.IQ1_gold), _54_.A1_gate (\_57_.IQ1_gate) -> _54_.A1
+Presumably equivalent wires: _53_.ZN_gold (\_63_.D_gold), _53_.ZN_gate (\_63_.D_gate) -> _53_.ZN
+Presumably equivalent wires: _53_.B_gold (\rst_gold), _53_.B_gate (\rst_gate) -> _53_.B
+Presumably equivalent wires: _53_.A2_gold (\_53_.A2_gold), _53_.A2_gate (\_53_.A2_gate) -> _53_.A2
+Presumably equivalent wires: _53_.A1_gold (\_53_.A1_gold), _53_.A1_gate (\_53_.A1_gate) -> _53_.A1
+Presumably equivalent wires: _52_.Z_gold (\_53_.A2_gold), _52_.Z_gate (\_53_.A2_gate) -> _52_.Z
+Presumably equivalent wires: _52_.A3_gold (\_51_.A2_gold), _52_.A3_gate (\_51_.A2_gate) -> _52_.A3
+Presumably equivalent wires: _52_.A2_gold (\_32_.A1_gold), _52_.A2_gate (\_33_.A2_gate) -> _52_.A2
+Presumably equivalent wires: _52_.A1_gold (\_63_.IQ1_gold), _52_.A1_gate (\_63_.IQ1_gate) -> _52_.A1
+Presumably equivalent wires: _51_.ZN_gold (\_53_.A1_gold), _51_.ZN_gate (\_53_.A1_gate) -> _51_.ZN
+Presumably equivalent wires: _51_.B_gold (\_63_.IQ1_gold), _51_.B_gate (\_63_.IQ1_gate) -> _51_.B
+Presumably equivalent wires: _51_.A2_gold (\_51_.A2_gold), _51_.A2_gate (\_51_.A2_gate) -> _51_.A2
+Presumably equivalent wires: _51_.A1_gold (\_32_.A1_gold), _51_.A1_gate (\_33_.A2_gate) -> _51_.A1
+Presumably equivalent wires: _50_.ZN_gold (\_51_.A2_gold), _50_.ZN_gate (\_51_.A2_gate) -> _50_.ZN
+Presumably equivalent wires: _50_.A4_gold (\_62_.IQ1_gold), _50_.A4_gate (\_62_.IQ1_gate) -> _50_.A4
+Presumably equivalent wires: _50_.A3_gold (\_61_.IQ1_gold), _50_.A3_gate (\_61_.IQ1_gate) -> _50_.A3
+Presumably equivalent wires: _50_.A2_gold (\_60_.IQ1_gold), _50_.A2_gate (\_60_.IQ1_gate) -> _50_.A2
+Presumably equivalent wires: _50_.A1_gold (\_59_.IQ1_gold), _50_.A1_gate (\_59_.IQ1_gate) -> _50_.A1
+Presumably equivalent wires: _49_.ZN_gold (\_32_.A1_gold), _49_.ZN_gate (\_33_.A2_gate) -> _49_.ZN
+Presumably equivalent wires: _49_.A4_gold (\en_gold), _49_.A4_gate (\en_gate) -> _49_.A4
+Presumably equivalent wires: _49_.A3_gold (\_58_.IQ1_gold), _49_.A3_gate (\_58_.IQ1_gate) -> _49_.A3
+Presumably equivalent wires: _49_.A2_gold (\_56_.IQ1_gold), _49_.A2_gate (\_56_.IQ1_gate) -> _49_.A2
+Presumably equivalent wires: _49_.A1_gold (\_57_.IQ1_gold), _49_.A1_gate (\_57_.IQ1_gate) -> _49_.A1
+Presumably equivalent wires: _48_.ZN_gold (\_57_.D_gold), _48_.ZN_gate (\_57_.D_gate) -> _48_.ZN
+Presumably equivalent wires: _48_.A2_gold (\_48_.A2_gold), _48_.A2_gate (\_48_.A2_gate) -> _48_.A2
+Presumably equivalent wires: _48_.A1_gold (\rst_gold), _48_.A1_gate (\rst_gate) -> _48_.A1
+Presumably equivalent wires: _47_.Z_gold (\_48_.A2_gold), _47_.Z_gate (\_48_.A2_gate) -> _47_.Z
+Presumably equivalent wires: _47_.A2_gold (\_47_.A2_gold), _47_.A2_gate (\_47_.A2_gate) -> _47_.A2
+Presumably equivalent wires: _47_.A1_gold (\_57_.IQ1_gold), _47_.A1_gate (\_57_.IQ1_gate) -> _47_.A1
+Presumably equivalent wires: _46_.ZN_gold (\_47_.A2_gold), _46_.ZN_gate (\_47_.A2_gate) -> _46_.ZN
+Presumably equivalent wires: _46_.A2_gold (\en_gold), _46_.A2_gate (\en_gate) -> _46_.A2
+Presumably equivalent wires: _46_.A1_gold (\_56_.IQ1_gold), _46_.A1_gate (\_56_.IQ1_gate) -> _46_.A1
+Presumably equivalent wires: _45_.ZN_gold (\_60_.D_gold), _45_.ZN_gate (\_60_.D_gate) -> _45_.ZN
+Presumably equivalent wires: _45_.B_gold (\rst_gold), _45_.B_gate (\rst_gate) -> _45_.B
+Presumably equivalent wires: _45_.A2_gold (\_45_.A2_gold), _45_.A2_gate (\_45_.A2_gate) -> _45_.A2
+Presumably equivalent wires: _45_.A1_gold (\_45_.A1_gold), _45_.A1_gate (\_45_.A1_gate) -> _45_.A1
+Presumably equivalent wires: _44_.Z_gold (\_45_.A2_gold), _44_.Z_gate (\_45_.A2_gate) -> _44_.Z
+Presumably equivalent wires: _44_.A3_gold (\_32_.A1_gold), _44_.A3_gate (\_33_.A2_gate) -> _44_.A3
+Presumably equivalent wires: _44_.A2_gold (\_60_.IQ1_gold), _44_.A2_gate (\_60_.IQ1_gate) -> _44_.A2
+Presumably equivalent wires: _44_.A1_gold (\_43_.A1_gold), _44_.A1_gate (\_43_.A1_gate) -> _44_.A1
+Presumably equivalent wires: _43_.ZN_gold (\_45_.A1_gold), _43_.ZN_gate (\_45_.A1_gate) -> _43_.ZN
+Presumably equivalent wires: _43_.B_gold (\_60_.IQ1_gold), _43_.B_gate (\_60_.IQ1_gate) -> _43_.B
+Presumably equivalent wires: _43_.A2_gold (\_32_.A1_gold), _43_.A2_gate (\_33_.A2_gate) -> _43_.A2
+Presumably equivalent wires: _43_.A1_gold (\_43_.A1_gold), _43_.A1_gate (\_43_.A1_gate) -> _43_.A1
+Presumably equivalent wires: _42_.ZN_gold (\_43_.A1_gold), _42_.ZN_gate (\_43_.A1_gate) -> _42_.ZN
+Presumably equivalent wires: _42_.I_gold (\_59_.IQ1_gold), _42_.I_gate (\_59_.IQ1_gate) -> _42_.I
+Presumably equivalent wires: _41_.ZN_gold (\_59_.D_gold), _41_.ZN_gate (\_59_.D_gate) -> _41_.ZN
+Presumably equivalent wires: _41_.A2_gold (\_41_.A2_gold), _41_.A2_gate (\_41_.A2_gate) -> _41_.A2
+Presumably equivalent wires: _41_.A1_gold (\rst_gold), _41_.A1_gate (\rst_gate) -> _41_.A1
+Presumably equivalent wires: _40_.ZN_gold (\_56_.D_gold), _40_.ZN_gate (\_56_.D_gate) -> _40_.ZN
+Presumably equivalent wires: _40_.A2_gold (\_40_.A2_gold), _40_.A2_gate (\_40_.A2_gate) -> _40_.A2
+Presumably equivalent wires: _40_.A1_gold (\rst_gold), _40_.A1_gate (\rst_gate) -> _40_.A1
+Presumably equivalent wires: _39_.Z_gold (\_41_.A2_gold), _39_.Z_gate (\_41_.A2_gate) -> _39_.Z
+Presumably equivalent wires: _39_.A2_gold (\_32_.A1_gold), _39_.A2_gate (\_33_.A2_gate) -> _39_.A2
+Presumably equivalent wires: _39_.A1_gold (\_59_.IQ1_gold), _39_.A1_gate (\_59_.IQ1_gate) -> _39_.A1
+Presumably equivalent wires: _38_.ZN_gold (\_62_.D_gold), _38_.ZN_gate (\_62_.D_gate) -> _38_.ZN
+Presumably equivalent wires: _38_.B_gold (\rst_gold), _38_.B_gate (\rst_gate) -> _38_.B
+Presumably equivalent wires: _38_.A2_gold (\_38_.A2_gold), _38_.A2_gate (\_38_.A2_gate) -> _38_.A2
+Presumably equivalent wires: _38_.A1_gold (\_38_.A1_gold), _38_.A1_gate (\_38_.A1_gate) -> _38_.A1
+Presumably equivalent wires: _37_.Z_gold (\_38_.A2_gold), _37_.Z_gate (\_38_.A2_gate) -> _37_.Z
+Presumably equivalent wires: _37_.A3_gold (\_36_.A2_gold), _37_.A3_gate (\_36_.A2_gate) -> _37_.A3
+Presumably equivalent wires: _37_.A2_gold (\_32_.A1_gold), _37_.A2_gate (\_33_.A2_gate) -> _37_.A2
+Presumably equivalent wires: _37_.A1_gold (\_62_.IQ1_gold), _37_.A1_gate (\_62_.IQ1_gate) -> _37_.A1
+Presumably equivalent wires: _36_.ZN_gold (\_38_.A1_gold), _36_.ZN_gate (\_38_.A1_gate) -> _36_.ZN
+Presumably equivalent wires: _36_.B_gold (\_62_.IQ1_gold), _36_.B_gate (\_62_.IQ1_gate) -> _36_.B
+Presumably equivalent wires: _36_.A2_gold (\_36_.A2_gold), _36_.A2_gate (\_36_.A2_gate) -> _36_.A2
+Presumably equivalent wires: _36_.A1_gold (\_32_.A1_gold), _36_.A1_gate (\_33_.A2_gate) -> _36_.A1
+Presumably equivalent wires: _35_.ZN_gold (\_36_.A2_gold), _35_.ZN_gate (\_36_.A2_gate) -> _35_.ZN
+Presumably equivalent wires: _35_.A3_gold (\_61_.IQ1_gold), _35_.A3_gate (\_61_.IQ1_gate) -> _35_.A3
+Presumably equivalent wires: _35_.A2_gold (\_60_.IQ1_gold), _35_.A2_gate (\_60_.IQ1_gate) -> _35_.A2
+Presumably equivalent wires: _35_.A1_gold (\_59_.IQ1_gold), _35_.A1_gate (\_59_.IQ1_gate) -> _35_.A1
+Presumably equivalent wires: _34_.ZN_gold (\_61_.D_gold), _34_.ZN_gate (\_61_.D_gate) -> _34_.ZN
+Presumably equivalent wires: _34_.B_gold (\rst_gold), _34_.B_gate (\rst_gate) -> _34_.B
+Presumably equivalent wires: _34_.A2_gold (\_34_.A2_gold), _34_.A2_gate (\_34_.A2_gate) -> _34_.A2
+Presumably equivalent wires: _34_.A1_gold (\_34_.A1_gold), _34_.A1_gate (1'1) -> _34_.A1
+Presumably equivalent wires: _33_.Z_gold (\_34_.A2_gold), _33_.Z_gate (\_34_.A2_gate) -> _33_.Z
+Presumably equivalent wires: _33_.A3_gold (\_32_.A2_gold), _33_.A3_gate (\_33_.A3_gate) -> _33_.A3
+Presumably equivalent wires: _33_.A2_gold (\_32_.A1_gold), _33_.A2_gate (\_33_.A2_gate) -> _33_.A2
+Presumably equivalent wires: _33_.A1_gold (\_61_.IQ1_gold), _33_.A1_gate (\_61_.IQ1_gate) -> _33_.A1
+Presumably equivalent wires: _32_.B_gold (\_61_.IQ1_gold), _32_.B_gate (\_61_.IQ1_gate) -> _32_.B
+Presumably equivalent wires: _32_.A2_gold (\_32_.A2_gold), _32_.A2_gate (\_33_.A3_gate) -> _32_.A2
+Presumably equivalent wires: _32_.A1_gold (\_32_.A1_gold), _32_.A1_gate (\_33_.A2_gate) -> _32_.A1
+Presumably equivalent wires: _31_.ZN_gold (\_32_.A2_gold), _31_.ZN_gate (\_33_.A3_gate) -> _31_.ZN
+Presumably equivalent wires: _31_.A2_gold (\_60_.IQ1_gold), _31_.A2_gate (\_60_.IQ1_gate) -> _31_.A2
+Presumably equivalent wires: _31_.A1_gold (\_59_.IQ1_gold), _31_.A1_gate (\_59_.IQ1_gate) -> _31_.A1
+Presumably equivalent wires: _30_.ZN_gold (\_58_.D_gold), _30_.ZN_gate (\_58_.D_gate) -> _30_.ZN
+Presumably equivalent wires: _30_.A2_gold (\_30_.A2_gold), _30_.A2_gate (\_30_.A2_gate) -> _30_.A2
+Presumably equivalent wires: _30_.A1_gold (\rst_gold), _30_.A1_gate (\rst_gate) -> _30_.A1
+Presumably equivalent wires: _29_.ZN_gold (\_40_.A2_gold), _29_.ZN_gate (\_40_.A2_gate) -> _29_.ZN
+Presumably equivalent wires: _29_.A2_gold (\en_gold), _29_.A2_gate (\en_gate) -> _29_.A2
+Presumably equivalent wires: _29_.A1_gold (\_56_.IQ1_gold), _29_.A1_gate (\_56_.IQ1_gate) -> _29_.A1
+Presumably equivalent wires: _28_.Z_gold (\rst_gold), _28_.Z_gate (\rst_gate) -> _28_.Z
+Presumably equivalent wires: _28_.I_gold (\rst_gold), _28_.I_gate (\rst_gate) -> _28_.I
+Changing input A of cell $flatten\_29_.$auto$liberty.cc:87:parse_func_reduce$2039_gate ($_XOR_): \_56_.IQ1_gate -> \_56_.IQ1
+Changing input A of cell $flatten\_30_.$auto$liberty.cc:64:parse_func_reduce$1343_gate ($_NOT_): \_30_.A2_gate -> \_30_.A2
+Changing input A of cell $flatten\_31_.$auto$liberty.cc:64:parse_func_reduce$1239_gate ($_NOT_): \_59_.IQ1_gate -> \_59_.IQ1
+Changing input A of cell $flatten\_31_.$auto$liberty.cc:64:parse_func_reduce$1241_gate ($_NOT_): \_60_.IQ1_gate -> \_60_.IQ1
+Changing input A of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_61_.IQ1_gate -> \_61_.IQ1
+Changing input B of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_33_.A2_gate -> \_33_.A2
+Changing input B of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1827_gate ($_OR_): \_33_.A3_gate -> \_33_.A3
+Changing input A of cell $flatten\_34_.$auto$liberty.cc:64:parse_func_reduce$125_gate ($_NOT_): \_34_.A2_gate -> \_34_.A2
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1257_gate ($_NOT_): \_59_.IQ1_gate -> \_59_.IQ1
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1259_gate ($_NOT_): \_60_.IQ1_gate -> \_60_.IQ1
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1263_gate ($_NOT_): \_61_.IQ1_gate -> \_61_.IQ1
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1419_gate ($_NOT_): \_33_.A2_gate -> \_33_.A2
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1421_gate ($_NOT_): \_36_.A2_gate -> \_36_.A2
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1425_gate ($_NOT_): \_62_.IQ1_gate -> \_62_.IQ1
+Changing input A of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_62_.IQ1_gate -> \_62_.IQ1
+Changing input B of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_33_.A2_gate -> \_33_.A2
+Changing input B of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1827_gate ($_OR_): \_36_.A2_gate -> \_36_.A2
+Changing input A of cell $flatten\_38_.$auto$liberty.cc:64:parse_func_reduce$119_gate ($_NOT_): \_38_.A1_gate -> \_38_.A1
+Changing input A of cell $flatten\_38_.$auto$liberty.cc:64:parse_func_reduce$125_gate ($_NOT_): \_38_.A2_gate -> \_38_.A2
+Changing input A of cell $flatten\_39_.$auto$liberty.cc:87:parse_func_reduce$2063_gate ($_XOR_): \_59_.IQ1_gate -> \_59_.IQ1
+Changing input B of cell $flatten\_39_.$auto$liberty.cc:87:parse_func_reduce$2063_gate ($_XOR_): \_33_.A2_gate -> \_33_.A2
+Changing input A of cell $flatten\_40_.$auto$liberty.cc:64:parse_func_reduce$1343_gate ($_NOT_): \_40_.A2_gate -> \_40_.A2
+Changing input A of cell $flatten\_41_.$auto$liberty.cc:64:parse_func_reduce$1343_gate ($_NOT_): \_41_.A2_gate -> \_41_.A2
+Changing input A of cell $flatten\_42_.$auto$liberty.cc:64:parse_func_reduce$751_gate ($_NOT_): \_59_.IQ1_gate -> \_59_.IQ1
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1419_gate ($_NOT_): \_43_.A1_gate -> \_43_.A1
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1421_gate ($_NOT_): \_33_.A2_gate -> \_33_.A2
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1425_gate ($_NOT_): \_60_.IQ1_gate -> \_60_.IQ1
+Changing input A of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_43_.A1_gate -> \_43_.A1
+Changing input B of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_60_.IQ1_gate -> \_60_.IQ1
+Changing input B of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1827_gate ($_OR_): \_33_.A2_gate -> \_33_.A2
+Changing input A of cell $flatten\_45_.$auto$liberty.cc:64:parse_func_reduce$119_gate ($_NOT_): \_45_.A1_gate -> \_45_.A1
+Changing input A of cell $flatten\_45_.$auto$liberty.cc:64:parse_func_reduce$125_gate ($_NOT_): \_45_.A2_gate -> \_45_.A2
+Changing input A of cell $flatten\_46_.$auto$liberty.cc:64:parse_func_reduce$1239_gate ($_NOT_): \_56_.IQ1_gate -> \_56_.IQ1
+Changing input A of cell $flatten\_47_.$auto$liberty.cc:87:parse_func_reduce$2061_gate ($_XOR_): \_57_.IQ1_gate -> \_57_.IQ1
+Changing input B of cell $flatten\_47_.$auto$liberty.cc:87:parse_func_reduce$2061_gate ($_XOR_): \_47_.A2_gate -> \_47_.A2
+Changing input A of cell $flatten\_48_.$auto$liberty.cc:64:parse_func_reduce$1343_gate ($_NOT_): \_48_.A2_gate -> \_48_.A2
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1315_gate ($_NOT_): \_57_.IQ1_gate -> \_57_.IQ1
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1317_gate ($_NOT_): \_56_.IQ1_gate -> \_56_.IQ1
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1321_gate ($_NOT_): \_58_.IQ1_gate -> \_58_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1287_gate ($_NOT_): \_59_.IQ1_gate -> \_59_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1289_gate ($_NOT_): \_60_.IQ1_gate -> \_60_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1293_gate ($_NOT_): \_61_.IQ1_gate -> \_61_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1297_gate ($_NOT_): \_62_.IQ1_gate -> \_62_.IQ1
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1419_gate ($_NOT_): \_33_.A2_gate -> \_33_.A2
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1421_gate ($_NOT_): \_51_.A2_gate -> \_51_.A2
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1425_gate ($_NOT_): \_63_.IQ1_gate -> \_63_.IQ1
+Changing input A of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_63_.IQ1_gate -> \_63_.IQ1
+Changing input B of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1825_gate ($_OR_): \_33_.A2_gate -> \_33_.A2
+Changing input B of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1827_gate ($_OR_): \_51_.A2_gate -> \_51_.A2
+Changing input A of cell $flatten\_53_.$auto$liberty.cc:64:parse_func_reduce$119_gate ($_NOT_): \_53_.A1_gate -> \_53_.A1
+Changing input A of cell $flatten\_53_.$auto$liberty.cc:64:parse_func_reduce$125_gate ($_NOT_): \_53_.A2_gate -> \_53_.A2
+Changing input A of cell $flatten\_54_.$auto$liberty.cc:64:parse_func_reduce$1257_gate ($_NOT_): \_57_.IQ1_gate -> \_57_.IQ1
+Changing input A of cell $flatten\_54_.$auto$liberty.cc:64:parse_func_reduce$1259_gate ($_NOT_): \_56_.IQ1_gate -> \_56_.IQ1
+Changing input A of cell $flatten\_55_.$auto$liberty.cc:87:parse_func_reduce$2061_gate ($_XOR_): \_58_.IQ1_gate -> \_58_.IQ1
+Changing input B of cell $flatten\_55_.$auto$liberty.cc:87:parse_func_reduce$2061_gate ($_XOR_): \_55_.A2_gate -> \_55_.A2
+Changing input D of cell flop_0_gate ($_DFF_P_): \_56_.D_gate -> \_56_.D
+Changing input D of cell flop_1_gate ($_DFF_P_): \_57_.D_gate -> \_57_.D
+Changing input D of cell flop_2_gate ($_DFF_P_): \_58_.D_gate -> \_58_.D
+Changing input D of cell flop_3_gate ($_DFF_P_): \_59_.D_gate -> \_59_.D
+Changing input D of cell flop_4_gate ($_DFF_P_): \_60_.D_gate -> \_60_.D
+Changing input D of cell flop_5_gate ($_DFF_P_): \_61_.D_gate -> \_61_.D
+Changing input D of cell flop_6_gate ($_DFF_P_): \_62_.D_gate -> \_62_.D
+Changing input D of cell flop_7_gate ($_DFF_P_): \_63_.D_gate -> \_63_.D
+Changing input A of cell $flatten\_29_.$auto$liberty.cc:87:parse_func_reduce$2039_gold ($_XOR_): \_56_.IQ1_gold -> \_56_.IQ1
+Changing input A of cell $flatten\_30_.$auto$liberty.cc:64:parse_func_reduce$1343_gold ($_NOT_): \_30_.A2_gold -> \_30_.A2
+Changing input A of cell $flatten\_31_.$auto$liberty.cc:64:parse_func_reduce$1239_gold ($_NOT_): \_59_.IQ1_gold -> \_59_.IQ1
+Changing input A of cell $flatten\_31_.$auto$liberty.cc:64:parse_func_reduce$1241_gold ($_NOT_): \_60_.IQ1_gold -> \_60_.IQ1
+Changing input A of cell $flatten\_32_.$auto$liberty.cc:64:parse_func_reduce$1419_gold ($_NOT_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_32_.$auto$liberty.cc:64:parse_func_reduce$1421_gold ($_NOT_): \_32_.A2_gold -> \_32_.A2
+Changing input A of cell $flatten\_32_.$auto$liberty.cc:64:parse_func_reduce$1425_gold ($_NOT_): \_61_.IQ1_gold -> \_61_.IQ1
+Changing input A of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_61_.IQ1_gold -> \_61_.IQ1
+Changing input B of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_32_.A1_gold -> \_32_.A1
+Changing input B of cell $flatten\_33_.$auto$liberty.cc:127:parse_func_reduce$1827_gold ($_OR_): \_32_.A2_gold -> \_32_.A2
+Changing input A of cell $flatten\_34_.$auto$liberty.cc:64:parse_func_reduce$119_gold ($_NOT_): \_34_.A1_gold -> \_34_.A1
+Changing input A of cell $flatten\_34_.$auto$liberty.cc:64:parse_func_reduce$125_gold ($_NOT_): \_34_.A2_gold -> \_34_.A2
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1257_gold ($_NOT_): \_59_.IQ1_gold -> \_59_.IQ1
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1259_gold ($_NOT_): \_60_.IQ1_gold -> \_60_.IQ1
+Changing input A of cell $flatten\_35_.$auto$liberty.cc:64:parse_func_reduce$1263_gold ($_NOT_): \_61_.IQ1_gold -> \_61_.IQ1
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1419_gold ($_NOT_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1421_gold ($_NOT_): \_36_.A2_gold -> \_36_.A2
+Changing input A of cell $flatten\_36_.$auto$liberty.cc:64:parse_func_reduce$1425_gold ($_NOT_): \_62_.IQ1_gold -> \_62_.IQ1
+Changing input A of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_62_.IQ1_gold -> \_62_.IQ1
+Changing input B of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_32_.A1_gold -> \_32_.A1
+Changing input B of cell $flatten\_37_.$auto$liberty.cc:127:parse_func_reduce$1827_gold ($_OR_): \_36_.A2_gold -> \_36_.A2
+Changing input A of cell $flatten\_38_.$auto$liberty.cc:64:parse_func_reduce$119_gold ($_NOT_): \_38_.A1_gold -> \_38_.A1
+Changing input A of cell $flatten\_38_.$auto$liberty.cc:64:parse_func_reduce$125_gold ($_NOT_): \_38_.A2_gold -> \_38_.A2
+Changing input A of cell $flatten\_39_.$auto$liberty.cc:87:parse_func_reduce$2063_gold ($_XOR_): \_59_.IQ1_gold -> \_59_.IQ1
+Changing input B of cell $flatten\_39_.$auto$liberty.cc:87:parse_func_reduce$2063_gold ($_XOR_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_40_.$auto$liberty.cc:64:parse_func_reduce$1343_gold ($_NOT_): \_40_.A2_gold -> \_40_.A2
+Changing input A of cell $flatten\_41_.$auto$liberty.cc:64:parse_func_reduce$1343_gold ($_NOT_): \_41_.A2_gold -> \_41_.A2
+Changing input A of cell $flatten\_42_.$auto$liberty.cc:64:parse_func_reduce$751_gold ($_NOT_): \_59_.IQ1_gold -> \_59_.IQ1
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1419_gold ($_NOT_): \_43_.A1_gold -> \_43_.A1
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1421_gold ($_NOT_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_43_.$auto$liberty.cc:64:parse_func_reduce$1425_gold ($_NOT_): \_60_.IQ1_gold -> \_60_.IQ1
+Changing input A of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_43_.A1_gold -> \_43_.A1
+Changing input B of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_60_.IQ1_gold -> \_60_.IQ1
+Changing input B of cell $flatten\_44_.$auto$liberty.cc:127:parse_func_reduce$1827_gold ($_OR_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_45_.$auto$liberty.cc:64:parse_func_reduce$119_gold ($_NOT_): \_45_.A1_gold -> \_45_.A1
+Changing input A of cell $flatten\_45_.$auto$liberty.cc:64:parse_func_reduce$125_gold ($_NOT_): \_45_.A2_gold -> \_45_.A2
+Changing input A of cell $flatten\_46_.$auto$liberty.cc:64:parse_func_reduce$1239_gold ($_NOT_): \_56_.IQ1_gold -> \_56_.IQ1
+Changing input A of cell $flatten\_47_.$auto$liberty.cc:87:parse_func_reduce$2061_gold ($_XOR_): \_57_.IQ1_gold -> \_57_.IQ1
+Changing input B of cell $flatten\_47_.$auto$liberty.cc:87:parse_func_reduce$2061_gold ($_XOR_): \_47_.A2_gold -> \_47_.A2
+Changing input A of cell $flatten\_48_.$auto$liberty.cc:64:parse_func_reduce$1343_gold ($_NOT_): \_48_.A2_gold -> \_48_.A2
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1315_gold ($_NOT_): \_57_.IQ1_gold -> \_57_.IQ1
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1317_gold ($_NOT_): \_56_.IQ1_gold -> \_56_.IQ1
+Changing input A of cell $flatten\_49_.$auto$liberty.cc:64:parse_func_reduce$1321_gold ($_NOT_): \_58_.IQ1_gold -> \_58_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1287_gold ($_NOT_): \_59_.IQ1_gold -> \_59_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1289_gold ($_NOT_): \_60_.IQ1_gold -> \_60_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1293_gold ($_NOT_): \_61_.IQ1_gold -> \_61_.IQ1
+Changing input A of cell $flatten\_50_.$auto$liberty.cc:64:parse_func_reduce$1297_gold ($_NOT_): \_62_.IQ1_gold -> \_62_.IQ1
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1419_gold ($_NOT_): \_32_.A1_gold -> \_32_.A1
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1421_gold ($_NOT_): \_51_.A2_gold -> \_51_.A2
+Changing input A of cell $flatten\_51_.$auto$liberty.cc:64:parse_func_reduce$1425_gold ($_NOT_): \_63_.IQ1_gold -> \_63_.IQ1
+Changing input A of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_63_.IQ1_gold -> \_63_.IQ1
+Changing input B of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1825_gold ($_OR_): \_32_.A1_gold -> \_32_.A1
+Changing input B of cell $flatten\_52_.$auto$liberty.cc:127:parse_func_reduce$1827_gold ($_OR_): \_51_.A2_gold -> \_51_.A2
+Changing input A of cell $flatten\_53_.$auto$liberty.cc:64:parse_func_reduce$119_gold ($_NOT_): \_53_.A1_gold -> \_53_.A1
+Changing input A of cell $flatten\_53_.$auto$liberty.cc:64:parse_func_reduce$125_gold ($_NOT_): \_53_.A2_gold -> \_53_.A2
+Changing input A of cell $flatten\_54_.$auto$liberty.cc:64:parse_func_reduce$1257_gold ($_NOT_): \_57_.IQ1_gold -> \_57_.IQ1
+Changing input A of cell $flatten\_54_.$auto$liberty.cc:64:parse_func_reduce$1259_gold ($_NOT_): \_56_.IQ1_gold -> \_56_.IQ1
+Changing input A of cell $flatten\_55_.$auto$liberty.cc:87:parse_func_reduce$2061_gold ($_XOR_): \_58_.IQ1_gold -> \_58_.IQ1
+Changing input B of cell $flatten\_55_.$auto$liberty.cc:87:parse_func_reduce$2061_gold ($_XOR_): \_55_.A2_gold -> \_55_.A2
+Changing input D of cell flop_0_gold ($_DFF_P_): \_56_.D_gold -> \_56_.D
+Changing input D of cell flop_1_gold ($_DFF_P_): \_57_.D_gold -> \_57_.D
+Changing input D of cell flop_2_gold ($_DFF_P_): \_58_.D_gold -> \_58_.D
+Changing input D of cell flop_3_gold ($_DFF_P_): \_59_.D_gold -> \_59_.D
+Changing input D of cell flop_4_gold ($_DFF_P_): \_60_.D_gold -> \_60_.D
+Changing input D of cell flop_5_gold ($_DFF_P_): \_61_.D_gold -> \_61_.D
+Changing input D of cell flop_6_gold ($_DFF_P_): \_62_.D_gold -> \_62_.D
+Changing input D of cell flop_7_gold ($_DFF_P_): \_63_.D_gold -> \_63_.D
+Presumably equivalent cells: _63__gold _63__gate ($scopeinfo) -> _63_
+Presumably equivalent cells: _62__gold _62__gate ($scopeinfo) -> _62_
+Presumably equivalent cells: _61__gold _61__gate ($scopeinfo) -> _61_
+Presumably equivalent cells: _60__gold _60__gate ($scopeinfo) -> _60_
+Presumably equivalent cells: _59__gold _59__gate ($scopeinfo) -> _59_
+Presumably equivalent cells: _58__gold _58__gate ($scopeinfo) -> _58_
+Presumably equivalent cells: _57__gold _57__gate ($scopeinfo) -> _57_
+Presumably equivalent cells: _56__gold _56__gate ($scopeinfo) -> _56_
+Presumably equivalent cells: _55__gold _55__gate ($scopeinfo) -> _55_
+Presumably equivalent cells: _54__gold _54__gate ($scopeinfo) -> _54_
+Presumably equivalent cells: _53__gold _53__gate ($scopeinfo) -> _53_
+Presumably equivalent cells: _52__gold _52__gate ($scopeinfo) -> _52_
+Presumably equivalent cells: _51__gold _51__gate ($scopeinfo) -> _51_
+Presumably equivalent cells: _50__gold _50__gate ($scopeinfo) -> _50_
+Presumably equivalent cells: _49__gold _49__gate ($scopeinfo) -> _49_
+Presumably equivalent cells: _48__gold _48__gate ($scopeinfo) -> _48_
+Presumably equivalent cells: _47__gold _47__gate ($scopeinfo) -> _47_
+Presumably equivalent cells: _46__gold _46__gate ($scopeinfo) -> _46_
+Presumably equivalent cells: _45__gold _45__gate ($scopeinfo) -> _45_
+Presumably equivalent cells: _44__gold _44__gate ($scopeinfo) -> _44_
+Presumably equivalent cells: _43__gold _43__gate ($scopeinfo) -> _43_
+Presumably equivalent cells: _42__gold _42__gate ($scopeinfo) -> _42_
+Presumably equivalent cells: _41__gold _41__gate ($scopeinfo) -> _41_
+Presumably equivalent cells: _40__gold _40__gate ($scopeinfo) -> _40_
+Presumably equivalent cells: _39__gold _39__gate ($scopeinfo) -> _39_
+Presumably equivalent cells: _38__gold _38__gate ($scopeinfo) -> _38_
+Presumably equivalent cells: _37__gold _37__gate ($scopeinfo) -> _37_
+Presumably equivalent cells: _36__gold _36__gate ($scopeinfo) -> _36_
+Presumably equivalent cells: _35__gold _35__gate ($scopeinfo) -> _35_
+Presumably equivalent cells: _34__gold _34__gate ($scopeinfo) -> _34_
+Presumably equivalent cells: _33__gold _33__gate ($scopeinfo) -> _33_
+Presumably equivalent cells: _32__gold _32__gate ($scopeinfo) -> _32_
+Presumably equivalent cells: _31__gold _31__gate ($scopeinfo) -> _31_
+Presumably equivalent cells: _30__gold _30__gate ($scopeinfo) -> _30_
+Presumably equivalent cells: _29__gold _29__gate ($scopeinfo) -> _29_
+Presumably equivalent cells: _28__gold _28__gate ($scopeinfo) -> _28_
+Presumably equivalent cells: flop_7_gold flop_7_gate ($_DFF_P_) -> flop_7
+Presumably equivalent cells: flop_6_gold flop_6_gate ($_DFF_P_) -> flop_6
+Presumably equivalent cells: flop_5_gold flop_5_gate ($_DFF_P_) -> flop_5
+Presumably equivalent cells: flop_4_gold flop_4_gate ($_DFF_P_) -> flop_4
+Presumably equivalent cells: flop_3_gold flop_3_gate ($_DFF_P_) -> flop_3
+Presumably equivalent cells: flop_2_gold flop_2_gate ($_DFF_P_) -> flop_2
+Presumably equivalent cells: flop_1_gold flop_1_gate ($_DFF_P_) -> flop_1
+Presumably equivalent cells: flop_0_gold flop_0_gate ($_DFF_P_) -> flop_0
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+4.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+5. Executing EQUIV_SIMPLE pass.
+Found 139 unproven $equiv cells (132 groups) in equiv:
+ Grouping SAT models for \count:
+  Trying to prove $equiv for \count [0]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [1]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [2]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [3]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [4]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [5]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [6]:
+ezsat
+    success!
+  Trying to prove $equiv for \count [7]:
+ezsat
+    success!
+  Trying to prove $equiv for \_28_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_28_.I:
+ezsat
+    success!
+  Trying to prove $equiv for \_29_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_29_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_29_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_30_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_30_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_30_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_31_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_31_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_31_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_32_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_32_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_32_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_33_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_33_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_33_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_33_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_34_.ZN:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \_34_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_34_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_34_.A1:
+ezsat
+ failed.
+  Trying to prove $equiv for \_35_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_35_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_35_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_35_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_36_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_36_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_36_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_36_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_37_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_37_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_37_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_37_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_38_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_38_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_38_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_38_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_39_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_39_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_39_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_40_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_40_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_40_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_41_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_41_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_41_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_42_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_42_.I:
+ezsat
+    success!
+  Trying to prove $equiv for \_43_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_43_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_43_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_43_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_44_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_44_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_44_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_44_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_45_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_45_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_45_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_45_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_46_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_46_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_46_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_47_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_47_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_47_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_48_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_48_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_48_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_49_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_49_.A4:
+ezsat
+    success!
+  Trying to prove $equiv for \_49_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_49_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_49_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_50_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_50_.A4:
+ezsat
+    success!
+  Trying to prove $equiv for \_50_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_50_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_50_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_51_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_51_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_51_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_51_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_52_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_52_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_52_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_52_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_53_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_53_.B:
+ezsat
+    success!
+  Trying to prove $equiv for \_53_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_53_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_54_.ZN:
+ezsat
+    success!
+  Trying to prove $equiv for \_54_.A3:
+ezsat
+    success!
+  Trying to prove $equiv for \_54_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_54_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_55_.Z:
+ezsat
+    success!
+  Trying to prove $equiv for \_55_.A2:
+ezsat
+    success!
+  Trying to prove $equiv for \_55_.A1:
+ezsat
+    success!
+  Trying to prove $equiv for \_56_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_56_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_56_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_56_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_57_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_57_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_57_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_57_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_58_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_58_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_58_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_58_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_59_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_59_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_59_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_59_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_60_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_60_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_60_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_60_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_61_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_61_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_61_.D:
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ezsat
+ failed.
+  Trying to prove $equiv for \_61_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_62_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_62_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_62_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_62_.CLK:
+ezsat
+    success!
+  Trying to prove $equiv for \_63_.IQ1:
+ezsat
+    success!
+  Trying to prove $equiv for \_63_.Q:
+ezsat
+    success!
+  Trying to prove $equiv for \_63_.D:
+ezsat
+    success!
+  Trying to prove $equiv for \_63_.CLK:
+ezsat
+    success!
+Proved 136 previously unproven $equiv cells.
+
+6. Executing EQUIV_INDUCT pass.
+Found 3 unproven $equiv cells in module equiv:
+  Proving existence of base case for step 1. (3736 clauses over 1485 variables)
+  Proving induction step 1. (7551 clauses over 2993 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (7552 clauses over 2993 variables)
+  Proving induction step 2. (11367 clauses over 4501 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (11368 clauses over 4501 variables)
+  Proving induction step 3. (15183 clauses over 6009 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (15184 clauses over 6009 variables)
+  Proving induction step 4. (18999 clauses over 7517 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 5. (19000 clauses over 7517 variables)
+  Proving induction step 5. (22815 clauses over 9025 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \_61_.D: failed.
+  Trying to prove $equiv for \_34_.ZN: failed.
+  Trying to prove $equiv for \_34_.A1: failed.
+Proved 0 previously unproven $equiv cells.
+
+7. Executing EQUIV_STATUS pass.
+Found 139 $equiv cells in equiv:
+  Of those cells 136 are proven and 3 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$2145: \_61_.D_gold \_61_.D_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$2244: \_34_.ZN_gold \_34_.ZN_gate
+  Unproven $equiv $auto$equiv_make.cc:297:find_same_wires$2247: \_34_.A1_gold \_34_.A1_gate
+Found a total of 3 unproven $equiv cells.
+
+8. Executing RTLIL frontend.
+Input filename: /work/equiv/final-stuck1__32_/gold_c.il
+
+9. Executing RTLIL frontend.
+Input filename: /work/equiv/final-stuck1__32_/gate_c.il
+
+10. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter" with gold cell "gold" and gate cell "gate".
+
+10.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+10.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter.
+<suppressed ~7 debug messages>
+Removed 3 unused cells and 12 unused wires.
+
+11. Executing HIERARCHY pass (managing design hierarchy).
+
+11.1. Analyzing design hierarchy..
+Top module:  \miter
+
+11.2. Analyzing design hierarchy..
+Top module:  \miter
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+Module miter directly or indirectly contains formal properties -> setting "keep" attribute.
+
+12. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 291 cells to SAT database.
+Import proof for assert: $auto$miter.cc:268:create_miter_equiv$2146 when 1'1.
+
+Solving problem with 957 variables and 2438 clauses..
+SAT proof finished - model found: FAIL!
+
+   ______                   ___       ___       _ _            _ _ 
+  (_____ \                 / __)     / __)     (_) |          | | |
+   _____) )___ ___   ___ _| |__    _| |__ _____ _| | _____  __| | |
+  |  ____/ ___) _ \ / _ (_   __)  (_   __|____ | | || ___ |/ _  |_|
+  | |   | |  | |_| | |_| || |       | |  / ___ | | || ____( (_| |_ 
+  |_|   |_|   \___/ \___/ |_|       |_|  \_____|_|\_)_____)\____|_|
+
+
+  no model variables selected for display.
+
+End of script. Logfile hash: 18333dafe4, time: 0.38s, user: 0.34s, system: 0.03s, MEM: 48.08 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 43% 1x equiv_induct (0 sec), 43% 1x equiv_simple (0 sec), ...

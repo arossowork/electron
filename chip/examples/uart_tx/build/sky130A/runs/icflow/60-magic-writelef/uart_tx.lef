@@ -1,0 +1,183 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO uart_tx
+  CLASS BLOCK ;
+  FOREIGN uart_tx ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 68.555 BY 79.275 ;
+  PIN VGND
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met4 ;
+        RECT 24.340 10.640 25.940 68.240 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 30.030 63.020 31.630 ;
+    END
+  END VGND
+  PIN VPWR
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met4 ;
+        RECT 21.040 10.640 22.640 68.240 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 26.730 63.020 28.330 ;
+    END
+  END VPWR
+  PIN busy
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met2 ;
+        RECT 26.770 0.000 27.050 0.280 ;
+    END
+  END busy
+  PIN clk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.852000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 62.600 0.600 63.200 ;
+    END
+  END clk
+  PIN data[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met2 ;
+        RECT 30.450 78.995 30.730 79.275 ;
+    END
+  END data[0]
+  PIN data[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met2 ;
+        RECT 31.370 78.995 31.650 79.275 ;
+    END
+  END data[1]
+  PIN data[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met2 ;
+        RECT 25.850 78.995 26.130 79.275 ;
+    END
+  END data[2]
+  PIN data[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met2 ;
+        RECT 16.650 78.995 16.930 79.275 ;
+    END
+  END data[3]
+  PIN data[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 57.160 0.600 57.760 ;
+    END
+  END data[4]
+  PIN data[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 49.000 0.600 49.600 ;
+    END
+  END data[5]
+  PIN data[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 47.640 0.600 48.240 ;
+    END
+  END data[6]
+  PIN data[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 42.200 0.600 42.800 ;
+    END
+  END data[7]
+  PIN rst
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 67.955 21.800 68.555 22.400 ;
+    END
+  END rst
+  PIN start
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 46.280 0.600 46.880 ;
+    END
+  END start
+  PIN tx
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met2 ;
+        RECT 47.930 78.995 48.210 79.275 ;
+    END
+  END tx
+  OBS
+      LAYER nwell ;
+        RECT 5.330 10.795 63.210 68.190 ;
+      LAYER li1 ;
+        RECT 5.520 10.795 63.020 68.085 ;
+      LAYER met1 ;
+        RECT 0.530 10.640 63.320 68.240 ;
+      LAYER met2 ;
+        RECT 0.550 78.715 16.370 78.995 ;
+        RECT 17.210 78.715 25.570 78.995 ;
+        RECT 26.410 78.715 30.170 78.995 ;
+        RECT 31.010 78.715 31.090 78.995 ;
+        RECT 31.930 78.715 47.650 78.995 ;
+        RECT 48.490 78.715 61.550 78.995 ;
+        RECT 0.550 0.560 61.550 78.715 ;
+        RECT 0.550 0.270 26.490 0.560 ;
+        RECT 27.330 0.270 61.550 0.560 ;
+      LAYER met3 ;
+        RECT 0.525 63.600 67.955 68.165 ;
+        RECT 1.000 62.200 67.955 63.600 ;
+        RECT 0.525 58.160 67.955 62.200 ;
+        RECT 1.000 56.760 67.955 58.160 ;
+        RECT 0.525 50.000 67.955 56.760 ;
+        RECT 1.000 45.880 67.955 50.000 ;
+        RECT 0.525 43.200 67.955 45.880 ;
+        RECT 1.000 41.800 67.955 43.200 ;
+        RECT 0.525 22.800 67.955 41.800 ;
+        RECT 0.525 21.400 67.555 22.800 ;
+        RECT 0.525 10.715 67.955 21.400 ;
+  END
+END uart_tx
+END LIBRARY
+

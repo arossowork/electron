@@ -1,0 +1,7 @@
+# running in /work/formal/uart_frame_prove/out/src/
+read_verilog -formal -sv -I/project/rtl /project/rtl/uart_tx.v
+prep -top uart_tx
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

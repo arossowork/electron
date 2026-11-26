@@ -1,0 +1,4087 @@
+{
+  "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+  "modules": {
+    "counter8": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "/work/equiv/final-stuck0__29_-reference/netlist.v:3.1-236.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "count": {
+          "direction": "output",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        }
+      },
+      "cells": {
+        "$flatten\\_29_.$auto$liberty.cc:64:parse_func_reduce$2041": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 13 ],
+            "Y": [ 14 ]
+          }
+        },
+        "$flatten\\_29_.$auto$liberty.cc:87:parse_func_reduce$2039": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "B": [ 4 ],
+            "Y": [ 13 ]
+          }
+        },
+        "$flatten\\_30_.$auto$liberty.cc:111:parse_func_reduce$1345": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 15 ],
+            "B": [ 16 ],
+            "Y": [ 17 ]
+          }
+        },
+        "$flatten\\_30_.$auto$liberty.cc:64:parse_func_reduce$1341": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 15 ]
+          }
+        },
+        "$flatten\\_30_.$auto$liberty.cc:64:parse_func_reduce$1343": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 18 ],
+            "Y": [ 16 ]
+          }
+        },
+        "$flatten\\_31_.$auto$liberty.cc:127:parse_func_reduce$1243": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 19 ],
+            "B": [ 20 ],
+            "Y": [ 21 ]
+          }
+        },
+        "$flatten\\_31_.$auto$liberty.cc:64:parse_func_reduce$1239": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "Y": [ 19 ]
+          }
+        },
+        "$flatten\\_31_.$auto$liberty.cc:64:parse_func_reduce$1241": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "Y": [ 20 ]
+          }
+        },
+        "$flatten\\_32_.$auto$liberty.cc:111:parse_func_reduce$1423": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 22 ],
+            "B": [ 23 ],
+            "Y": [ 24 ]
+          }
+        },
+        "$flatten\\_32_.$auto$liberty.cc:127:parse_func_reduce$1427": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 24 ],
+            "B": [ 25 ],
+            "Y": [ 26 ]
+          }
+        },
+        "$flatten\\_32_.$auto$liberty.cc:64:parse_func_reduce$1419": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 27 ],
+            "Y": [ 22 ]
+          }
+        },
+        "$flatten\\_32_.$auto$liberty.cc:64:parse_func_reduce$1421": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "Y": [ 23 ]
+          }
+        },
+        "$flatten\\_32_.$auto$liberty.cc:64:parse_func_reduce$1425": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "Y": [ 25 ]
+          }
+        },
+        "$flatten\\_33_.$auto$liberty.cc:127:parse_func_reduce$1825": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "B": [ 27 ],
+            "Y": [ 28 ]
+          }
+        },
+        "$flatten\\_33_.$auto$liberty.cc:127:parse_func_reduce$1827": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 28 ],
+            "B": [ 21 ],
+            "Y": [ 29 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:111:parse_func_reduce$123": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 30 ],
+            "B": [ 31 ],
+            "Y": [ 32 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:111:parse_func_reduce$129": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 33 ],
+            "B": [ 34 ],
+            "Y": [ 35 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:127:parse_func_reduce$131": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 32 ],
+            "B": [ 35 ],
+            "Y": [ 36 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:64:parse_func_reduce$119": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 26 ],
+            "Y": [ 30 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:64:parse_func_reduce$121": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 31 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:64:parse_func_reduce$125": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29 ],
+            "Y": [ 33 ]
+          }
+        },
+        "$flatten\\_34_.$auto$liberty.cc:64:parse_func_reduce$127": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 34 ]
+          }
+        },
+        "$flatten\\_35_.$auto$liberty.cc:127:parse_func_reduce$1261": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 37 ],
+            "B": [ 38 ],
+            "Y": [ 39 ]
+          }
+        },
+        "$flatten\\_35_.$auto$liberty.cc:127:parse_func_reduce$1265": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 39 ],
+            "B": [ 40 ],
+            "Y": [ 41 ]
+          }
+        },
+        "$flatten\\_35_.$auto$liberty.cc:64:parse_func_reduce$1257": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "Y": [ 37 ]
+          }
+        },
+        "$flatten\\_35_.$auto$liberty.cc:64:parse_func_reduce$1259": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "Y": [ 38 ]
+          }
+        },
+        "$flatten\\_35_.$auto$liberty.cc:64:parse_func_reduce$1263": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "Y": [ 40 ]
+          }
+        },
+        "$flatten\\_36_.$auto$liberty.cc:111:parse_func_reduce$1423": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 42 ],
+            "B": [ 43 ],
+            "Y": [ 44 ]
+          }
+        },
+        "$flatten\\_36_.$auto$liberty.cc:127:parse_func_reduce$1427": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 44 ],
+            "B": [ 45 ],
+            "Y": [ 46 ]
+          }
+        },
+        "$flatten\\_36_.$auto$liberty.cc:64:parse_func_reduce$1419": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 27 ],
+            "Y": [ 42 ]
+          }
+        },
+        "$flatten\\_36_.$auto$liberty.cc:64:parse_func_reduce$1421": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 41 ],
+            "Y": [ 43 ]
+          }
+        },
+        "$flatten\\_36_.$auto$liberty.cc:64:parse_func_reduce$1425": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "Y": [ 45 ]
+          }
+        },
+        "$flatten\\_37_.$auto$liberty.cc:127:parse_func_reduce$1825": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "B": [ 27 ],
+            "Y": [ 47 ]
+          }
+        },
+        "$flatten\\_37_.$auto$liberty.cc:127:parse_func_reduce$1827": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 47 ],
+            "B": [ 41 ],
+            "Y": [ 48 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:111:parse_func_reduce$123": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 49 ],
+            "B": [ 50 ],
+            "Y": [ 51 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:111:parse_func_reduce$129": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 52 ],
+            "B": [ 53 ],
+            "Y": [ 54 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:127:parse_func_reduce$131": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 51 ],
+            "B": [ 54 ],
+            "Y": [ 55 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:64:parse_func_reduce$119": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 46 ],
+            "Y": [ 49 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:64:parse_func_reduce$121": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 50 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:64:parse_func_reduce$125": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 48 ],
+            "Y": [ 52 ]
+          }
+        },
+        "$flatten\\_38_.$auto$liberty.cc:64:parse_func_reduce$127": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 53 ]
+          }
+        },
+        "$flatten\\_39_.$auto$liberty.cc:87:parse_func_reduce$2063": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "B": [ 27 ],
+            "Y": [ 56 ]
+          }
+        },
+        "$flatten\\_40_.$auto$liberty.cc:111:parse_func_reduce$1345": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 57 ],
+            "B": [ 58 ],
+            "Y": [ 59 ]
+          }
+        },
+        "$flatten\\_40_.$auto$liberty.cc:64:parse_func_reduce$1341": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 57 ]
+          }
+        },
+        "$flatten\\_40_.$auto$liberty.cc:64:parse_func_reduce$1343": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 14 ],
+            "Y": [ 58 ]
+          }
+        },
+        "$flatten\\_41_.$auto$liberty.cc:111:parse_func_reduce$1345": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 60 ],
+            "B": [ 61 ],
+            "Y": [ 62 ]
+          }
+        },
+        "$flatten\\_41_.$auto$liberty.cc:64:parse_func_reduce$1341": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 60 ]
+          }
+        },
+        "$flatten\\_41_.$auto$liberty.cc:64:parse_func_reduce$1343": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 56 ],
+            "Y": [ 61 ]
+          }
+        },
+        "$flatten\\_42_.$auto$liberty.cc:64:parse_func_reduce$751": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "Y": [ 63 ]
+          }
+        },
+        "$flatten\\_43_.$auto$liberty.cc:111:parse_func_reduce$1423": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 64 ],
+            "B": [ 65 ],
+            "Y": [ 66 ]
+          }
+        },
+        "$flatten\\_43_.$auto$liberty.cc:127:parse_func_reduce$1427": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 66 ],
+            "B": [ 67 ],
+            "Y": [ 68 ]
+          }
+        },
+        "$flatten\\_43_.$auto$liberty.cc:64:parse_func_reduce$1419": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 63 ],
+            "Y": [ 64 ]
+          }
+        },
+        "$flatten\\_43_.$auto$liberty.cc:64:parse_func_reduce$1421": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 27 ],
+            "Y": [ 65 ]
+          }
+        },
+        "$flatten\\_43_.$auto$liberty.cc:64:parse_func_reduce$1425": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "Y": [ 67 ]
+          }
+        },
+        "$flatten\\_44_.$auto$liberty.cc:127:parse_func_reduce$1825": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 63 ],
+            "B": [ 9 ],
+            "Y": [ 69 ]
+          }
+        },
+        "$flatten\\_44_.$auto$liberty.cc:127:parse_func_reduce$1827": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 69 ],
+            "B": [ 27 ],
+            "Y": [ 70 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:111:parse_func_reduce$123": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 71 ],
+            "B": [ 72 ],
+            "Y": [ 73 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:111:parse_func_reduce$129": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 74 ],
+            "B": [ 75 ],
+            "Y": [ 76 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:127:parse_func_reduce$131": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 73 ],
+            "B": [ 76 ],
+            "Y": [ 77 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:64:parse_func_reduce$119": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 68 ],
+            "Y": [ 71 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:64:parse_func_reduce$121": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 72 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:64:parse_func_reduce$125": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 70 ],
+            "Y": [ 74 ]
+          }
+        },
+        "$flatten\\_45_.$auto$liberty.cc:64:parse_func_reduce$127": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 75 ]
+          }
+        },
+        "$flatten\\_46_.$auto$liberty.cc:127:parse_func_reduce$1243": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 78 ],
+            "B": [ 79 ],
+            "Y": [ 80 ]
+          }
+        },
+        "$flatten\\_46_.$auto$liberty.cc:64:parse_func_reduce$1239": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "Y": [ 78 ]
+          }
+        },
+        "$flatten\\_46_.$auto$liberty.cc:64:parse_func_reduce$1241": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 4 ],
+            "Y": [ 79 ]
+          }
+        },
+        "$flatten\\_47_.$auto$liberty.cc:87:parse_func_reduce$2061": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "B": [ 80 ],
+            "Y": [ 81 ]
+          }
+        },
+        "$flatten\\_48_.$auto$liberty.cc:111:parse_func_reduce$1345": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 82 ],
+            "B": [ 83 ],
+            "Y": [ 84 ]
+          }
+        },
+        "$flatten\\_48_.$auto$liberty.cc:64:parse_func_reduce$1341": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 82 ]
+          }
+        },
+        "$flatten\\_48_.$auto$liberty.cc:64:parse_func_reduce$1343": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 81 ],
+            "Y": [ 83 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:127:parse_func_reduce$1319": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 85 ],
+            "B": [ 86 ],
+            "Y": [ 87 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:127:parse_func_reduce$1323": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 87 ],
+            "B": [ 88 ],
+            "Y": [ 89 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:127:parse_func_reduce$1327": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 89 ],
+            "B": [ 90 ],
+            "Y": [ 27 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:64:parse_func_reduce$1315": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "Y": [ 85 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:64:parse_func_reduce$1317": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "Y": [ 86 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:64:parse_func_reduce$1321": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 7 ],
+            "Y": [ 88 ]
+          }
+        },
+        "$flatten\\_49_.$auto$liberty.cc:64:parse_func_reduce$1325": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 4 ],
+            "Y": [ 90 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:127:parse_func_reduce$1291": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 91 ],
+            "B": [ 92 ],
+            "Y": [ 93 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:127:parse_func_reduce$1295": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 93 ],
+            "B": [ 94 ],
+            "Y": [ 95 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:127:parse_func_reduce$1299": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 95 ],
+            "B": [ 96 ],
+            "Y": [ 97 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:64:parse_func_reduce$1287": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "Y": [ 91 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:64:parse_func_reduce$1289": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "Y": [ 92 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:64:parse_func_reduce$1293": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "Y": [ 94 ]
+          }
+        },
+        "$flatten\\_50_.$auto$liberty.cc:64:parse_func_reduce$1297": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "Y": [ 96 ]
+          }
+        },
+        "$flatten\\_51_.$auto$liberty.cc:111:parse_func_reduce$1423": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 98 ],
+            "B": [ 99 ],
+            "Y": [ 100 ]
+          }
+        },
+        "$flatten\\_51_.$auto$liberty.cc:127:parse_func_reduce$1427": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 100 ],
+            "B": [ 101 ],
+            "Y": [ 102 ]
+          }
+        },
+        "$flatten\\_51_.$auto$liberty.cc:64:parse_func_reduce$1419": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 27 ],
+            "Y": [ 98 ]
+          }
+        },
+        "$flatten\\_51_.$auto$liberty.cc:64:parse_func_reduce$1421": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 97 ],
+            "Y": [ 99 ]
+          }
+        },
+        "$flatten\\_51_.$auto$liberty.cc:64:parse_func_reduce$1425": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 12 ],
+            "Y": [ 101 ]
+          }
+        },
+        "$flatten\\_52_.$auto$liberty.cc:127:parse_func_reduce$1825": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 12 ],
+            "B": [ 27 ],
+            "Y": [ 103 ]
+          }
+        },
+        "$flatten\\_52_.$auto$liberty.cc:127:parse_func_reduce$1827": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 103 ],
+            "B": [ 97 ],
+            "Y": [ 104 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:111:parse_func_reduce$123": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 105 ],
+            "B": [ 106 ],
+            "Y": [ 107 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:111:parse_func_reduce$129": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 108 ],
+            "B": [ 109 ],
+            "Y": [ 110 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:127:parse_func_reduce$131": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 107 ],
+            "B": [ 110 ],
+            "Y": [ 111 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:64:parse_func_reduce$119": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 102 ],
+            "Y": [ 105 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:64:parse_func_reduce$121": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 106 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:64:parse_func_reduce$125": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 104 ],
+            "Y": [ 108 ]
+          }
+        },
+        "$flatten\\_53_.$auto$liberty.cc:64:parse_func_reduce$127": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 3 ],
+            "Y": [ 109 ]
+          }
+        },
+        "$flatten\\_54_.$auto$liberty.cc:127:parse_func_reduce$1261": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 112 ],
+            "B": [ 113 ],
+            "Y": [ 114 ]
+          }
+        },
+        "$flatten\\_54_.$auto$liberty.cc:127:parse_func_reduce$1265": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 114 ],
+            "B": [ 115 ],
+            "Y": [ 116 ]
+          }
+        },
+        "$flatten\\_54_.$auto$liberty.cc:64:parse_func_reduce$1257": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "Y": [ 112 ]
+          }
+        },
+        "$flatten\\_54_.$auto$liberty.cc:64:parse_func_reduce$1259": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "Y": [ 113 ]
+          }
+        },
+        "$flatten\\_54_.$auto$liberty.cc:64:parse_func_reduce$1263": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 4 ],
+            "Y": [ 115 ]
+          }
+        },
+        "$flatten\\_55_.$auto$liberty.cc:87:parse_func_reduce$2061": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 7 ],
+            "B": [ 116 ],
+            "Y": [ 18 ]
+          }
+        },
+        "$flatten\\_56_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 59 ],
+            "Q": [ 5 ]
+          }
+        },
+        "$flatten\\_57_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 84 ],
+            "Q": [ 6 ]
+          }
+        },
+        "$flatten\\_58_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 17 ],
+            "Q": [ 7 ]
+          }
+        },
+        "$flatten\\_59_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 62 ],
+            "Q": [ 8 ]
+          }
+        },
+        "$flatten\\_60_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 77 ],
+            "Q": [ 9 ]
+          }
+        },
+        "$flatten\\_61_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 36 ],
+            "Q": [ 10 ]
+          }
+        },
+        "$flatten\\_62_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 55 ],
+            "Q": [ 11 ]
+          }
+        },
+        "$flatten\\_63_.$auto$liberty.cc:246:create_ff$875": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 111 ],
+            "Q": [ 12 ]
+          }
+        },
+        "_28_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:40.34-43.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__buf_2",
+            "module_area": "17.561600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_29_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:44.36-48.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__xnor2_4",
+            "module_area": "46.099200",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_30_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:49.35-53.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nor2_4",
+            "module_area": "39.513600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_31_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:54.36-58.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand2_1",
+            "module_area": "10.976000",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_32_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:59.36-64.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__oai21_1",
+            "module_area": "17.561600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_33_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:65.34-70.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__or3_2",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_34_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:71.36-76.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__aoi21_4",
+            "module_area": "52.684800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_35_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:77.36-82.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand3_1",
+            "module_area": "15.366400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_36_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:83.36-88.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__oai21_1",
+            "module_area": "17.561600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_37_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:89.34-94.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__or3_2",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_38_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:95.36-100.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__aoi21_4",
+            "module_area": "52.684800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_39_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:101.35-105.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__xor2_2",
+            "module_area": "39.513600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_40_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:106.35-110.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nor2_4",
+            "module_area": "39.513600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_41_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:111.35-115.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nor2_4",
+            "module_area": "39.513600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_42_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:116.37-119.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__clkinv_1",
+            "module_area": "8.780800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_43_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:120.36-125.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__oai21_1",
+            "module_area": "17.561600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_44_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:126.34-131.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__or3_2",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_45_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:132.36-137.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__aoi21_4",
+            "module_area": "52.684800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_46_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:138.36-142.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand2_1",
+            "module_area": "10.976000",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_47_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:143.35-147.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__xor2_1",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_48_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:148.35-152.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nor2_4",
+            "module_area": "39.513600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_49_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:153.36-159.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand4_4",
+            "module_area": "70.246400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_50_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:160.36-166.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand4_1",
+            "module_area": "19.756800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_51_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:167.36-172.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__oai21_1",
+            "module_area": "17.561600",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_52_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:173.34-178.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__or3_2",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_53_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:179.36-184.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__aoi21_4",
+            "module_area": "52.684800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_54_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:185.36-190.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__nand3_1",
+            "module_area": "15.366400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_55_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:191.35-195.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__xor2_1",
+            "module_area": "26.342400",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_56_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:196.35-200.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_57_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:201.35-205.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_58_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:206.35-210.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_59_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:211.35-215.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_60_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:216.35-220.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_61_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:221.35-225.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_62_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:226.35-230.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        },
+        "_63_": {
+          "hide_name": 0,
+          "type": "$scopeinfo",
+          "parameters": {
+            "TYPE": "module"
+          },
+          "attributes": {
+            "cell_module_not_derived": "00000000000000000000000000000001",
+            "cell_src": "/work/equiv/final-stuck0__29_-reference/netlist.v:231.35-235.4",
+            "module": "gf180mcu_fd_sc_mcu7t5v0__dffq_1",
+            "module_area": "63.660800",
+            "module_liberty_cell": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+          },
+          "connections": {
+          }
+        }
+      },
+      "netnames": {
+        "$flatten\\_29_.$auto$rtlil.cc:3440:XorGate$2040": {
+          "hide_name": 1,
+          "bits": [ 13 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_30_.$auto$rtlil.cc:3435:NotGate$1342": {
+          "hide_name": 1,
+          "bits": [ 15 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_30_.$auto$rtlil.cc:3435:NotGate$1344": {
+          "hide_name": 1,
+          "bits": [ 16 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_31_.$auto$rtlil.cc:3435:NotGate$1240": {
+          "hide_name": 1,
+          "bits": [ 19 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_31_.$auto$rtlil.cc:3435:NotGate$1242": {
+          "hide_name": 1,
+          "bits": [ 20 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_32_.$auto$rtlil.cc:3435:NotGate$1420": {
+          "hide_name": 1,
+          "bits": [ 22 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_32_.$auto$rtlil.cc:3435:NotGate$1422": {
+          "hide_name": 1,
+          "bits": [ 23 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_32_.$auto$rtlil.cc:3435:NotGate$1426": {
+          "hide_name": 1,
+          "bits": [ 25 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_32_.$auto$rtlil.cc:3436:AndGate$1424": {
+          "hide_name": 1,
+          "bits": [ 24 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_33_.$auto$rtlil.cc:3438:OrGate$1826": {
+          "hide_name": 1,
+          "bits": [ 28 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3435:NotGate$120": {
+          "hide_name": 1,
+          "bits": [ 30 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3435:NotGate$122": {
+          "hide_name": 1,
+          "bits": [ 31 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3435:NotGate$126": {
+          "hide_name": 1,
+          "bits": [ 33 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3435:NotGate$128": {
+          "hide_name": 1,
+          "bits": [ 34 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3436:AndGate$124": {
+          "hide_name": 1,
+          "bits": [ 32 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_34_.$auto$rtlil.cc:3436:AndGate$130": {
+          "hide_name": 1,
+          "bits": [ 35 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_35_.$auto$rtlil.cc:3435:NotGate$1258": {
+          "hide_name": 1,
+          "bits": [ 37 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_35_.$auto$rtlil.cc:3435:NotGate$1260": {
+          "hide_name": 1,
+          "bits": [ 38 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_35_.$auto$rtlil.cc:3435:NotGate$1264": {
+          "hide_name": 1,
+          "bits": [ 40 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_35_.$auto$rtlil.cc:3438:OrGate$1262": {
+          "hide_name": 1,
+          "bits": [ 39 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_36_.$auto$rtlil.cc:3435:NotGate$1420": {
+          "hide_name": 1,
+          "bits": [ 42 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_36_.$auto$rtlil.cc:3435:NotGate$1422": {
+          "hide_name": 1,
+          "bits": [ 43 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_36_.$auto$rtlil.cc:3435:NotGate$1426": {
+          "hide_name": 1,
+          "bits": [ 45 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_36_.$auto$rtlil.cc:3436:AndGate$1424": {
+          "hide_name": 1,
+          "bits": [ 44 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_37_.$auto$rtlil.cc:3438:OrGate$1826": {
+          "hide_name": 1,
+          "bits": [ 47 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3435:NotGate$120": {
+          "hide_name": 1,
+          "bits": [ 49 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3435:NotGate$122": {
+          "hide_name": 1,
+          "bits": [ 50 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3435:NotGate$126": {
+          "hide_name": 1,
+          "bits": [ 52 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3435:NotGate$128": {
+          "hide_name": 1,
+          "bits": [ 53 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3436:AndGate$124": {
+          "hide_name": 1,
+          "bits": [ 51 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_38_.$auto$rtlil.cc:3436:AndGate$130": {
+          "hide_name": 1,
+          "bits": [ 54 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_40_.$auto$rtlil.cc:3435:NotGate$1342": {
+          "hide_name": 1,
+          "bits": [ 57 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_40_.$auto$rtlil.cc:3435:NotGate$1344": {
+          "hide_name": 1,
+          "bits": [ 58 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_41_.$auto$rtlil.cc:3435:NotGate$1342": {
+          "hide_name": 1,
+          "bits": [ 60 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_41_.$auto$rtlil.cc:3435:NotGate$1344": {
+          "hide_name": 1,
+          "bits": [ 61 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_43_.$auto$rtlil.cc:3435:NotGate$1420": {
+          "hide_name": 1,
+          "bits": [ 64 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_43_.$auto$rtlil.cc:3435:NotGate$1422": {
+          "hide_name": 1,
+          "bits": [ 65 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_43_.$auto$rtlil.cc:3435:NotGate$1426": {
+          "hide_name": 1,
+          "bits": [ 67 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_43_.$auto$rtlil.cc:3436:AndGate$1424": {
+          "hide_name": 1,
+          "bits": [ 66 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_44_.$auto$rtlil.cc:3438:OrGate$1826": {
+          "hide_name": 1,
+          "bits": [ 69 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3435:NotGate$120": {
+          "hide_name": 1,
+          "bits": [ 71 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3435:NotGate$122": {
+          "hide_name": 1,
+          "bits": [ 72 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3435:NotGate$126": {
+          "hide_name": 1,
+          "bits": [ 74 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3435:NotGate$128": {
+          "hide_name": 1,
+          "bits": [ 75 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3436:AndGate$124": {
+          "hide_name": 1,
+          "bits": [ 73 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_45_.$auto$rtlil.cc:3436:AndGate$130": {
+          "hide_name": 1,
+          "bits": [ 76 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_46_.$auto$rtlil.cc:3435:NotGate$1240": {
+          "hide_name": 1,
+          "bits": [ 78 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_46_.$auto$rtlil.cc:3435:NotGate$1242": {
+          "hide_name": 1,
+          "bits": [ 79 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_48_.$auto$rtlil.cc:3435:NotGate$1342": {
+          "hide_name": 1,
+          "bits": [ 82 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_48_.$auto$rtlil.cc:3435:NotGate$1344": {
+          "hide_name": 1,
+          "bits": [ 83 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3435:NotGate$1316": {
+          "hide_name": 1,
+          "bits": [ 85 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3435:NotGate$1318": {
+          "hide_name": 1,
+          "bits": [ 86 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3435:NotGate$1322": {
+          "hide_name": 1,
+          "bits": [ 88 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3435:NotGate$1326": {
+          "hide_name": 1,
+          "bits": [ 90 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3438:OrGate$1320": {
+          "hide_name": 1,
+          "bits": [ 87 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_49_.$auto$rtlil.cc:3438:OrGate$1324": {
+          "hide_name": 1,
+          "bits": [ 89 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3435:NotGate$1288": {
+          "hide_name": 1,
+          "bits": [ 91 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3435:NotGate$1290": {
+          "hide_name": 1,
+          "bits": [ 92 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3435:NotGate$1294": {
+          "hide_name": 1,
+          "bits": [ 94 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3435:NotGate$1298": {
+          "hide_name": 1,
+          "bits": [ 96 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3438:OrGate$1292": {
+          "hide_name": 1,
+          "bits": [ 93 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_50_.$auto$rtlil.cc:3438:OrGate$1296": {
+          "hide_name": 1,
+          "bits": [ 95 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_51_.$auto$rtlil.cc:3435:NotGate$1420": {
+          "hide_name": 1,
+          "bits": [ 98 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_51_.$auto$rtlil.cc:3435:NotGate$1422": {
+          "hide_name": 1,
+          "bits": [ 99 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_51_.$auto$rtlil.cc:3435:NotGate$1426": {
+          "hide_name": 1,
+          "bits": [ 101 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_51_.$auto$rtlil.cc:3436:AndGate$1424": {
+          "hide_name": 1,
+          "bits": [ 100 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_52_.$auto$rtlil.cc:3438:OrGate$1826": {
+          "hide_name": 1,
+          "bits": [ 103 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3435:NotGate$120": {
+          "hide_name": 1,
+          "bits": [ 105 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3435:NotGate$122": {
+          "hide_name": 1,
+          "bits": [ 106 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3435:NotGate$126": {
+          "hide_name": 1,
+          "bits": [ 108 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3435:NotGate$128": {
+          "hide_name": 1,
+          "bits": [ 109 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3436:AndGate$124": {
+          "hide_name": 1,
+          "bits": [ 107 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_53_.$auto$rtlil.cc:3436:AndGate$130": {
+          "hide_name": 1,
+          "bits": [ 110 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_54_.$auto$rtlil.cc:3435:NotGate$1258": {
+          "hide_name": 1,
+          "bits": [ 112 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_54_.$auto$rtlil.cc:3435:NotGate$1260": {
+          "hide_name": 1,
+          "bits": [ 113 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_54_.$auto$rtlil.cc:3435:NotGate$1264": {
+          "hide_name": 1,
+          "bits": [ 115 ],
+          "attributes": {
+          }
+        },
+        "$flatten\\_54_.$auto$rtlil.cc:3438:OrGate$1262": {
+          "hide_name": 1,
+          "bits": [ 114 ],
+          "attributes": {
+          }
+        },
+        "_28_.I": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.004859",
+            "hdlname": "_28_ I"
+          }
+        },
+        "_28_.Z": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "hdlname": "_28_ Z"
+          }
+        },
+        "_29_.A1": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "capacitance": "0.006894",
+            "hdlname": "_29_ A1"
+          }
+        },
+        "_29_.A2": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "capacitance": "0.007043",
+            "hdlname": "_29_ A2"
+          }
+        },
+        "_29_.ZN": {
+          "hide_name": 0,
+          "bits": [ 14 ],
+          "attributes": {
+            "hdlname": "_29_ ZN"
+          }
+        },
+        "_30_.A1": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01736",
+            "hdlname": "_30_ A1"
+          }
+        },
+        "_30_.A2": {
+          "hide_name": 0,
+          "bits": [ 18 ],
+          "attributes": {
+            "capacitance": "0.01725",
+            "hdlname": "_30_ A2"
+          }
+        },
+        "_30_.ZN": {
+          "hide_name": 0,
+          "bits": [ 17 ],
+          "attributes": {
+            "hdlname": "_30_ ZN"
+          }
+        },
+        "_31_.A1": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "capacitance": "0.0047",
+            "hdlname": "_31_ A1"
+          }
+        },
+        "_31_.A2": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "capacitance": "0.00441",
+            "hdlname": "_31_ A2"
+          }
+        },
+        "_31_.ZN": {
+          "hide_name": 0,
+          "bits": [ 21 ],
+          "attributes": {
+            "hdlname": "_31_ ZN"
+          }
+        },
+        "_32_.A1": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004855",
+            "hdlname": "_32_ A1"
+          }
+        },
+        "_32_.A2": {
+          "hide_name": 0,
+          "bits": [ 21 ],
+          "attributes": {
+            "capacitance": "0.004723",
+            "hdlname": "_32_ A2"
+          }
+        },
+        "_32_.B": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "capacitance": "0.004661",
+            "hdlname": "_32_ B"
+          }
+        },
+        "_32_.ZN": {
+          "hide_name": 0,
+          "bits": [ 26 ],
+          "attributes": {
+            "hdlname": "_32_ ZN"
+          }
+        },
+        "_33_.A1": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "capacitance": "0.004596",
+            "hdlname": "_33_ A1"
+          }
+        },
+        "_33_.A2": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004255",
+            "hdlname": "_33_ A2"
+          }
+        },
+        "_33_.A3": {
+          "hide_name": 0,
+          "bits": [ 21 ],
+          "attributes": {
+            "capacitance": "0.004192",
+            "hdlname": "_33_ A3"
+          }
+        },
+        "_33_.Z": {
+          "hide_name": 0,
+          "bits": [ 29 ],
+          "attributes": {
+            "hdlname": "_33_ Z"
+          }
+        },
+        "_34_.A1": {
+          "hide_name": 0,
+          "bits": [ 26 ],
+          "attributes": {
+            "capacitance": "0.01896",
+            "hdlname": "_34_ A1"
+          }
+        },
+        "_34_.A2": {
+          "hide_name": 0,
+          "bits": [ 29 ],
+          "attributes": {
+            "capacitance": "0.01929",
+            "hdlname": "_34_ A2"
+          }
+        },
+        "_34_.B": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01488",
+            "hdlname": "_34_ B"
+          }
+        },
+        "_34_.ZN": {
+          "hide_name": 0,
+          "bits": [ 36 ],
+          "attributes": {
+            "hdlname": "_34_ ZN"
+          }
+        },
+        "_35_.A1": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "capacitance": "0.004311",
+            "hdlname": "_35_ A1"
+          }
+        },
+        "_35_.A2": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "capacitance": "0.004088",
+            "hdlname": "_35_ A2"
+          }
+        },
+        "_35_.A3": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "capacitance": "0.00419",
+            "hdlname": "_35_ A3"
+          }
+        },
+        "_35_.ZN": {
+          "hide_name": 0,
+          "bits": [ 41 ],
+          "attributes": {
+            "hdlname": "_35_ ZN"
+          }
+        },
+        "_36_.A1": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004855",
+            "hdlname": "_36_ A1"
+          }
+        },
+        "_36_.A2": {
+          "hide_name": 0,
+          "bits": [ 41 ],
+          "attributes": {
+            "capacitance": "0.004723",
+            "hdlname": "_36_ A2"
+          }
+        },
+        "_36_.B": {
+          "hide_name": 0,
+          "bits": [ 11 ],
+          "attributes": {
+            "capacitance": "0.004661",
+            "hdlname": "_36_ B"
+          }
+        },
+        "_36_.ZN": {
+          "hide_name": 0,
+          "bits": [ 46 ],
+          "attributes": {
+            "hdlname": "_36_ ZN"
+          }
+        },
+        "_37_.A1": {
+          "hide_name": 0,
+          "bits": [ 11 ],
+          "attributes": {
+            "capacitance": "0.004596",
+            "hdlname": "_37_ A1"
+          }
+        },
+        "_37_.A2": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004255",
+            "hdlname": "_37_ A2"
+          }
+        },
+        "_37_.A3": {
+          "hide_name": 0,
+          "bits": [ 41 ],
+          "attributes": {
+            "capacitance": "0.004192",
+            "hdlname": "_37_ A3"
+          }
+        },
+        "_37_.Z": {
+          "hide_name": 0,
+          "bits": [ 48 ],
+          "attributes": {
+            "hdlname": "_37_ Z"
+          }
+        },
+        "_38_.A1": {
+          "hide_name": 0,
+          "bits": [ 46 ],
+          "attributes": {
+            "capacitance": "0.01896",
+            "hdlname": "_38_ A1"
+          }
+        },
+        "_38_.A2": {
+          "hide_name": 0,
+          "bits": [ 48 ],
+          "attributes": {
+            "capacitance": "0.01929",
+            "hdlname": "_38_ A2"
+          }
+        },
+        "_38_.B": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01488",
+            "hdlname": "_38_ B"
+          }
+        },
+        "_38_.ZN": {
+          "hide_name": 0,
+          "bits": [ 55 ],
+          "attributes": {
+            "hdlname": "_38_ ZN"
+          }
+        },
+        "_39_.A1": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "capacitance": "0.007041",
+            "hdlname": "_39_ A1"
+          }
+        },
+        "_39_.A2": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.007237",
+            "hdlname": "_39_ A2"
+          }
+        },
+        "_39_.Z": {
+          "hide_name": 0,
+          "bits": [ 56 ],
+          "attributes": {
+            "hdlname": "_39_ Z"
+          }
+        },
+        "_40_.A1": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01736",
+            "hdlname": "_40_ A1"
+          }
+        },
+        "_40_.A2": {
+          "hide_name": 0,
+          "bits": [ 14 ],
+          "attributes": {
+            "capacitance": "0.01725",
+            "hdlname": "_40_ A2"
+          }
+        },
+        "_40_.ZN": {
+          "hide_name": 0,
+          "bits": [ 59 ],
+          "attributes": {
+            "hdlname": "_40_ ZN"
+          }
+        },
+        "_41_.A1": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01736",
+            "hdlname": "_41_ A1"
+          }
+        },
+        "_41_.A2": {
+          "hide_name": 0,
+          "bits": [ 56 ],
+          "attributes": {
+            "capacitance": "0.01725",
+            "hdlname": "_41_ A2"
+          }
+        },
+        "_41_.ZN": {
+          "hide_name": 0,
+          "bits": [ 62 ],
+          "attributes": {
+            "hdlname": "_41_ ZN"
+          }
+        },
+        "_42_.I": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "capacitance": "0.004123",
+            "hdlname": "_42_ I"
+          }
+        },
+        "_42_.ZN": {
+          "hide_name": 0,
+          "bits": [ 63 ],
+          "attributes": {
+            "hdlname": "_42_ ZN"
+          }
+        },
+        "_43_.A1": {
+          "hide_name": 0,
+          "bits": [ 63 ],
+          "attributes": {
+            "capacitance": "0.004855",
+            "hdlname": "_43_ A1"
+          }
+        },
+        "_43_.A2": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004723",
+            "hdlname": "_43_ A2"
+          }
+        },
+        "_43_.B": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "capacitance": "0.004661",
+            "hdlname": "_43_ B"
+          }
+        },
+        "_43_.ZN": {
+          "hide_name": 0,
+          "bits": [ 68 ],
+          "attributes": {
+            "hdlname": "_43_ ZN"
+          }
+        },
+        "_44_.A1": {
+          "hide_name": 0,
+          "bits": [ 63 ],
+          "attributes": {
+            "capacitance": "0.004596",
+            "hdlname": "_44_ A1"
+          }
+        },
+        "_44_.A2": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "capacitance": "0.004255",
+            "hdlname": "_44_ A2"
+          }
+        },
+        "_44_.A3": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004192",
+            "hdlname": "_44_ A3"
+          }
+        },
+        "_44_.Z": {
+          "hide_name": 0,
+          "bits": [ 70 ],
+          "attributes": {
+            "hdlname": "_44_ Z"
+          }
+        },
+        "_45_.A1": {
+          "hide_name": 0,
+          "bits": [ 68 ],
+          "attributes": {
+            "capacitance": "0.01896",
+            "hdlname": "_45_ A1"
+          }
+        },
+        "_45_.A2": {
+          "hide_name": 0,
+          "bits": [ 70 ],
+          "attributes": {
+            "capacitance": "0.01929",
+            "hdlname": "_45_ A2"
+          }
+        },
+        "_45_.B": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01488",
+            "hdlname": "_45_ B"
+          }
+        },
+        "_45_.ZN": {
+          "hide_name": 0,
+          "bits": [ 77 ],
+          "attributes": {
+            "hdlname": "_45_ ZN"
+          }
+        },
+        "_46_.A1": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "capacitance": "0.0047",
+            "hdlname": "_46_ A1"
+          }
+        },
+        "_46_.A2": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "capacitance": "0.00441",
+            "hdlname": "_46_ A2"
+          }
+        },
+        "_46_.ZN": {
+          "hide_name": 0,
+          "bits": [ 80 ],
+          "attributes": {
+            "hdlname": "_46_ ZN"
+          }
+        },
+        "_47_.A1": {
+          "hide_name": 0,
+          "bits": [ 6 ],
+          "attributes": {
+            "capacitance": "0.007356",
+            "hdlname": "_47_ A1"
+          }
+        },
+        "_47_.A2": {
+          "hide_name": 0,
+          "bits": [ 80 ],
+          "attributes": {
+            "capacitance": "0.007336",
+            "hdlname": "_47_ A2"
+          }
+        },
+        "_47_.Z": {
+          "hide_name": 0,
+          "bits": [ 81 ],
+          "attributes": {
+            "hdlname": "_47_ Z"
+          }
+        },
+        "_48_.A1": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01736",
+            "hdlname": "_48_ A1"
+          }
+        },
+        "_48_.A2": {
+          "hide_name": 0,
+          "bits": [ 81 ],
+          "attributes": {
+            "capacitance": "0.01725",
+            "hdlname": "_48_ A2"
+          }
+        },
+        "_48_.ZN": {
+          "hide_name": 0,
+          "bits": [ 84 ],
+          "attributes": {
+            "hdlname": "_48_ ZN"
+          }
+        },
+        "_49_.A1": {
+          "hide_name": 0,
+          "bits": [ 6 ],
+          "attributes": {
+            "capacitance": "0.01721",
+            "hdlname": "_49_ A1"
+          }
+        },
+        "_49_.A2": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "capacitance": "0.01726",
+            "hdlname": "_49_ A2"
+          }
+        },
+        "_49_.A3": {
+          "hide_name": 0,
+          "bits": [ 7 ],
+          "attributes": {
+            "capacitance": "0.0165",
+            "hdlname": "_49_ A3"
+          }
+        },
+        "_49_.A4": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "capacitance": "0.01605",
+            "hdlname": "_49_ A4"
+          }
+        },
+        "_49_.ZN": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "hdlname": "_49_ ZN"
+          }
+        },
+        "_50_.A1": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "capacitance": "0.004003",
+            "hdlname": "_50_ A1"
+          }
+        },
+        "_50_.A2": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "capacitance": "0.003918",
+            "hdlname": "_50_ A2"
+          }
+        },
+        "_50_.A3": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "capacitance": "0.003876",
+            "hdlname": "_50_ A3"
+          }
+        },
+        "_50_.A4": {
+          "hide_name": 0,
+          "bits": [ 11 ],
+          "attributes": {
+            "capacitance": "0.003864",
+            "hdlname": "_50_ A4"
+          }
+        },
+        "_50_.ZN": {
+          "hide_name": 0,
+          "bits": [ 97 ],
+          "attributes": {
+            "hdlname": "_50_ ZN"
+          }
+        },
+        "_51_.A1": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004855",
+            "hdlname": "_51_ A1"
+          }
+        },
+        "_51_.A2": {
+          "hide_name": 0,
+          "bits": [ 97 ],
+          "attributes": {
+            "capacitance": "0.004723",
+            "hdlname": "_51_ A2"
+          }
+        },
+        "_51_.B": {
+          "hide_name": 0,
+          "bits": [ 12 ],
+          "attributes": {
+            "capacitance": "0.004661",
+            "hdlname": "_51_ B"
+          }
+        },
+        "_51_.ZN": {
+          "hide_name": 0,
+          "bits": [ 102 ],
+          "attributes": {
+            "hdlname": "_51_ ZN"
+          }
+        },
+        "_52_.A1": {
+          "hide_name": 0,
+          "bits": [ 12 ],
+          "attributes": {
+            "capacitance": "0.004596",
+            "hdlname": "_52_ A1"
+          }
+        },
+        "_52_.A2": {
+          "hide_name": 0,
+          "bits": [ 27 ],
+          "attributes": {
+            "capacitance": "0.004255",
+            "hdlname": "_52_ A2"
+          }
+        },
+        "_52_.A3": {
+          "hide_name": 0,
+          "bits": [ 97 ],
+          "attributes": {
+            "capacitance": "0.004192",
+            "hdlname": "_52_ A3"
+          }
+        },
+        "_52_.Z": {
+          "hide_name": 0,
+          "bits": [ 104 ],
+          "attributes": {
+            "hdlname": "_52_ Z"
+          }
+        },
+        "_53_.A1": {
+          "hide_name": 0,
+          "bits": [ 102 ],
+          "attributes": {
+            "capacitance": "0.01896",
+            "hdlname": "_53_ A1"
+          }
+        },
+        "_53_.A2": {
+          "hide_name": 0,
+          "bits": [ 104 ],
+          "attributes": {
+            "capacitance": "0.01929",
+            "hdlname": "_53_ A2"
+          }
+        },
+        "_53_.B": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "capacitance": "0.01488",
+            "hdlname": "_53_ B"
+          }
+        },
+        "_53_.ZN": {
+          "hide_name": 0,
+          "bits": [ 111 ],
+          "attributes": {
+            "hdlname": "_53_ ZN"
+          }
+        },
+        "_54_.A1": {
+          "hide_name": 0,
+          "bits": [ 6 ],
+          "attributes": {
+            "capacitance": "0.004311",
+            "hdlname": "_54_ A1"
+          }
+        },
+        "_54_.A2": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "capacitance": "0.004088",
+            "hdlname": "_54_ A2"
+          }
+        },
+        "_54_.A3": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "capacitance": "0.00419",
+            "hdlname": "_54_ A3"
+          }
+        },
+        "_54_.ZN": {
+          "hide_name": 0,
+          "bits": [ 116 ],
+          "attributes": {
+            "hdlname": "_54_ ZN"
+          }
+        },
+        "_55_.A1": {
+          "hide_name": 0,
+          "bits": [ 7 ],
+          "attributes": {
+            "capacitance": "0.007356",
+            "hdlname": "_55_ A1"
+          }
+        },
+        "_55_.A2": {
+          "hide_name": 0,
+          "bits": [ 116 ],
+          "attributes": {
+            "capacitance": "0.007336",
+            "hdlname": "_55_ A2"
+          }
+        },
+        "_55_.Z": {
+          "hide_name": 0,
+          "bits": [ 18 ],
+          "attributes": {
+            "hdlname": "_55_ Z"
+          }
+        },
+        "_56_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_56_ CLK"
+          }
+        },
+        "_56_.D": {
+          "hide_name": 0,
+          "bits": [ 59 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_56_ D"
+          }
+        },
+        "_56_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "hdlname": "_56_ IQ1"
+          }
+        },
+        "_56_.Q": {
+          "hide_name": 0,
+          "bits": [ 5 ],
+          "attributes": {
+            "hdlname": "_56_ Q"
+          }
+        },
+        "_57_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_57_ CLK"
+          }
+        },
+        "_57_.D": {
+          "hide_name": 0,
+          "bits": [ 84 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_57_ D"
+          }
+        },
+        "_57_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 6 ],
+          "attributes": {
+            "hdlname": "_57_ IQ1"
+          }
+        },
+        "_57_.Q": {
+          "hide_name": 0,
+          "bits": [ 6 ],
+          "attributes": {
+            "hdlname": "_57_ Q"
+          }
+        },
+        "_58_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_58_ CLK"
+          }
+        },
+        "_58_.D": {
+          "hide_name": 0,
+          "bits": [ 17 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_58_ D"
+          }
+        },
+        "_58_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 7 ],
+          "attributes": {
+            "hdlname": "_58_ IQ1"
+          }
+        },
+        "_58_.Q": {
+          "hide_name": 0,
+          "bits": [ 7 ],
+          "attributes": {
+            "hdlname": "_58_ Q"
+          }
+        },
+        "_59_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_59_ CLK"
+          }
+        },
+        "_59_.D": {
+          "hide_name": 0,
+          "bits": [ 62 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_59_ D"
+          }
+        },
+        "_59_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "hdlname": "_59_ IQ1"
+          }
+        },
+        "_59_.Q": {
+          "hide_name": 0,
+          "bits": [ 8 ],
+          "attributes": {
+            "hdlname": "_59_ Q"
+          }
+        },
+        "_60_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_60_ CLK"
+          }
+        },
+        "_60_.D": {
+          "hide_name": 0,
+          "bits": [ 77 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_60_ D"
+          }
+        },
+        "_60_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "hdlname": "_60_ IQ1"
+          }
+        },
+        "_60_.Q": {
+          "hide_name": 0,
+          "bits": [ 9 ],
+          "attributes": {
+            "hdlname": "_60_ Q"
+          }
+        },
+        "_61_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_61_ CLK"
+          }
+        },
+        "_61_.D": {
+          "hide_name": 0,
+          "bits": [ 36 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_61_ D"
+          }
+        },
+        "_61_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "hdlname": "_61_ IQ1"
+          }
+        },
+        "_61_.Q": {
+          "hide_name": 0,
+          "bits": [ 10 ],
+          "attributes": {
+            "hdlname": "_61_ Q"
+          }
+        },
+        "_62_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_62_ CLK"
+          }
+        },
+        "_62_.D": {
+          "hide_name": 0,
+          "bits": [ 55 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_62_ D"
+          }
+        },
+        "_62_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 11 ],
+          "attributes": {
+            "hdlname": "_62_ IQ1"
+          }
+        },
+        "_62_.Q": {
+          "hide_name": 0,
+          "bits": [ 11 ],
+          "attributes": {
+            "hdlname": "_62_ Q"
+          }
+        },
+        "_63_.CLK": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "capacitance": "0.003183",
+            "hdlname": "_63_ CLK"
+          }
+        },
+        "_63_.D": {
+          "hide_name": 0,
+          "bits": [ 111 ],
+          "attributes": {
+            "capacitance": "0.002361",
+            "hdlname": "_63_ D"
+          }
+        },
+        "_63_.IQ1": {
+          "hide_name": 0,
+          "bits": [ 12 ],
+          "attributes": {
+            "hdlname": "_63_ IQ1"
+          }
+        },
+        "_63_.Q": {
+          "hide_name": 0,
+          "bits": [ 12 ],
+          "attributes": {
+            "hdlname": "_63_ Q"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "/work/equiv/final-stuck0__29_-reference/netlist.v:4.9-4.12"
+          }
+        },
+        "count": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "/work/equiv/final-stuck0__29_-reference/netlist.v:10.16-10.21"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "/work/equiv/final-stuck0__29_-reference/netlist.v:8.9-8.11"
+          }
+        },
+        "rst": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "/work/equiv/final-stuck0__29_-reference/netlist.v:6.9-6.12"
+          }
+        }
+      }
+    }
+  }
+}

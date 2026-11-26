@@ -1,0 +1,29 @@
+read_verilog -sv -I/project/rtl /project/rtl/uart_tx.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/synth-stuck0__241_/gold.json
+rename uart_tx gold
+write_rtlil /work/equiv/synth-stuck0__241_/gold.il
+design -reset
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/synth-stuck0__241_/cells.lib
+read_verilog -sv /work/equiv/synth-stuck0__241_/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/synth-stuck0__241_/gate.json
+rename uart_tx gate
+write_rtlil /work/equiv/synth-stuck0__241_/gate.il
+design -reset

@@ -1,0 +1,2282 @@
+[19:10:26] INFO     Starting a new run of the 'Classic' flow with    flow.py:654
+                    the tag 'icflow'.                                           
+[19:10:26] INFO     Starting…                                  sequential.py:339
+──────────────────────────────── Verilator Lint ────────────────────────────────
+[19:10:26] VERBOSE  Running 'Verilator.Lint' at                     step.py:1141
+                    'runs/icflow/01-verilator-lint'…                            
+[19:10:26] VERBOSE  Logging subprocess to                           step.py:1341
+                    'runs/icflow/01-verilator-lint/verilator-lint.l             
+                    og'…                                                        
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054      
+- Verilator: Built from 0.372 MB sources in 316 modules, into 0.023 MB in 3 C++ 
+files needing 0.000 MB                                                          
+- Verilator: Walltime 0.038 s (elab=0.014, cvt=0.003, bld=0.000); cpu 0.038 s on
+1 threads; allocated 28.590 MB                                                  
+────────────────────────── Lint Timing Errors Checker ──────────────────────────
+[19:10:26] VERBOSE  Running 'Checker.LintTimingConstructs' at       step.py:1141
+                    'runs/icflow/02-checker-linttimingconstructs'…              
+[19:10:26] INFO     Check for Lint Timing Errors clear.           checker.py:412
+───────────────────────────── Lint Errors Checker ──────────────────────────────
+[19:10:26] VERBOSE  Running 'Checker.LintErrors' at                 step.py:1141
+                    'runs/icflow/03-checker-linterrors'…                        
+[19:10:26] INFO     Check for Lint errors clear.                  checker.py:131
+──────────────────────────── Lint Warnings Checker ─────────────────────────────
+[19:10:26] VERBOSE  Running 'Checker.LintWarnings' at               step.py:1141
+                    'runs/icflow/04-checker-lintwarnings'…                      
+[19:10:26] INFO     Check for Lint warnings clear.                checker.py:131
+───────────────────────────── Generate JSON Header ─────────────────────────────
+[19:10:26] VERBOSE  Running 'Yosys.JsonHeader' at                   step.py:1141
+                    'runs/icflow/05-yosys-jsonheader'…                          
+[19:10:26] VERBOSE  Logging subprocess to                           step.py:1341
+                    'runs/icflow/05-yosys-jsonheader/yosys-jsonhead             
+                    er.log'…                                                    
+                                                                                
+ /----------------------------------------------------------------------------\ 
+ |  yosys -- Yosys Open SYnthesis Suite                                       | 
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         | 
+ |  Distributed under an ISC-like license, type "license" to see terms        | 
+ \----------------------------------------------------------------------------/ 
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)              
+                                                                                
+1. Executing Verilog-2005 frontend:                                             
+/work/runs/icflow/tmp/a947d46b154d4eda98ee2a68de62c926.bb.v                     
+Parsing SystemVerilog input from                                                
+`/work/runs/icflow/tmp/a947d46b154d4eda98ee2a68de62c926.bb.v' to AST            
+representation.                                                                 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addf_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addf_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addf_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__addf_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addh_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addh_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__addh_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__addh_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and2_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and2_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and2_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__and2_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and3_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and3_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and3_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__and3_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and4_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and4_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__and4_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__and4_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__antenna'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__antenna_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi211_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi211_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi211_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__aoi211_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi21_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi21_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi21_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__aoi21_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi221_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__aoi221_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi222_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__aoi222_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi22_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi22_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__aoi22_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__aoi22_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_1'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_12'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_16'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_2'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_20'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_3'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_4'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_8'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__buf_func'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_12'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_16'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_3'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_4'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__bufz_8'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__bufz_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_1'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkbuf_12'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkbuf_16'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_2'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkbuf_20'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_3'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_4'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkbuf_8'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkbuf_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_1'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkinv_12'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkinv_16'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_2'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkinv_20'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_3'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_4'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__clkinv_8'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__clkinv_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffnq_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnq_func'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrnq_func'.                                       
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_1'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_2'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_4'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_func'.                                      
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffnsnq_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffq_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffq_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffq_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffq_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffrnq_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffrnq_func'.                                        
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffrsnq_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dffsnq_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dffsnq_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlya_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlya_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlya_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dlya_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyb_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dlyb_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyc_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dlyc_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__dlyd_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__dlyd_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__endcap'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__endcap_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_16'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_32'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_4'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_64'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__fill_8'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fill_func'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_16'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_32'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_64'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_8'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__fillcap_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__filltie'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__filltie_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__hold'.    
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__hold_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtn_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtn_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtn_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__icgtn_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtp_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtp_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__icgtp_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__icgtp_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_1'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_12'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_16'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_2'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_20'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_3'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_4'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_8'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__inv_func'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_12'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_16'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_3'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_4'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__invz_8'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__invz_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latq_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latq_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latq_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latq_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latrnq_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latrnq_func'.                                        
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latrsnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latrsnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latrsnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latrsnq_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__latsnq_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__latsnq_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux2_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux2_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux2_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__mux2_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux4_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux4_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__mux4_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__mux4_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand2_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand2_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand2_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nand2_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand3_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand3_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand3_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nand3_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand4_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand4_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nand4_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nand4_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor2_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor2_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor2_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nor2_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor3_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor3_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor3_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nor3_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor4_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor4_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__nor4_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__nor4_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai211_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai211_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai211_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai211_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai21_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai21_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai21_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai21_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai221_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai221_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai221_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai221_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai222_1'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai222_2'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai222_4'.
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai222_func'.                                        
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai22_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai22_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai22_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai22_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai31_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai31_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai31_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai31_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai32_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai32_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai32_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai32_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai33_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai33_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__oai33_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__oai33_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or2_1'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or2_2'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or2_4'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or2_func'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or3_1'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or3_2'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or3_4'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or3_func'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or4_1'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or4_2'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or4_4'.   
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__or4_func'.
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__sdffq_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffq_func'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrnq_func'.                                       
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_1'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_2'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_4'.                                         
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_func'.                                      
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_1'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_2'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_4'.                                          
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__sdffsnq_func'.                                       
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__tieh'.    
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__tieh_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__tiel'.    
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__tiel_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor2_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor2_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor2_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__xnor2_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_1'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_2'. 
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xnor3_4'. 
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__xnor3_func'.                                         
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor2_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor2_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor2_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__xor2_func'.                                          
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor3_1'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor3_2'.  
+Generating RTLIL representation for module `\gf180mcu_fd_sc_mcu7t5v0__xor3_4'.  
+Generating RTLIL representation for module                                      
+`\gf180mcu_fd_sc_mcu7t5v0__xor3_func'.                                          
+Successfully finished Verilog frontend.                                         
+                                                                                
+2. Executing Verilog-2005 frontend:                                             
+/work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v                     
+Parsing SystemVerilog input from                                                
+`/work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v' to AST            
+representation.                                                                 
+Generating RTLIL representation for module `\gf180mcu_ef_io__bi_t'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__asig_5p0'.         
+Generating RTLIL representation for module `\gf180mcu_fd_io__bi_24t'.           
+Generating RTLIL representation for module `\gf180mcu_fd_io__bi_t'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__brk2'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__brk5'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__cor'.              
+Generating RTLIL representation for module `\gf180mcu_fd_io__dvdd'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__dvss'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill1'.            
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill10'.           
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill5'.            
+Generating RTLIL representation for module `\gf180mcu_fd_io__fillnc'.           
+Generating RTLIL representation for module `\gf180mcu_fd_io__in_c'.             
+Generating RTLIL representation for module `\gf180mcu_fd_io__in_s'.             
+Successfully finished Verilog frontend.                                         
+                                                                                
+3. Executing Verilog-2005 frontend: /project/rtl/uart_tx.v                      
+Parsing SystemVerilog input from `/project/rtl/uart_tx.v' to AST representation.
+Storing AST representation for module `$abstract\uart_tx'.                      
+Successfully finished Verilog frontend.                                         
+                                                                                
+4. Executing HIERARCHY pass (managing design hierarchy).                        
+                                                                                
+5. Executing AST frontend in derive mode using pre-parsed AST for module        
+`\uart_tx'.                                                                     
+Generating RTLIL representation for module `\uart_tx'.                          
+                                                                                
+5.1. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+                                                                                
+5.2. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+Removing unused module `$abstract\uart_tx'.                                     
+Removed 1 unused modules.                                                       
+Renaming module uart_tx to uart_tx.                                             
+                                                                                
+6. Executing PROC pass (convert processes to netlists).                         
+                                                                                
+6.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).     
+Cleaned up 0 empty switches.                                                    
+                                                                                
+6.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).     
+Removed 1 dead cases from process $/project/rtl/uart_tx.v:29$proc$3 in module   
+uart_tx.                                                                        
+Marked 6 switch rules as full_case in process $/project/rtl/uart_tx.v:29$proc$3 
+in module uart_tx.                                                              
+Removed a total of 1 dead cases.                                                
+                                                                                
+6.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).     
+Removed 0 redundant assignments.                                                
+Promoted 0 assignments to connections.                                          
+                                                                                
+6.4. Executing PROC_INIT pass (extract init attributes).                        
+                                                                                
+6.5. Executing PROC_ARST pass (detect async resets in processes).               
+                                                                                
+6.6. Executing PROC_ROM pass (convert switches to ROMs).                        
+Converted 0 switches.                                                           
+<suppressed ~7 debug messages>                                                  
+                                                                                
+6.7. Executing PROC_MUX pass (convert decision trees to multiplexers).          
+Creating decoders for process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.     
+     1/5: $0\shreg[7:0]                                                         
+     2/5: $0\bit_idx[2:0]                                                       
+     3/5: $0\cnt[15:0]                                                          
+     4/5: $0\state[1:0]                                                         
+     5/5: $0\tx[0:0]                                                            
+                                                                                
+6.8. Executing PROC_DLATCH pass (convert process syncs to latches).             
+                                                                                
+6.9. Executing PROC_DFF pass (convert process syncs to FFs).                    
+Creating register for signal `\uart_tx.\tx' using process                       
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+  created $dff cell `$procdff$100' with positive edge clock.                    
+Creating register for signal `\uart_tx.\state' using process                    
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+  created $dff cell `$procdff$101' with positive edge clock.                    
+Creating register for signal `\uart_tx.\cnt' using process                      
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+  created $dff cell `$procdff$102' with positive edge clock.                    
+Creating register for signal `\uart_tx.\bit_idx' using process                  
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+  created $dff cell `$procdff$103' with positive edge clock.                    
+Creating register for signal `\uart_tx.\shreg' using process                    
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+  created $dff cell `$procdff$104' with positive edge clock.                    
+                                                                                
+6.10. Executing PROC_MEMWR pass (convert process memory writes to cells).       
+                                                                                
+6.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).    
+Found and cleaned up 7 empty switches in                                        
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.                                   
+Removing empty process `uart_tx.$/project/rtl/uart_tx.v:29$proc$3'.             
+Cleaned up 7 empty switches.                                                    
+                                                                                
+6.12. Executing OPT_EXPR pass (perform const folding).                          
+Optimizing module uart_tx.                                                      
+<suppressed ~5 debug messages>                                                  
+                                                                                
+7. Executing FLATTEN pass (flatten design).                                     
+                                                                                
+8. Executing OPT_CLEAN pass (remove unused cells and wires).                    
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 31 unused wires.                                     
+<suppressed ~1 debug messages>                                                  
+────────────────────────────────── Synthesis ───────────────────────────────────
+[19:10:27] VERBOSE  Running 'Yosys.Synthesis' at                    step.py:1141
+                    'runs/icflow/06-yosys-synthesis'…                           
+[19:10:27] VERBOSE  Logging subprocess to                           step.py:1341
+                    'runs/icflow/06-yosys-synthesis/yosys-synthesis             
+                    .log'…                                                      
+                                                                                
+ /----------------------------------------------------------------------------\ 
+ |  yosys -- Yosys Open SYnthesis Suite                                       | 
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         | 
+ |  Distributed under an ISC-like license, type "license" to see terms        | 
+ \----------------------------------------------------------------------------/ 
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)              
+                                                                                
+1. Executing Liberty frontend:                                                  
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v
+0__tt_025C_5v00.lib.gz                                                          
+Imported 229 cell types from liberty file.                                      
+                                                                                
+2. Executing Liberty frontend:                                                  
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.li
+b.gz                                                                            
+Imported 14 cell types from liberty file.                                       
+[INFO] Using SDC file '/work/runs/icflow/06-yosys-synthesis/synthesis.abc.sdc'  
+for ABC…                                                                        
+                                                                                
+3. Executing Verilog-2005 frontend: /project/rtl/uart_tx.v                      
+Parsing SystemVerilog input from `/project/rtl/uart_tx.v' to AST representation.
+Storing AST representation for module `$abstract\uart_tx'.                      
+Successfully finished Verilog frontend.                                         
+                                                                                
+4. Executing HIERARCHY pass (managing design hierarchy).                        
+                                                                                
+5. Executing AST frontend in derive mode using pre-parsed AST for module        
+`\uart_tx'.                                                                     
+Generating RTLIL representation for module `\uart_tx'.                          
+                                                                                
+5.1. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+                                                                                
+5.2. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+Removing unused module `$abstract\uart_tx'.                                     
+Removed 1 unused modules.                                                       
+Renaming module uart_tx to uart_tx.                                             
+                                                                                
+6. Executing ATTRMAP pass (move or copy attributes).                            
+                                                                                
+7. Executing HIERARCHY pass (managing design hierarchy).                        
+                                                                                
+7.1. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+                                                                                
+7.2. Analyzing design hierarchy..                                               
+Top module:  \uart_tx                                                           
+Removed 0 unused modules.                                                       
+                                                                                
+8. Executing PROC_CLEAN pass (remove empty switches from decision trees).       
+Cleaned up 0 empty switches.                                                    
+                                                                                
+9. Executing PROC_RMDEAD pass (remove dead branches from decision trees).       
+Removed 1 dead cases from process $/project/rtl/uart_tx.v:29$proc$447 in module 
+uart_tx.                                                                        
+Marked 6 switch rules as full_case in process                                   
+$/project/rtl/uart_tx.v:29$proc$447 in module uart_tx.                          
+Removed a total of 1 dead cases.                                                
+                                                                                
+10. Executing PROC_PRUNE pass (remove redundant assignments in processes).      
+Removed 0 redundant assignments.                                                
+Promoted 0 assignments to connections.                                          
+                                                                                
+11. Executing PROC_INIT pass (extract init attributes).                         
+                                                                                
+12. Executing PROC_ARST pass (detect async resets in processes).                
+                                                                                
+13. Executing PROC_ROM pass (convert switches to ROMs).                         
+Converted 0 switches.                                                           
+<suppressed ~7 debug messages>                                                  
+                                                                                
+14. Executing PROC_MUX pass (convert decision trees to multiplexers).           
+Creating decoders for process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.   
+     1/5: $0\shreg[7:0]                                                         
+     2/5: $0\bit_idx[2:0]                                                       
+     3/5: $0\cnt[15:0]                                                          
+     4/5: $0\state[1:0]                                                         
+     5/5: $0\tx[0:0]                                                            
+                                                                                
+15. Executing PROC_DLATCH pass (convert process syncs to latches).              
+                                                                                
+16. Executing PROC_DFF pass (convert process syncs to FFs).                     
+Creating register for signal `\uart_tx.\tx' using process                       
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+  created $dff cell `$procdff$544' with positive edge clock.                    
+Creating register for signal `\uart_tx.\state' using process                    
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+  created $dff cell `$procdff$545' with positive edge clock.                    
+Creating register for signal `\uart_tx.\cnt' using process                      
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+  created $dff cell `$procdff$546' with positive edge clock.                    
+Creating register for signal `\uart_tx.\bit_idx' using process                  
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+  created $dff cell `$procdff$547' with positive edge clock.                    
+Creating register for signal `\uart_tx.\shreg' using process                    
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+  created $dff cell `$procdff$548' with positive edge clock.                    
+                                                                                
+17. Executing PROC_MEMWR pass (convert process memory writes to cells).         
+                                                                                
+18. Executing PROC_CLEAN pass (remove empty switches from decision trees).      
+Found and cleaned up 7 empty switches in                                        
+`\uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.                                 
+Removing empty process `uart_tx.$/project/rtl/uart_tx.v:29$proc$447'.           
+Cleaned up 7 empty switches.                                                    
+                                                                                
+19. Executing CHECK pass (checking for obvious problems).                       
+Checking module uart_tx...                                                      
+Found and reported 0 problems.                                                  
+                                                                                
+20. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+<suppressed ~5 debug messages>                                                  
+                                                                                
+21. Executing FLATTEN pass (flatten design).                                    
+                                                                                
+22. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+23. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 31 unused wires.                                     
+<suppressed ~1 debug messages>                                                  
+                                                                                
+24. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+25. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 56 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Computing hashes of 43 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+<suppressed ~39 debug messages>                                                 
+Removed a total of 13 cells.                                                    
+                                                                                
+26. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~34 debug messages>                                                 
+                                                                                
+27. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+28. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 43 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Computing hashes of 41 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+<suppressed ~6 debug messages>                                                  
+Removed a total of 2 cells.                                                     
+                                                                                
+29. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+30. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 15 unused wires.                                     
+<suppressed ~1 debug messages>                                                  
+                                                                                
+31. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+32. Rerunning OPT passes. (Maybe there is more to do…)                          
+                                                                                
+33. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~36 debug messages>                                                 
+                                                                                
+34. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+    New ctrl vector for $pmux cell $procmux$487: {                              
+$auto$opt_reduce.cc:137:opt_pmux$550 $procmux$464_CMP }                         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 1 changes.                                                 
+                                                                                
+35. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 42 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+36. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+37. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+38. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+39. Rerunning OPT passes. (Maybe there is more to do…)                          
+                                                                                
+40. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~32 debug messages>                                                 
+                                                                                
+41. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+42. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 42 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+43. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+44. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+45. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+46. Executing FSM pass (extract and optimize FSM).                              
+                                                                                
+46.1. Executing FSM_DETECT pass (finding FSMs in design).                       
+Not marking uart_tx.state as FSM state register:                                
+    Users of register don't seem to benefit from recoding.                      
+                                                                                
+46.2. Executing FSM_EXTRACT pass (extracting FSM from design).                  
+                                                                                
+46.3. Executing FSM_OPT pass (simple optimizations of FSMs).                    
+                                                                                
+46.4. Executing OPT_CLEAN pass (remove unused cells and wires).                 
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+46.5. Executing FSM_OPT pass (simple optimizations of FSMs).                    
+                                                                                
+46.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).              
+                                                                                
+46.7. Executing FSM_INFO pass (dumping all available information on FSM cells). 
+                                                                                
+46.8. Executing FSM_MAP pass (mapping FSMs to basic logic).                     
+                                                                                
+47. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+48. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 42 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+49. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~32 debug messages>                                                 
+                                                                                
+50. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+51. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 42 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+52. Executing OPT_DFF pass (perform DFF optimizations).                         
+Adding SRST signal on $procdff$548 ($dff) from module uart_tx (D =              
+$procmux$460_Y, Q = \shreg, rval = 8'00000000).                                 
+Adding EN signal on $auto$ff.cc:337:slice$551 ($sdff) from module uart_tx (D =  
+$procmux$460_Y, Q = \shreg).                                                    
+Adding SRST signal on $procdff$547 ($dff) from module uart_tx (D =              
+$procmux$475_Y, Q = \bit_idx, rval = 3'000).                                    
+Adding EN signal on $auto$ff.cc:337:slice$563 ($sdff) from module uart_tx (D =  
+$procmux$475_Y, Q = \bit_idx).                                                  
+Adding SRST signal on $procdff$546 ($dff) from module uart_tx (D =              
+$procmux$487_Y, Q = \cnt, rval = 16'0000000000000000).                          
+Adding EN signal on $auto$ff.cc:337:slice$575 ($sdff) from module uart_tx (D =  
+$procmux$487_Y, Q = \cnt).                                                      
+Adding SRST signal on $procdff$545 ($dff) from module uart_tx (D =              
+$procmux$506_Y, Q = \state, rval = 2'00).                                       
+Adding EN signal on $auto$ff.cc:337:slice$583 ($sdff) from module uart_tx (D =  
+$procmux$506_Y, Q = \state).                                                    
+Adding SRST signal on $procdff$544 ($dff) from module uart_tx (D =              
+$procmux$532_Y, Q = \tx, rval = 1'1).                                           
+Adding EN signal on $auto$ff.cc:337:slice$599 ($sdff) from module uart_tx (D =  
+$procmux$532_Y, Q = \tx).                                                       
+                                                                                
+53. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+Removed 5 unused cells and 5 unused wires.                                      
+<suppressed ~6 debug messages>                                                  
+                                                                                
+54. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+<suppressed ~5 debug messages>                                                  
+                                                                                
+55. Rerunning OPT passes. (Maybe there is more to do…)                          
+                                                                                
+56. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~27 debug messages>                                                 
+                                                                                
+57. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+58. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 61 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Computing hashes of 53 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+<suppressed ~24 debug messages>                                                 
+Removed a total of 8 cells.                                                     
+                                                                                
+59. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+60. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 8 unused wires.                                      
+<suppressed ~1 debug messages>                                                  
+                                                                                
+61. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+62. Rerunning OPT passes. (Maybe there is more to do…)                          
+                                                                                
+63. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~27 debug messages>                                                 
+                                                                                
+64. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+65. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 53 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+66. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+67. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+68. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+69. Executing WREDUCE pass (reducing word size of cells).                       
+Removed top 7 bits (of 16) from port B of cell                                  
+uart_tx.$/project/rtl/uart_tx.v:27$eq$446 ($eq).                                
+Removed top 2 bits (of 3) from port B of cell                                   
+uart_tx.$/project/rtl/uart_tx.v:63$add$450 ($add).                              
+Removed top 15 bits (of 16) from port B of cell                                 
+uart_tx.$/project/rtl/uart_tx.v:75$add$452 ($add).                              
+Removed top 1 bits (of 2) from port B of cell uart_tx.$procmux$537_CMP0 ($eq).  
+                                                                                
+70. Executing PEEPOPT pass (run peephole optimizers).                           
+                                                                                
+71. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+72. Executing BOOTH pass (map to Booth multipliers).                            
+Mapped 0 multipliers.                                                           
+                                                                                
+73. Executing ALUMACC pass (create $alu and $macc cells).                       
+Extracting $alu and $macc cells in module uart_tx:                              
+  creating $macc model for $/project/rtl/uart_tx.v:63$add$450 ($add).           
+  creating $macc model for $/project/rtl/uart_tx.v:75$add$452 ($add).           
+  creating $alu model for $macc $/project/rtl/uart_tx.v:75$add$452.             
+  creating $alu model for $macc $/project/rtl/uart_tx.v:63$add$450.             
+  creating $alu cell for $/project/rtl/uart_tx.v:63$add$450:                    
+$auto$alumacc.cc:578:replace_alu$609                                            
+  creating $alu cell for $/project/rtl/uart_tx.v:75$add$452:                    
+$auto$alumacc.cc:578:replace_alu$612                                            
+  created 2 $alu and 0 $macc cells.                                             
+                                                                                
+74. Executing ARITH_TREE pass.                                                  
+                                                                                
+75. Executing SHARE pass (SAT-based resource sharing).                          
+                                                                                
+76. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+77. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 53 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+78. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~27 debug messages>                                                 
+                                                                                
+79. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+80. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 53 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+81. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+82. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+83. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+84. Executing MEMORY pass.                                                      
+                                                                                
+84.1. Executing OPT_MEM pass (optimize memories).                               
+Performed a total of 0 transformations.                                         
+                                                                                
+84.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write        
+priority relations).                                                            
+Performed a total of 0 transformations.                                         
+                                                                                
+84.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback    
+paths).                                                                         
+                                                                                
+84.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).                
+                                                                                
+84.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).                 
+                                                                                
+84.6. Executing OPT_CLEAN pass (remove unused cells and wires).                 
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+84.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).          
+                                                                                
+84.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.                                         
+                                                                                
+84.9. Executing OPT_CLEAN pass (remove unused cells and wires).                 
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+84.10. Executing MEMORY_COLLECT pass (generating $mem cells).                   
+                                                                                
+85. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+86. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+<suppressed ~21 debug messages>                                                 
+                                                                                
+87. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 39 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+88. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+89. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 14 unused wires.                                     
+<suppressed ~1 debug messages>                                                  
+                                                                                
+90. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).    
+                                                                                
+91. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+92. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 39 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+93. Executing OPT_MUXTREE pass (detect dead branches in mux trees).             
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  Evaluating internal representation of mux trees.                              
+  Analyzing evaluation results.                                                 
+Removed 0 multiplexer ports.                                                    
+<suppressed ~11 debug messages>                                                 
+                                                                                
+94. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).         
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+95. Executing OPT_MERGE pass (detect identical cells).                          
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 39 cells of `\uart_tx'.                                     
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+96. Executing OPT_SHARE pass.                                                   
+                                                                                
+97. Executing OPT_DFF pass (perform DFF optimizations).                         
+                                                                                
+98. Executing OPT_CLEAN pass (remove unused cells and wires).                   
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+99. Executing OPT_EXPR pass (perform const folding).                            
+Optimizing module uart_tx.                                                      
+                                                                                
+100. Executing TECHMAP pass (map to technology primitives).                     
+                                                                                
+100.1. Executing Verilog-2005 frontend:                                         
+/foss/tools/yosys/bin/../share/yosys/techmap.v                                  
+Parsing Verilog input from `/foss/tools/yosys/bin/../share/yosys/techmap.v' to  
+AST representation.                                                             
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.           
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.         
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.          
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.        
+Generating RTLIL representation for module `\_90_simplemap_various'.            
+Generating RTLIL representation for module `\_90_simplemap_registers'.          
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.  
+Generating RTLIL representation for module `\_90_shift_shiftx'.                 
+Generating RTLIL representation for module `\_90_fa'.                           
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.               
+Generating RTLIL representation for module `\_90_alu'.                          
+Generating RTLIL representation for module `\_90_macc'.                         
+Generating RTLIL representation for module `\_90_alumacc'.                      
+Generating RTLIL representation for module `$__div_mod_u'.                      
+Generating RTLIL representation for module `$__div_mod_trunc'.                  
+Generating RTLIL representation for module `\_90_div'.                          
+Generating RTLIL representation for module `\_90_mod'.                          
+Generating RTLIL representation for module `$__div_mod_floor'.                  
+Generating RTLIL representation for module `\_90_divfloor'.                     
+Generating RTLIL representation for module `\_90_modfloor'.                     
+Generating RTLIL representation for module `\_90_pow'.                          
+Generating RTLIL representation for module `\_90_demux'.                        
+Generating RTLIL representation for module `\_90_lut'.                          
+Generating RTLIL representation for module `$connect'.                          
+Generating RTLIL representation for module `$input_port'.                       
+Successfully finished Verilog frontend.                                         
+                                                                                
+100.2. Continuing TECHMAP pass.                                                 
+Using extmapper simplemap for cells of type $reduce_bool.                       
+Using extmapper simplemap for cells of type $eq.                                
+Using extmapper simplemap for cells of type $mux.                               
+Using extmapper simplemap for cells of type $pmux.                              
+Using extmapper simplemap for cells of type $or.                                
+Using extmapper simplemap for cells of type $not.                               
+Using extmapper simplemap for cells of type $logic_not.                         
+Using extmapper simplemap for cells of type $reduce_or.                         
+Using extmapper simplemap for cells of type $sdffe.                             
+Using extmapper simplemap for cells of type $reduce_and.                        
+Using extmapper simplemap for cells of type $ne.                                
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for    
+cells of type $alu.                                                             
+Using template $paramod$2af30114e9bd4ccb04dad757b3f0a8f6bf0615b0\_90_alu for    
+cells of type $alu.                                                             
+Using extmapper simplemap for cells of type $xor.                               
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for    
+cells of type $fa.                                                              
+Using template                                                                  
+$paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells 
+of type $lcu.                                                                   
+Using extmapper simplemap for cells of type $pos.                               
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000010000 for    
+cells of type $fa.                                                              
+Using template                                                                  
+$paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000010000 for cells 
+of type $lcu.                                                                   
+Using extmapper simplemap for cells of type $and.                               
+No more expansions possible.                                                    
+<suppressed ~454 debug messages>                                                
+                                                                                
+101. Executing OPT_EXPR pass (perform const folding).                           
+Optimizing module uart_tx.                                                      
+<suppressed ~257 debug messages>                                                
+                                                                                
+102. Executing OPT_MERGE pass (detect identical cells).                         
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 221 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+Computing hashes of 202 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+<suppressed ~57 debug messages>                                                 
+Removed a total of 19 cells.                                                    
+                                                                                
+103. Executing OPT_DFF pass (perform DFF optimizations).                        
+                                                                                
+104. Executing OPT_CLEAN pass (remove unused cells and wires).                  
+Finding unused cells or wires in module \uart_tx..                              
+Removed 16 unused cells and 183 unused wires.                                   
+<suppressed ~17 debug messages>                                                 
+                                                                                
+105. Executing OPT_EXPR pass (perform const folding).                           
+Optimizing module uart_tx.                                                      
+                                                                                
+106. Executing OPT_MERGE pass (detect identical cells).                         
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 186 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+107. Executing OPT_DFF pass (perform DFF optimizations).                        
+                                                                                
+108. Executing OPT_CLEAN pass (remove unused cells and wires).                  
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+109. Executing ABC pass (technology mapping using ABC).                         
+                                                                                
+109.1. Summary of detected clock domains:                                       
+  12 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$607, arst={  
+}, srst=\rst                                                                    
+  22 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$597, arst={  
+}, srst=\rst                                                                    
+  111 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$581, arst={ 
+}, srst=\rst                                                                    
+  16 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$573, arst={  
+}, srst=\rst                                                                    
+  25 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$561, arst={  
+}, srst=\rst                                                                    
+                                                                                
+109.2. Extracting gate netlist of module `\uart_tx' to                          
+`<abc-temp-dir>/input.blif'..                                                   
+Found matching posedge clock domain: \clk, enabled by                           
+$auto$simple.cc:230:make_patterns_logic$607, synchronously reset by \rst        
+                                                                                
+109.3. Extracting gate netlist of module `\uart_tx' to                          
+`<abc-temp-dir>/input.blif'..                                                   
+Found matching posedge clock domain: \clk, enabled by                           
+$auto$simple.cc:230:make_patterns_logic$597, synchronously reset by \rst        
+                                                                                
+109.4. Extracting gate netlist of module `\uart_tx' to                          
+`<abc-temp-dir>/input.blif'..                                                   
+Found matching posedge clock domain: \clk, enabled by                           
+$auto$simple.cc:230:make_patterns_logic$581, synchronously reset by \rst        
+                                                                                
+109.5. Extracting gate netlist of module `\uart_tx' to                          
+`<abc-temp-dir>/input.blif'..                                                   
+Found matching posedge clock domain: \clk, enabled by                           
+$auto$simple.cc:230:make_patterns_logic$573, synchronously reset by \rst        
+                                                                                
+109.6. Extracting gate netlist of module `\uart_tx' to                          
+`<abc-temp-dir>/input.blif'..                                                   
+Found matching posedge clock domain: \clk, enabled by                           
+$auto$simple.cc:230:make_patterns_logic$561, synchronously reset by \rst        
+                                                                                
+109.6.1. Executed ABC.                                                          
+Extracted 11 gates and 21 wires to a netlist network with 10 inputs and 6       
+outputs.                                                                        
+Running ABC script: <abc-temp-dir>/abc.script                                   
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source <abc-temp-dir>/abc.script                                   
+ABC: + read_blif <abc-temp-dir>/input.blif                                      
+ABC: + read_library <abc-temp-dir>/stdcells.genlib                              
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &fraig -x                                                                
+ABC: + &put                                                                     
+ABC: + scorr                                                                    
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").      
+ABC: + dc2                                                                      
+ABC: + dretime                                                                  
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &dch -f                                                                  
+ABC: + &nf                                                                      
+ABC: + &put                                                                     
+ABC: + write_blif <abc-temp-dir>/output.blif                                    
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 07> echo YOSYS_ABC_END                                                 
+                                                                                
+109.6.2. Re-integrating ABC results.                                            
+ABC RESULTS:               AND cells:        3                                  
+ABC RESULTS:            ANDNOT cells:        1                                  
+ABC RESULTS:              NAND cells:        2                                  
+ABC RESULTS:               NOT cells:        1                                  
+ABC RESULTS:                OR cells:        2                                  
+ABC RESULTS:             ORNOT cells:        3                                  
+ABC RESULTS:        internal signals:        5                                  
+ABC RESULTS:           input signals:       10                                  
+ABC RESULTS:          output signals:        6                                  
+Removing temp directory.                                                        
+                                                                                
+109.6.1. Executed ABC.                                                          
+Extracted 20 gates and 31 wires to a netlist network with 9 inputs and 9        
+outputs.                                                                        
+Running ABC script: <abc-temp-dir>/abc.script                                   
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source <abc-temp-dir>/abc.script                                   
+ABC: + read_blif <abc-temp-dir>/input.blif                                      
+ABC: + read_library <abc-temp-dir>/stdcells.genlib                              
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &fraig -x                                                                
+ABC: + &put                                                                     
+ABC: + scorr                                                                    
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").      
+ABC: + dc2                                                                      
+ABC: + dretime                                                                  
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &dch -f                                                                  
+ABC: + &nf                                                                      
+ABC: + &put                                                                     
+ABC: + write_blif <abc-temp-dir>/output.blif                                    
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 07> echo YOSYS_ABC_END                                                 
+                                                                                
+109.6.2. Re-integrating ABC results.                                            
+ABC RESULTS:               AND cells:        4                                  
+ABC RESULTS:              NAND cells:        2                                  
+ABC RESULTS:               NOT cells:        1                                  
+ABC RESULTS:                OR cells:        5                                  
+ABC RESULTS:             ORNOT cells:        4                                  
+ABC RESULTS:        internal signals:       13                                  
+ABC RESULTS:           input signals:        9                                  
+ABC RESULTS:          output signals:        9                                  
+Removing temp directory.                                                        
+                                                                                
+109.6.1. Executed ABC.                                                          
+Extracted 95 gates and 116 wires to a netlist network with 20 inputs and 21     
+outputs.                                                                        
+Running ABC script: <abc-temp-dir>/abc.script                                   
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source <abc-temp-dir>/abc.script                                   
+ABC: + read_blif <abc-temp-dir>/input.blif                                      
+ABC: + read_library <abc-temp-dir>/stdcells.genlib                              
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &fraig -x                                                                
+ABC: + &put                                                                     
+ABC: + scorr                                                                    
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").      
+ABC: + dc2                                                                      
+ABC: + dretime                                                                  
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &dch -f                                                                  
+ABC: + &nf                                                                      
+ABC: + &put                                                                     
+ABC: + write_blif <abc-temp-dir>/output.blif                                    
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 07> echo YOSYS_ABC_END                                                 
+                                                                                
+109.6.2. Re-integrating ABC results.                                            
+ABC RESULTS:               AND cells:       37                                  
+ABC RESULTS:            ANDNOT cells:       13                                  
+ABC RESULTS:               MUX cells:        1                                  
+ABC RESULTS:              NAND cells:        2                                  
+ABC RESULTS:               NOR cells:        6                                  
+ABC RESULTS:               NOT cells:        2                                  
+ABC RESULTS:                OR cells:       11                                  
+ABC RESULTS:             ORNOT cells:        1                                  
+ABC RESULTS:              XNOR cells:        1                                  
+ABC RESULTS:               XOR cells:        3                                  
+ABC RESULTS:        internal signals:       75                                  
+ABC RESULTS:           input signals:       20                                  
+ABC RESULTS:          output signals:       21                                  
+Removing temp directory.                                                        
+                                                                                
+109.6.1. Executed ABC.                                                          
+Extracted 13 gates and 22 wires to a netlist network with 8 inputs and 8        
+outputs.                                                                        
+Running ABC script: <abc-temp-dir>/abc.script                                   
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source <abc-temp-dir>/abc.script                                   
+ABC: + read_blif <abc-temp-dir>/input.blif                                      
+ABC: + read_library <abc-temp-dir>/stdcells.genlib                              
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &fraig -x                                                                
+ABC: + &put                                                                     
+ABC: + scorr                                                                    
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").      
+ABC: + dc2                                                                      
+ABC: + dretime                                                                  
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &dch -f                                                                  
+ABC: + &nf                                                                      
+ABC: + &put                                                                     
+ABC: + write_blif <abc-temp-dir>/output.blif                                    
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 07> echo YOSYS_ABC_END                                                 
+                                                                                
+109.6.2. Re-integrating ABC results.                                            
+ABC RESULTS:               AND cells:        4                                  
+ABC RESULTS:            ANDNOT cells:        1                                  
+ABC RESULTS:               NOR cells:        4                                  
+ABC RESULTS:               NOT cells:        3                                  
+ABC RESULTS:                OR cells:        1                                  
+ABC RESULTS:              XNOR cells:        1                                  
+ABC RESULTS:        internal signals:        6                                  
+ABC RESULTS:           input signals:        8                                  
+ABC RESULTS:          output signals:        8                                  
+Removing temp directory.                                                        
+                                                                                
+109.6.1. Executed ABC.                                                          
+Extracted 17 gates and 43 wires to a netlist network with 25 inputs and 15      
+outputs.                                                                        
+Running ABC script: <abc-temp-dir>/abc.script                                   
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source <abc-temp-dir>/abc.script                                   
+ABC: + read_blif <abc-temp-dir>/input.blif                                      
+ABC: + read_library <abc-temp-dir>/stdcells.genlib                              
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &fraig -x                                                                
+ABC: + &put                                                                     
+ABC: + scorr                                                                    
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").      
+ABC: + dc2                                                                      
+ABC: + dretime                                                                  
+ABC: + strash                                                                   
+ABC: + &get -n                                                                  
+ABC: + &dch -f                                                                  
+ABC: + &nf                                                                      
+ABC: + &put                                                                     
+ABC: + write_blif <abc-temp-dir>/output.blif                                    
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 07> echo YOSYS_ABC_END                                                 
+                                                                                
+109.6.2. Re-integrating ABC results.                                            
+ABC RESULTS:               AND cells:        4                                  
+ABC RESULTS:            ANDNOT cells:        2                                  
+ABC RESULTS:               MUX cells:        7                                  
+ABC RESULTS:               NOR cells:        1                                  
+ABC RESULTS:               NOT cells:        2                                  
+ABC RESULTS:                OR cells:        1                                  
+ABC RESULTS:        internal signals:        3                                  
+ABC RESULTS:           input signals:       25                                  
+ABC RESULTS:          output signals:       15                                  
+Removing temp directory.                                                        
+Removing global temp directory.                                                 
+                                                                                
+110. Executing OPT pass (performing simple optimizations).                      
+                                                                                
+110.1. Executing OPT_EXPR pass (perform const folding).                         
+Optimizing module uart_tx.                                                      
+                                                                                
+110.2. Executing OPT_MERGE pass (detect identical cells).                       
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 166 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+Computing hashes of 165 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+<suppressed ~3 debug messages>                                                  
+Removed a total of 1 cells.                                                     
+                                                                                
+110.3. Executing OPT_DFF pass (perform DFF optimizations).                      
+                                                                                
+110.4. Executing OPT_CLEAN pass (remove unused cells and wires).                
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 147 unused wires.                                    
+<suppressed ~1 debug messages>                                                  
+                                                                                
+110.5. Finished fast OPT passes.                                                
+                                                                                
+111. Executing HIERARCHY pass (managing design hierarchy).                      
+                                                                                
+111.1. Analyzing design hierarchy..                                             
+Top module:  \uart_tx                                                           
+                                                                                
+111.2. Analyzing design hierarchy..                                             
+Top module:  \uart_tx                                                           
+Removed 0 unused modules.                                                       
+                                                                                
+112. Executing CHECK pass (checking for obvious problems).                      
+Checking module uart_tx...                                                      
+Found and reported 0 problems.                                                  
+                                                                                
+113. Printing statistics.                                                       
+                                                                                
+=== uart_tx ===                                                                 
+                                                                                
+        +----------Local Count, excluding submodules.                           
+        |                                                                       
+      144 wires                                                                 
+      178 wire bits                                                             
+       11 public wires                                                          
+       43 public wire bits                                                      
+        6 ports                                                                 
+       13 port bits                                                             
+      165 cells                                                                 
+       17   $_ANDNOT_                                                           
+       52   $_AND_                                                              
+        8   $_MUX_                                                              
+        6   $_NAND_                                                             
+       11   $_NOR_                                                              
+        9   $_NOT_                                                              
+        7   $_ORNOT_                                                            
+       20   $_OR_                                                               
+       29   $_SDFFE_PP0P_                                                       
+        1   $_SDFFE_PP1P_                                                       
+        2   $_XNOR_                                                             
+        3   $_XOR_                                                              
+                                                                                
+114. Executing OPT pass (performing simple optimizations).                      
+                                                                                
+114.1. Executing OPT_EXPR pass (perform const folding).                         
+Optimizing module uart_tx.                                                      
+                                                                                
+114.2. Executing OPT_MERGE pass (detect identical cells).                       
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 165 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+114.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).          
+Running muxtree optimizer on module \uart_tx..                                  
+  Creating internal representation of mux trees.                                
+  No muxes found in this module.                                                
+Removed 0 multiplexer ports.                                                    
+                                                                                
+114.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).      
+  Optimizing cells in module \uart_tx.                                          
+Performed a total of 0 changes.                                                 
+                                                                                
+114.5. Executing OPT_MERGE pass (detect identical cells).                       
+Finding identical cells in module `\uart_tx'.                                   
+Computing hashes of 165 cells of `\uart_tx'.                                    
+Finding duplicate cells in `\uart_tx'.                                          
+Removed a total of 0 cells.                                                     
+                                                                                
+114.6. Executing OPT_DFF pass (perform DFF optimizations).                      
+                                                                                
+114.7. Executing OPT_CLEAN pass (remove unused cells and wires).                
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+114.8. Executing OPT_EXPR pass (perform const folding).                         
+Optimizing module uart_tx.                                                      
+                                                                                
+114.9. Finished fast OPT passes. (There is nothing left to do.)                 
+                                                                                
+115. Executing OPT_CLEAN pass (remove unused cells and wires).                  
+Finding unused cells or wires in module \uart_tx..                              
+{                                                                               
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++        
+13.3.0)",                                                                       
+   "invocation": "stat -json -liberty                                           
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v
+0__tt_025C_5v00.lib.gz -liberty                                                 
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.li
+b.gz ",                                                                         
+   "modules": {                                                                 
+      "\\uart_tx": {                                                            
+         "num_wires":         144,                                              
+         "num_wire_bits":     178,                                              
+         "num_pub_wires":     11,                                               
+         "num_pub_wire_bits": 43,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         165,                                              
+         "num_submodules":       0,                                             
+         "num_cells_by_type": {                                                 
+            "$_ANDNOT_": 17,                                                    
+            "$_AND_": 52,                                                       
+            "$_MUX_": 8,                                                        
+            "$_NAND_": 6,                                                       
+            "$_NOR_": 11,                                                       
+            "$_NOT_": 9,                                                        
+            "$_ORNOT_": 7,                                                      
+            "$_OR_": 20,                                                        
+            "$_SDFFE_PP0P_": 29,                                                
+            "$_SDFFE_PP1P_": 1,                                                 
+            "$_XNOR_": 2,                                                       
+            "$_XOR_": 3                                                         
+         }                                                                      
+      }                                                                         
+   },                                                                           
+      "design": {                                                               
+         "num_wires":         144,                                              
+         "num_wire_bits":     178,                                              
+         "num_pub_wires":     11,                                               
+         "num_pub_wire_bits": 43,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         165,                                              
+         "num_submodules":       0,                                             
+         "num_cells_by_type": {                                                 
+            "$_ANDNOT_": 17,                                                    
+            "$_AND_": 52,                                                       
+            "$_MUX_": 8,                                                        
+            "$_NAND_": 6,                                                       
+            "$_NOR_": 11,                                                       
+            "$_NOT_": 9,                                                        
+            "$_ORNOT_": 7,                                                      
+            "$_OR_": 20,                                                        
+            "$_SDFFE_PP0P_": 29,                                                
+            "$_SDFFE_PP1P_": 1,                                                 
+            "$_XNOR_": 2,                                                       
+            "$_XOR_": 3                                                         
+         }                                                                      
+      }                                                                         
+}                                                                               
+                                                                                
+116. Printing statistics.                                                       
+                                                                                
+=== uart_tx ===                                                                 
+                                                                                
+        +----------Local Count, excluding submodules.                           
+        |                                                                       
+      144 wires                                                                 
+      178 wire bits                                                             
+       11 public wires                                                          
+       43 public wire bits                                                      
+        6 ports                                                                 
+       13 port bits                                                             
+      165 cells                                                                 
+       17   $_ANDNOT_                                                           
+       52   $_AND_                                                              
+        8   $_MUX_                                                              
+        6   $_NAND_                                                             
+       11   $_NOR_                                                              
+        9   $_NOT_                                                              
+        7   $_ORNOT_                                                            
+       20   $_OR_                                                               
+       29   $_SDFFE_PP0P_                                                       
+        1   $_SDFFE_PP1P_                                                       
+        2   $_XNOR_                                                             
+        3   $_XOR_                                                              
+                                                                                
+   Area for cell type $_ANDNOT_ is unknown!                                     
+   Area for cell type $_AND_ is unknown!                                        
+   Area for cell type $_MUX_ is unknown!                                        
+   Area for cell type $_NAND_ is unknown!                                       
+   Area for cell type $_NOR_ is unknown!                                        
+   Area for cell type $_NOT_ is unknown!                                        
+   Area for cell type $_ORNOT_ is unknown!                                      
+   Area for cell type $_OR_ is unknown!                                         
+   Area for cell type $_SDFFE_PP0P_ is unknown!                                 
+   Area for cell type $_SDFFE_PP1P_ is unknown!                                 
+   Area for cell type $_XNOR_ is unknown!                                       
+   Area for cell type $_XOR_ is unknown!                                        
+                                                                                
+117. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from
+liberty file).                                                                  
+  cell gf180mcu_fd_sc_mcu7t5v0__dffnq_1 (noninv, pins=3, area=65.86) is a direct
+match for cell type $_DFF_N_.                                                   
+  cell gf180mcu_fd_sc_mcu7t5v0__dffq_1 (noninv, pins=3, area=63.66) is a direct 
+match for cell type $_DFF_P_.                                                   
+  cell gf180mcu_fd_sc_mcu7t5v0__dffnrnq_1 (noninv, pins=4, area=74.64) is a     
+direct match for cell type $_DFF_NN0_.                                          
+  cell gf180mcu_fd_sc_mcu7t5v0__dffnsnq_1 (noninv, pins=4, area=79.03) is a     
+direct match for cell type $_DFF_NN1_.                                          
+  cell gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 (noninv, pins=4, area=74.64) is a      
+direct match for cell type $_DFF_PN0_.                                          
+  cell gf180mcu_fd_sc_mcu7t5v0__dffsnq_1 (noninv, pins=4, area=79.03) is a      
+direct match for cell type $_DFF_PN1_.                                          
+  cell gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_1 (noninv, pins=5, area=94.39) is a    
+direct match for cell type $_DFFSR_NNN_.                                        
+  cell gf180mcu_fd_sc_mcu7t5v0__dffrsnq_1 (noninv, pins=5, area=85.61) is a     
+direct match for cell type $_DFFSR_PNN_.                                        
+  cell gf180mcu_fd_sc_mcu7t5v0__latq_1 (noninv, pins=3, area=43.90) is a direct 
+match for cell type $_DLATCH_P_.                                                
+  cell gf180mcu_fd_sc_mcu7t5v0__latrnq_1 (noninv, pins=4, area=48.29) is a      
+direct match for cell type $_DLATCH_PN0_.                                       
+  cell gf180mcu_fd_sc_mcu7t5v0__latsnq_1 (noninv, pins=4, area=46.10) is a      
+direct match for cell type $_DLATCH_PN1_.                                       
+  cell gf180mcu_fd_sc_mcu7t5v0__latrsnq_1 (noninv, pins=5, area=52.68) is a     
+direct match for cell type $_DLATCHSR_PNN_.                                     
+  final dff/dlatch cell mappings:                                               
+    \gf180mcu_fd_sc_mcu7t5v0__dffnq_1 _DFF_N_ (.CLKN( C), .D( D), .Q( Q));      
+    \gf180mcu_fd_sc_mcu7t5v0__dffq_1 _DFF_P_ (.CLK( C), .D( D), .Q( Q));        
+    \gf180mcu_fd_sc_mcu7t5v0__dffnrnq_1 _DFF_NN0_ (.CLKN( C), .D( D), .Q( Q),   
+.RN( R));                                                                       
+    \gf180mcu_fd_sc_mcu7t5v0__dffnsnq_1 _DFF_NN1_ (.CLKN( C), .D( D), .Q( Q),   
+.SETN( R));                                                                     
+    unmapped dff/dlatch cell: $_DFF_NP0_                                        
+    unmapped dff/dlatch cell: $_DFF_NP1_                                        
+    \gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RN(
+R));                                                                            
+    \gf180mcu_fd_sc_mcu7t5v0__dffsnq_1 _DFF_PN1_ (.CLK( C), .D( D), .Q( Q),     
+.SETN( R));                                                                     
+    unmapped dff/dlatch cell: $_DFF_PP0_                                        
+    unmapped dff/dlatch cell: $_DFF_PP1_                                        
+    unmapped dff/dlatch cell: $_DFFE_NN_                                        
+    unmapped dff/dlatch cell: $_DFFE_NP_                                        
+    unmapped dff/dlatch cell: $_DFFE_PN_                                        
+    unmapped dff/dlatch cell: $_DFFE_PP_                                        
+    \gf180mcu_fd_sc_mcu7t5v0__dffnrsnq_1 _DFFSR_NNN_ (.CLKN( C), .D( D), .Q( Q),
+.RN( R), .SETN( S));                                                            
+    unmapped dff/dlatch cell: $_DFFSR_NNP_                                      
+    unmapped dff/dlatch cell: $_DFFSR_NPN_                                      
+    unmapped dff/dlatch cell: $_DFFSR_NPP_                                      
+    \gf180mcu_fd_sc_mcu7t5v0__dffrsnq_1 _DFFSR_PNN_ (.CLK( C), .D( D), .Q( Q),  
+.RN( R), .SETN( S));                                                            
+    unmapped dff/dlatch cell: $_DFFSR_PNP_                                      
+    unmapped dff/dlatch cell: $_DFFSR_PPN_                                      
+    unmapped dff/dlatch cell: $_DFFSR_PPP_                                      
+    unmapped dff/dlatch cell: $_DLATCH_N_                                       
+    \gf180mcu_fd_sc_mcu7t5v0__latq_1 _DLATCH_P_ (.D( D), .E( E), .Q( Q));       
+    unmapped dff/dlatch cell: $_DLATCH_NN0_                                     
+    unmapped dff/dlatch cell: $_DLATCH_NN1_                                     
+    unmapped dff/dlatch cell: $_DLATCH_NP0_                                     
+    unmapped dff/dlatch cell: $_DLATCH_NP1_                                     
+    \gf180mcu_fd_sc_mcu7t5v0__latrnq_1 _DLATCH_PN0_ (.D( D), .E( E), .Q( Q),    
+.RN( R));                                                                       
+    \gf180mcu_fd_sc_mcu7t5v0__latsnq_1 _DLATCH_PN1_ (.D( D), .E( E), .Q( Q),    
+.SETN( R));                                                                     
+    unmapped dff/dlatch cell: $_DLATCH_PP0_                                     
+    unmapped dff/dlatch cell: $_DLATCH_PP1_                                     
+    unmapped dff/dlatch cell: $_DLATCHSR_NNN_                                   
+    unmapped dff/dlatch cell: $_DLATCHSR_NNP_                                   
+    unmapped dff/dlatch cell: $_DLATCHSR_NPN_                                   
+    unmapped dff/dlatch cell: $_DLATCHSR_NPP_                                   
+    \gf180mcu_fd_sc_mcu7t5v0__latrsnq_1 _DLATCHSR_PNN_ (.D( D), .E( E), .Q( Q), 
+.RN( R), .SETN( S));                                                            
+    unmapped dff/dlatch cell: $_DLATCHSR_PNP_                                   
+    unmapped dff/dlatch cell: $_DLATCHSR_PPN_                                   
+    unmapped dff/dlatch cell: $_DLATCHSR_PPP_                                   
+                                                                                
+117.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by
+the target).                                                                    
+Mapping DFF/DLATCH cells in module `\uart_tx':                                  
+  mapped 30 $_DFF_P_ cells to \gf180mcu_fd_sc_mcu7t5v0__dffq_1 cells.           
+{                                                                               
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++        
+13.3.0)",                                                                       
+   "invocation": "stat -json -liberty                                           
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v
+0__tt_025C_5v00.lib.gz -liberty                                                 
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.li
+b.gz ",                                                                         
+   "modules": {                                                                 
+      "\\uart_tx": {                                                            
+         "num_wires":         204,                                              
+         "num_wire_bits":     238,                                              
+         "num_pub_wires":     11,                                               
+         "num_pub_wire_bits": 43,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         225,                                              
+         "num_submodules":       0,                                             
+         "area":              1909.824000,                                      
+         "sequential_area":    1909.824000,                                     
+         "num_cells_by_type": {                                                 
+            "$_ANDNOT_": 17,                                                    
+            "$_AND_": 52,                                                       
+            "$_MUX_": 68,                                                       
+            "$_NAND_": 6,                                                       
+            "$_NOR_": 11,                                                       
+            "$_NOT_": 9,                                                        
+            "$_ORNOT_": 7,                                                      
+            "$_OR_": 20,                                                        
+            "$_XNOR_": 2,                                                       
+            "$_XOR_": 3,                                                        
+            "gf180mcu_fd_sc_mcu7t5v0__dffq_1": 30                               
+         }                                                                      
+      }                                                                         
+   },                                                                           
+      "design": {                                                               
+         "num_wires":         204,                                              
+         "num_wire_bits":     238,                                              
+         "num_pub_wires":     11,                                               
+         "num_pub_wire_bits": 43,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         225,                                              
+         "num_submodules":       0,                                             
+         "area":              1909.824000,                                      
+         "sequential_area":    1909.824000,                                     
+         "num_cells_by_type": {                                                 
+            "$_ANDNOT_": 17,                                                    
+            "$_AND_": 52,                                                       
+            "$_MUX_": 68,                                                       
+            "$_NAND_": 6,                                                       
+            "$_NOR_": 11,                                                       
+            "$_NOT_": 9,                                                        
+            "$_ORNOT_": 7,                                                      
+            "$_OR_": 20,                                                        
+            "$_XNOR_": 2,                                                       
+            "$_XOR_": 3,                                                        
+            "gf180mcu_fd_sc_mcu7t5v0__dffq_1": 30                               
+         }                                                                      
+      }                                                                         
+}                                                                               
+                                                                                
+118. Printing statistics.                                                       
+                                                                                
+=== uart_tx ===                                                                 
+                                                                                
+        +----------Local Count, excluding submodules.                           
+        |        +-Local Area, excluding submodules.                            
+        |        |                                                              
+      204        - wires                                                        
+      238        - wire bits                                                    
+       11        - public wires                                                 
+       43        - public wire bits                                             
+        6        - ports                                                        
+       13        - port bits                                                    
+      225 1.91E+03 cells                                                        
+       17        -   $_ANDNOT_                                                  
+       52        -   $_AND_                                                     
+       68        -   $_MUX_                                                     
+        6        -   $_NAND_                                                    
+       11        -   $_NOR_                                                     
+        9        -   $_NOT_                                                     
+        7        -   $_ORNOT_                                                   
+       20        -   $_OR_                                                      
+        2        -   $_XNOR_                                                    
+        3        -   $_XOR_                                                     
+       30 1.91E+03   gf180mcu_fd_sc_mcu7t5v0__dffq_1                            
+                                                                                
+   Area for cell type $_ANDNOT_ is unknown!                                     
+   Area for cell type $_AND_ is unknown!                                        
+   Area for cell type $_MUX_ is unknown!                                        
+   Area for cell type $_NAND_ is unknown!                                       
+   Area for cell type $_NOR_ is unknown!                                        
+   Area for cell type $_NOT_ is unknown!                                        
+   Area for cell type $_ORNOT_ is unknown!                                      
+   Area for cell type $_OR_ is unknown!                                         
+   Area for cell type $_XNOR_ is unknown!                                       
+   Area for cell type $_XOR_ is unknown!                                        
+                                                                                
+   Chip area for module '\uart_tx': 1909.824000                                 
+     of which used for sequential elements: 1909.824000 (100.00%)               
+                                                                                
+[INFO] Using generated ABC strategy script                                      
+'/work/runs/icflow/06-yosys-synthesis/DELAY_4.abc'…                             
+                                                                                
+119. Executing ABC pass (technology mapping using ABC).                         
+                                                                                
+119.1. Summary of detected clock domains:                                       
+  225 cells in clk={ }, en={ }, arst={ }, srst={ }                              
+                                                                                
+119.2. Extracting gate netlist of module `\uart_tx' to                          
+`/tmp/yosys-abc-jcOeqX/input.blif'..                                            
+No matching clock domain found. Not extracting any FF cells.                    
+                                                                                
+119.2.1. Executed ABC.                                                          
+Extracted 195 gates and 237 wires to a netlist network with 40 inputs and 31    
+outputs.                                                                        
+Running ABC script: /tmp/yosys-abc-jcOeqX/abc.script                            
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)                      
+ABC: abc 01> empty                                                              
+ABC: abc 01> source /tmp/yosys-abc-jcOeqX/abc.script                            
+ABC: + read_blif /tmp/yosys-abc-jcOeqX/input.blif                               
+ABC: + read_scl /tmp/yosys-liberty-scl-cache-1000/yosys_merged_fc29a6c9.scl     
+ABC: Warning: Detected 6 multi-output cells (for example,                       
+"gf180mcu_fd_sc_mcu7t5v0__addf_1").                                             
+ABC: + read_constr -v /work/runs/icflow/06-yosys-synthesis/synthesis.abc.sdc    
+ABC: Setting driving cell to be "gf180mcu_fd_sc_mcu7t5v0__inv_1".               
+ABC: Setting output load to be 72.910004.                                       
+ABC: + source /work/runs/icflow/06-yosys-synthesis/DELAY_4.abc                  
+ABC: WireLoad = "none"  Gates =    181 ( 12.7 %)   Cap = 22.0 ff ( 10.2 %)      
+Area =     3894.28 ( 75.7 %)   Delay =  3762.80 ps  ( 11.6 %)                   
+ABC: WireLoad = "none"  Gates =    181 ( 12.7 %)   Cap = 26.3 ff ( 20.1 %)      
+Area =     4612.12 ( 59.1 %)   Delay =  2818.80 ps  ( 31.5 %)                   
+ABC: Path  0 --      17 : 0    5 pi                               A =   0.00  Df
+= 238.8  -88.9 ps  S = 466.2 ps  Cin =  0.0 ff  Cout =  25.2 ff  Cmax =   0.0 ff
+G =    0                                                                        
+ABC: Path  1 --      75 : 4    2 gf180mcu_fd_sc_mcu7t5v0__nor4_2  A =  39.51  Df
+= 812.9 -154.2 ps  S = 920.3 ps  Cin =  7.8 ff  Cout =  20.4 ff  Cmax = 124.2 ff
+G =  262                                                                        
+ABC: Path  2 --     102 : 4    2 gf180mcu_fd_sc_mcu7t5v0__and4_2  A =  28.54  Df
+=1337.2 -120.1 ps  S = 327.1 ps  Cin =  4.1 ff  Cout =  28.4 ff  Cmax = 478.6 ff
+G =  690                                                                        
+ABC: Path  3 --     104 : 2   10 gf180mcu_fd_sc_mcu7t5v0__nand2_4 A =  35.12  Df
+=1547.8  -64.0 ps  S = 326.9 ps  Cin = 19.2 ff  Cout =  50.5 ff  Cmax = 851.9 ff
+G =  262                                                                        
+ABC: Path  4 --     143 : 4    1 gf180mcu_fd_sc_mcu7t5v0__or4_2   A =  30.73  Df
+=2144.5 -305.6 ps  S = 182.8 ps  Cin =  4.0 ff  Cout =   4.1 ff  Cmax = 479.3 ff
+G =  102                                                                        
+ABC: Path  5 --     145 : 4    1 gf180mcu_fd_sc_mcu7t5v0__and4_2  A =  28.54  Df
+=2512.9 -262.1 ps  S = 179.8 ps  Cin =  4.1 ff  Cout =   9.3 ff  Cmax = 478.6 ff
+G =  226                                                                        
+ABC: Path  6 --     146 : 1    1 gf180mcu_fd_sc_mcu7t5v0__buf_4   A =  30.73  Df
+=2818.8 -248.4 ps  S = 339.1 ps  Cin =  9.3 ff  Cout =  72.9 ff  Cmax = 958.1 ff
+G =  782                                                                        
+ABC: Start-point = pi16 (\cnt [6]).  End-point = po5                            
+($auto$rtlil.cc:3444:MuxGate$1376).                                             
+ABC: netlist                       : i/o =   40/   31  lat =    0  nd =   181   
+edge =    493  area =4612.16  delay = 7.00  lev = 7                             
+ABC: + write_blif /tmp/yosys-abc-jcOeqX/output.blif                             
+ABC:                                                                            
+ABC: YOSYS_ABC_DONE                                                             
+ABC: abc 05> echo YOSYS_ABC_END                                                 
+                                                                                
+119.2.2. Re-integrating ABC results.                                            
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__and2_1 cells:        2                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__and2_2 cells:        2                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__and3_1 cells:        3                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__and4_2 cells:        3                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi211_1 cells:        3                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi211_4 cells:        9                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi21_1 cells:        7                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi21_2 cells:        7                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi21_4 cells:        2                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi22_1 cells:        8                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__aoi22_2 cells:        1                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__buf_1 cells:        3                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__buf_2 cells:        5                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__buf_3 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__buf_4 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__buf_8 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__clkbuf_2 cells:        2                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__clkinv_1 cells:        9                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__inv_2 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__mux2_2 cells:        1                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand2_1 cells:       15                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand2_4 cells:        1                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand3_1 cells:       12                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand3_2 cells:        2                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand4_1 cells:        7                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nand4_4 cells:        2                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor2_1 cells:        8                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor2_2 cells:        5                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor2_4 cells:        6                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor3_1 cells:        4                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor3_4 cells:        1                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor4_1 cells:        1                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor4_2 cells:        2                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__nor4_4 cells:        1                  
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai211_1 cells:        1                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai211_2 cells:        3                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai21_1 cells:       14                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai221_1 cells:        1                
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai31_1 cells:        2                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai31_2 cells:        1                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai31_4 cells:        1                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__oai32_4 cells:        1                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__or2_1 cells:        8                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__or3_1 cells:        2                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__or3_2 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__or4_2 cells:        1                   
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__xnor2_1 cells:        4                 
+ABC RESULTS:   gf180mcu_fd_sc_mcu7t5v0__xor2_1 cells:        3                  
+ABC RESULTS:        internal signals:      166                                  
+ABC RESULTS:           input signals:       40                                  
+ABC RESULTS:          output signals:       31                                  
+Removing temp directory.                                                        
+Removing global temp directory.                                                 
+                                                                                
+120. Executing OPT_CLEAN pass (remove unused cells and wires).                  
+Finding unused cells or wires in module \uart_tx..                              
+Removed 0 unused cells and 235 unused wires.                                    
+<suppressed ~2 debug messages>                                                  
+                                                                                
+121. Executing SETUNDEF pass (replace undef values with defined constants).     
+                                                                                
+122. Executing HILOMAP pass (mapping to constant drivers).                      
+                                                                                
+123. Executing SPLITNETS pass (splitting up multi-bit signals).                 
+                                                                                
+124. Executing OPT_CLEAN pass (remove unused cells and wires).                  
+Finding unused cells or wires in module \uart_tx..                              
+                                                                                
+125. Executing INSBUF pass (insert buffer cells for connected wires).           
+                                                                                
+126. Executing CHECK pass (checking for obvious problems).                      
+Checking module uart_tx...                                                      
+Found and reported 0 problems.                                                  
+{                                                                               
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++        
+13.3.0)",                                                                       
+   "invocation": "stat -json -liberty                                           
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v
+0__tt_025C_5v00.lib.gz -liberty                                                 
+/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.li
+b.gz ",                                                                         
+   "modules": {                                                                 
+      "\\uart_tx": {                                                            
+         "num_wires":         215,                                              
+         "num_wire_bits":     222,                                              
+         "num_pub_wires":     35,                                               
+         "num_pub_wire_bits": 42,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         211,                                              
+         "num_submodules":       0,                                             
+         "area":              6521.939200,                                      
+         "sequential_area":    1909.824000,                                     
+         "num_cells_by_type": {                                                 
+            "gf180mcu_fd_sc_mcu7t5v0__and2_1": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and2_2": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and3_1": 3,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and4_2": 3,                               
+            "gf180mcu_fd_sc_mcu7t5v0__aoi211_1": 3,                             
+            "gf180mcu_fd_sc_mcu7t5v0__aoi211_4": 9,                             
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_1": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_2": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_4": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi22_1": 8,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi22_2": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__buf_1": 3,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_2": 5,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_3": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_4": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_8": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__clkbuf_2": 2,                             
+            "gf180mcu_fd_sc_mcu7t5v0__clkinv_1": 9,                             
+            "gf180mcu_fd_sc_mcu7t5v0__dffq_1": 30,                              
+            "gf180mcu_fd_sc_mcu7t5v0__inv_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__mux2_2": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nand2_1": 15,                             
+            "gf180mcu_fd_sc_mcu7t5v0__nand2_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand3_1": 12,                             
+            "gf180mcu_fd_sc_mcu7t5v0__nand3_2": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand4_1": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand4_4": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_1": 8,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_2": 5,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_4": 6,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor3_1": 4,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor3_4": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_1": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_2": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_4": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__oai211_1": 1,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai211_2": 3,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai21_1": 14,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai221_1": 1,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_1": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_2": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai32_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__or2_1": 8,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or3_1": 2,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or3_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or4_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__xnor2_1": 4,                              
+            "gf180mcu_fd_sc_mcu7t5v0__xor2_1": 3                                
+         }                                                                      
+      }                                                                         
+   },                                                                           
+      "design": {                                                               
+         "num_wires":         215,                                              
+         "num_wire_bits":     222,                                              
+         "num_pub_wires":     35,                                               
+         "num_pub_wire_bits": 42,                                               
+         "num_ports":         6,                                                
+         "num_port_bits":     13,                                               
+         "num_memories":      0,                                                
+         "num_memory_bits":   0,                                                
+         "num_processes":     0,                                                
+         "num_cells":         211,                                              
+         "num_submodules":       0,                                             
+         "area":              6521.939200,                                      
+         "sequential_area":    1909.824000,                                     
+         "num_cells_by_type": {                                                 
+            "gf180mcu_fd_sc_mcu7t5v0__and2_1": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and2_2": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and3_1": 3,                               
+            "gf180mcu_fd_sc_mcu7t5v0__and4_2": 3,                               
+            "gf180mcu_fd_sc_mcu7t5v0__aoi211_1": 3,                             
+            "gf180mcu_fd_sc_mcu7t5v0__aoi211_4": 9,                             
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_1": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_2": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi21_4": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi22_1": 8,                              
+            "gf180mcu_fd_sc_mcu7t5v0__aoi22_2": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__buf_1": 3,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_2": 5,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_3": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_4": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__buf_8": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__clkbuf_2": 2,                             
+            "gf180mcu_fd_sc_mcu7t5v0__clkinv_1": 9,                             
+            "gf180mcu_fd_sc_mcu7t5v0__dffq_1": 30,                              
+            "gf180mcu_fd_sc_mcu7t5v0__inv_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__mux2_2": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nand2_1": 15,                             
+            "gf180mcu_fd_sc_mcu7t5v0__nand2_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand3_1": 12,                             
+            "gf180mcu_fd_sc_mcu7t5v0__nand3_2": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand4_1": 7,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nand4_4": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_1": 8,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_2": 5,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor2_4": 6,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor3_1": 4,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor3_4": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_1": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_2": 2,                               
+            "gf180mcu_fd_sc_mcu7t5v0__nor4_4": 1,                               
+            "gf180mcu_fd_sc_mcu7t5v0__oai211_1": 1,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai211_2": 3,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai21_1": 14,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai221_1": 1,                             
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_1": 2,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_2": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai31_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__oai32_4": 1,                              
+            "gf180mcu_fd_sc_mcu7t5v0__or2_1": 8,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or3_1": 2,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or3_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__or4_2": 1,                                
+            "gf180mcu_fd_sc_mcu7t5v0__xnor2_1": 4,                              
+            "gf180mcu_fd_sc_mcu7t5v0__xor2_1": 3                                
+         }                                                                      
+      }                                                                         
+}                                                                               
+                                                                                
+127. Printing statistics.                                                       
+                                                                                
+=== uart_tx ===                                                                 
+                                                                                
+        +----------Local Count, excluding submodules.                           
+        |        +-Local Area, excluding submodules.                            
+        |        |                                                              
+      215        - wires                                                        
+      222        - wire bits                                                    
+       35        - public wires                                                 
+       42        - public wire bits                                             
+        6        - ports                                                        
+       13        - port bits                                                    
+      211 6.52E+03 cells                                                        
+        2   35.123   gf180mcu_fd_sc_mcu7t5v0__and2_1                            
+        2   39.514   gf180mcu_fd_sc_mcu7t5v0__and2_2                            
+        3   65.856   gf180mcu_fd_sc_mcu7t5v0__and3_1                            
+        3   85.613   gf180mcu_fd_sc_mcu7t5v0__and4_2                            
+        3   65.856   gf180mcu_fd_sc_mcu7t5v0__aoi211_1                          
+        9  711.245   gf180mcu_fd_sc_mcu7t5v0__aoi211_4                          
+        7  122.931   gf180mcu_fd_sc_mcu7t5v0__aoi21_1                           
+        7  199.763   gf180mcu_fd_sc_mcu7t5v0__aoi21_2                           
+        2   105.37   gf180mcu_fd_sc_mcu7t5v0__aoi21_4                           
+        8  158.054   gf180mcu_fd_sc_mcu7t5v0__aoi22_1                           
+        1   35.123   gf180mcu_fd_sc_mcu7t5v0__aoi22_2                           
+        3   39.514   gf180mcu_fd_sc_mcu7t5v0__buf_1                             
+        5   87.808   gf180mcu_fd_sc_mcu7t5v0__buf_2                             
+        1   21.952   gf180mcu_fd_sc_mcu7t5v0__buf_3                             
+        1   30.733   gf180mcu_fd_sc_mcu7t5v0__buf_4                             
+        1   57.075   gf180mcu_fd_sc_mcu7t5v0__buf_8                             
+        2   35.123   gf180mcu_fd_sc_mcu7t5v0__clkbuf_2                          
+        9   79.027   gf180mcu_fd_sc_mcu7t5v0__clkinv_1                          
+       30 1.91E+03   gf180mcu_fd_sc_mcu7t5v0__dffq_1                            
+        1   13.171   gf180mcu_fd_sc_mcu7t5v0__inv_2                             
+        1   32.928   gf180mcu_fd_sc_mcu7t5v0__mux2_2                            
+       15   164.64   gf180mcu_fd_sc_mcu7t5v0__nand2_1                           
+        1   35.123   gf180mcu_fd_sc_mcu7t5v0__nand2_4                           
+       12  184.397   gf180mcu_fd_sc_mcu7t5v0__nand3_1                           
+        2   57.075   gf180mcu_fd_sc_mcu7t5v0__nand3_2                           
+        7  138.298   gf180mcu_fd_sc_mcu7t5v0__nand4_1                           
+        2  140.493   gf180mcu_fd_sc_mcu7t5v0__nand4_4                           
+        8   105.37   gf180mcu_fd_sc_mcu7t5v0__nor2_1                            
+        5   109.76   gf180mcu_fd_sc_mcu7t5v0__nor2_2                            
+        6  237.082   gf180mcu_fd_sc_mcu7t5v0__nor2_4                            
+        4   70.246   gf180mcu_fd_sc_mcu7t5v0__nor3_1                            
+        1   57.075   gf180mcu_fd_sc_mcu7t5v0__nor3_4                            
+        1   21.952   gf180mcu_fd_sc_mcu7t5v0__nor4_1                            
+        2   79.027   gf180mcu_fd_sc_mcu7t5v0__nor4_2                            
+        1   81.222   gf180mcu_fd_sc_mcu7t5v0__nor4_4                            
+        1   21.952   gf180mcu_fd_sc_mcu7t5v0__oai211_1                          
+        3  118.541   gf180mcu_fd_sc_mcu7t5v0__oai211_2                          
+       14  245.862   gf180mcu_fd_sc_mcu7t5v0__oai21_1                           
+        1   26.342   gf180mcu_fd_sc_mcu7t5v0__oai221_1                          
+        2   48.294   gf180mcu_fd_sc_mcu7t5v0__oai31_1                           
+        1   41.709   gf180mcu_fd_sc_mcu7t5v0__oai31_2                           
+        1   76.832   gf180mcu_fd_sc_mcu7t5v0__oai31_4                           
+        1   94.394   gf180mcu_fd_sc_mcu7t5v0__oai32_4                           
+        8  140.493   gf180mcu_fd_sc_mcu7t5v0__or2_1                             
+        2   43.904   gf180mcu_fd_sc_mcu7t5v0__or3_1                             
+        1   26.342   gf180mcu_fd_sc_mcu7t5v0__or3_2                             
+        1   30.733   gf180mcu_fd_sc_mcu7t5v0__or4_2                             
+        4   114.15   gf180mcu_fd_sc_mcu7t5v0__xnor2_1                           
+        3   79.027   gf180mcu_fd_sc_mcu7t5v0__xor2_1                            
+                                                                                
+   Chip area for module '\uart_tx': 6521.939200                                 
+     of which used for sequential elements: 1909.824000 (29.28%)                
+                                                                                
+128. Executing Verilog backend.                                                 
+Dumping module `\uart_tx'.                                                      
+                                                                                
+129. Executing JSON backend.                                                    
+[19:10:29] VERBOSE  Parsing synthesis checks…                       pyosys.py:59
+[19:10:29] VERBOSE  Parsing synthesis checks…                       pyosys.py:59
+──────────────────────────── Unmapped Cells Checker ────────────────────────────
+[19:10:29] VERBOSE  Running 'Checker.YosysUnmappedCells' at         step.py:1141
+                    'runs/icflow/07-checker-yosysunmappedcells'…                
+[19:10:29] INFO     Check for Unmapped Yosys instances clear.     checker.py:131
+────────────────────────────── Yosys Synth Checks ──────────────────────────────
+[19:10:29] VERBOSE  Running 'Checker.YosysSynthChecks' at           step.py:1141
+                    'runs/icflow/08-checker-yosyssynthchecks'…                  
+[19:10:29] INFO     Check for Yosys check errors clear.           checker.py:131
+─────────────────────── Netlist Assign Statement Checker ───────────────────────
+[19:10:29] VERBOSE  Running 'Checker.NetlistAssignStatements' at    step.py:1141
+                    'runs/icflow/09-checker-netlistassignstatements             
+                    '…                                                          
+[19:10:29] INFO     Skipping step 'Check SDC Files'…           sequential.py:370
+[19:10:29] INFO     Skipping step 'Check Macro Instances'…     sequential.py:370
+[19:10:29] INFO     Skipping step 'STA (Pre-PnR)'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Floorplan Init'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'Dump RC Values'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'Check Antenna Properties of sequential.py:370
+                    Macros Pins in Their LEF Views'…                            
+[19:10:29] INFO     Skipping step 'Set Power Connections'…     sequential.py:370
+[19:10:29] INFO     Skipping step 'Manual Macro Placement'…    sequential.py:370
+[19:10:29] INFO     Skipping step 'Cut Rows'…                  sequential.py:370
+[19:10:29] INFO     Skipping step 'Tap/Decap Insertion'…       sequential.py:370
+[19:10:29] INFO     Skipping step 'Add PDN obstructions'…      sequential.py:370
+[19:10:29] INFO     Skipping step 'Generate PDN'…              sequential.py:370
+[19:10:29] INFO     Skipping step 'Remove PDN obstructions'…   sequential.py:370
+[19:10:29] INFO     Skipping step 'Add Obstructions'…          sequential.py:370
+[19:10:29] INFO     Skipping step 'Global Placement Skip IO'…  sequential.py:370
+[19:10:29] INFO     Skipping step 'I/O Placement'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Custom I/O Placement'…      sequential.py:370
+[19:10:29] INFO     Skipping step 'Apply DEF Template'…        sequential.py:370
+[19:10:29] INFO     Skipping step 'Global Placement'…          sequential.py:370
+[19:10:29] INFO     Skipping step 'Write Verilog Header'…      sequential.py:370
+[19:10:29] INFO     Skipping step 'Power Grid Violation        sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'STA (Mid-PnR)'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Repair Design (Post-Global  sequential.py:370
+                    Placement)'…                                                
+[19:10:29] INFO     Skipping step 'Manual Global Placement'…   sequential.py:370
+[19:10:29] INFO     Skipping step 'Detailed Placement'…        sequential.py:370
+[19:10:29] INFO     Skipping step 'Clock Tree Synthesis'…      sequential.py:370
+[19:10:29] INFO     Skipping step 'STA (Mid-PnR)'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Resizer Timing              sequential.py:370
+                    Optimizations (Post-Clock Tree                              
+                    Synthesis)'…                                                
+[19:10:29] INFO     Skipping step 'STA (Mid-PnR)'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Global Routing'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'Check Antennas'…            sequential.py:370
+[19:10:29] INFO     Gating variable for step                   sequential.py:362
+                    'OpenROAD.RepairDesignPostGRT' set to                       
+                    'False'- the step will be skipped.                          
+[19:10:29] INFO     Skipping step 'Repair Design (Post-Global  sequential.py:370
+                    Routing)'…                                                  
+[19:10:29] INFO     Skipping step 'Diodes on Ports'…           sequential.py:370
+[19:10:29] INFO     Gating variable for step                   sequential.py:362
+                    'Odb.HeuristicDiodeInsertion' set to                        
+                    'False'- the step will be skipped.                          
+[19:10:29] INFO     Skipping step 'Heuristic Diode Insertion'… sequential.py:370
+[19:10:29] INFO     Skipping step 'Antenna Repair'…            sequential.py:370
+[19:10:29] INFO     Gating variable for step                   sequential.py:362
+                    'OpenROAD.ResizerTimingPostGRT' set to                      
+                    'False'- the step will be skipped.                          
+[19:10:29] INFO     Skipping step 'Resizer Timing              sequential.py:370
+                    Optimizations (Post-Global Routing)'…                       
+[19:10:29] INFO     Skipping step 'STA (Mid-PnR)'…             sequential.py:370
+[19:10:29] INFO     Skipping step 'Detailed Routing'…          sequential.py:370
+[19:10:29] INFO     Skipping step 'Remove Obstructions'…       sequential.py:370
+[19:10:29] INFO     Skipping step 'Check Antennas'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'Routing DRC Checker'…       sequential.py:370
+[19:10:29] INFO     Skipping step 'Report Disconnected Pins'…  sequential.py:370
+[19:10:29] INFO     Skipping step 'Disconnected Pins Checker'… sequential.py:370
+[19:10:29] INFO     Skipping step 'Report Wire Length'…        sequential.py:370
+[19:10:29] INFO     Skipping step 'Wire Length Threshold       sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'Fill Insertion'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'Generate Cell Frequency     sequential.py:370
+                    Tables'…                                                    
+[19:10:29] INFO     Skipping step 'Parasitics (RC)             sequential.py:370
+                    Extraction'…                                                
+[19:10:29] INFO     Skipping step 'STA (Post-PnR)'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'IR Drop Report'…            sequential.py:370
+[19:10:29] INFO     Skipping step 'GDSII Stream Out (Magic)'…  sequential.py:370
+[19:10:29] INFO     Skipping step 'GDSII Stream Out            sequential.py:370
+                    (KLayout)'…                                                 
+[19:10:29] INFO     Skipping step 'Render Image (w/ KLayout)'… sequential.py:370
+[19:10:29] INFO     Skipping step 'Write LEF (Magic)'…         sequential.py:370
+[19:10:29] INFO     Skipping step 'Check Antenna Properties of sequential.py:370
+                    Pins in The Generated Design LEF view'…                     
+[19:10:29] INFO     Skipping step 'KLayout vs. Magic XOR'…     sequential.py:370
+[19:10:29] INFO     Skipping step 'XOR Difference Checker'…    sequential.py:370
+[19:10:29] INFO     Skipping step 'DRC'…                       sequential.py:370
+[19:10:29] INFO     Skipping step 'Design Rule Check           sequential.py:370
+                    (KLayout)'…                                                 
+[19:10:29] INFO     Skipping step 'Magic DRC Checker'…         sequential.py:370
+[19:10:29] INFO     Skipping step 'KLayout DRC Checker'…       sequential.py:370
+[19:10:29] INFO     Skipping step 'SPICE Extraction'…          sequential.py:370
+[19:10:29] INFO     Skipping step 'Illegal Overlap Checker'…   sequential.py:370
+[19:10:29] INFO     Skipping step 'Netgen LVS'…                sequential.py:370
+[19:10:29] INFO     Skipping step 'LVS Error Checker'…         sequential.py:370
+[19:10:29] INFO     Gating variable for step 'Yosys.EQY' set   sequential.py:362
+                    to 'False'- the step will be skipped.                       
+[19:10:29] INFO     Skipping step 'Equivalence Check'…         sequential.py:370
+[19:10:29] INFO     Skipping step 'Setup Timing Violations     sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'Hold Timing Violations      sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'Max Slew Violations         sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'Max Cap Violations          sequential.py:370
+                    Checker'…                                                   
+[19:10:29] INFO     Skipping step 'Report Manufacturability'…  sequential.py:370
+[19:10:29] INFO     Saving views to '/work/runs/icflow/final'…      state.py:209
+[19:10:29] INFO     Flow complete.                             sequential.py:413

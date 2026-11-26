@@ -1,0 +1,179 @@
+{
+ "pdk": "gf180mcuD",
+ "project": "uart_tx",
+ "project_hash": "f65630ae76e9c7c4",
+ "requirements": {
+  "covered": 7,
+  "failing": 0,
+  "total": 7,
+  "unverified": 0,
+  "unverified_must": 0
+ },
+ "schema": "icflow.status/1",
+ "stages": [
+  {
+   "artifacts": [],
+   "messages": [],
+   "metrics": {
+    "errors": 0,
+    "issues": [],
+    "warnings": 0
+   },
+   "stage": "check",
+   "status": "pass",
+   "wall_s": 0
+  },
+  {
+   "artifacts": [
+    "sim/uart_tx_rtl/run.log"
+   ],
+   "messages": [],
+   "metrics": {
+    "tests": {
+     "uart_tx_rtl": {
+      "level": "rtl",
+      "log": "sim/uart_tx_rtl/run.log",
+      "message": "PASS",
+      "passed": true
+     }
+    },
+    "tests_failed": 0,
+    "tests_run": 1
+   },
+   "stage": "sim",
+   "status": "pass",
+   "wall_s": 1
+  },
+  {
+   "artifacts": [
+    "fpga/design.bit",
+    "fpga/design.config",
+    "fpga/design.json",
+    "fpga/nextpnr.log",
+    "fpga/pins.lpf",
+    "fpga/report.json",
+    "fpga/result.json",
+    "fpga/synth.log"
+   ],
+   "messages": [],
+   "metrics": {
+    "bitstream_bytes": 582369,
+    "bram": 0,
+    "bram_available": 56,
+    "dsp": 0,
+    "ffs": 30,
+    "fits": 1,
+    "fmax_mhz": 233.43,
+    "io": 13,
+    "luts": 77,
+    "luts_available": 24288,
+    "synth_bram": 0,
+    "synth_ffs": 30,
+    "synth_luts": 73,
+    "target_mhz": 50,
+    "timing_met": 1
+   },
+   "stage": "fpga",
+   "status": "pass",
+   "wall_s": 4
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/synth.log",
+    "raw/synth.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "area_um2": 6521.9392,
+    "cell_count": 211
+   },
+   "stage": "synth",
+   "status": "pass",
+   "wall_s": 6
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/pnr.log",
+    "raw/pnr.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "die_area_um2": 18582.0,
+    "instance_count": 778,
+    "route_drc_errors": 0,
+    "utilization": 0.6071
+   },
+   "stage": "pnr",
+   "status": "pass",
+   "wall_s": 72
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/sta.log",
+    "raw/sta.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "hold_slack_ns": 0.35244086424647664,
+    "max_cap_violations": 0,
+    "max_slew_violations": 5,
+    "power_total_w": 0.0029583522118628025,
+    "setup_slack_ns": 8.521745328375669,
+    "setup_tns_ns": 0.0
+   },
+   "stage": "sta",
+   "status": "pass",
+   "wall_s": 8
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/signoff.log",
+    "raw/signoff.metrics.json",
+    "sim/uart_tx_gate/run.log"
+   ],
+   "messages": [],
+   "metrics": {
+    "antenna_violations": 0,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "tests": {
+     "uart_tx_gate": {
+      "level": "gate",
+      "log": "sim/uart_tx_gate/run.log",
+      "message": "PASS",
+      "passed": true
+     }
+    },
+    "xor_differences": 0
+   },
+   "stage": "signoff",
+   "status": "pass",
+   "wall_s": 86
+  },
+  {
+   "artifacts": [
+    "out/manifest.json",
+    "out/uart_tx.gds",
+    "out/uart_tx.png"
+   ],
+   "messages": [],
+   "metrics": {
+    "gds_bytes": 553406
+   },
+   "stage": "gds",
+   "status": "pass",
+   "wall_s": 4
+  }
+ ],
+ "until": "gds",
+ "verdict": {
+  "ok": true,
+  "reasons": []
+ }
+}

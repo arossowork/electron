@@ -1,0 +1,91 @@
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= min_ff_n40C_5v50 Corner ===================================
+
+Startpoint: _389_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: busy (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.034261    0.112847    0.061642    0.061642 ^ clk (in)
+                                                         clk (net)
+                      0.112863    0.000000    0.061642 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.098900    0.101006    0.196784    0.258426 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.101011    0.001320    0.259746 ^ clkbuf_2_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     8    0.041766    0.069099    0.168651    0.428397 ^ clkbuf_2_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_2_0__leaf_clk (net)
+                      0.069100    0.000648    0.429044 ^ _389_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     2    0.013475    0.178527    0.525208    0.954252 ^ _389_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         state[1] (net)
+                      0.178527    0.000209    0.954461 ^ _204_/I (gf180mcu_fd_sc_mcu7t5v0__buf_2)
+    10    0.072057    0.406506    0.354053    1.308514 ^ _204_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_2)
+                                                         _165_ (net)
+                      0.406513    0.001019    1.309533 ^ _307_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     6    0.047772    0.226556    0.176540    1.486073 v _307_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _051_ (net)
+                      0.226557    0.000554    1.486627 v _310_/I (gf180mcu_fd_sc_mcu7t5v0__inv_2)
+     3    0.024724    0.172134    0.171456    1.658083 ^ _310_/ZN (gf180mcu_fd_sc_mcu7t5v0__inv_2)
+                                                         _054_ (net)
+                      0.172134    0.000188    1.658271 ^ _311_/I (gf180mcu_fd_sc_mcu7t5v0__buf_3)
+    10    0.066394    0.262279    0.287855    1.946126 ^ _311_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_3)
+                                                         net10 (net)
+                      0.262291    0.000971    1.947097 ^ output10/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.073976    0.820007    0.621394    2.568491 ^ output10/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         busy (net)
+                      0.820010    0.000949    2.569440 ^ busy (out)
+                                              2.569440   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -2.569440   data arrival time
+---------------------------------------------------------------------------------------------
+                                             13.180561   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= min_ff_n40C_5v50 Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= min_ff_n40C_5v50 Corner ===================================
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 2 unannotated drivers.
+ clkload0/Z
+ clkload1/Z
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 0
+max fanout violation count 0
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================

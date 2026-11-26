@@ -1,0 +1,43 @@
+SBY 20:02:48 [/work/formal/counter8_reach/out] Removing directory '/work/formal/counter8_reach/out'.
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: smtbmc yices
+SBY 20:02:48 [/work/formal/counter8_reach/out] base: starting process "cd /work/formal/counter8_reach/out/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:02:48 [/work/formal/counter8_reach/out] base: finished (returncode=0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] prep: starting process "cd /work/formal/counter8_reach/out/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:02:48 [/work/formal/counter8_reach/out] prep: finished (returncode=0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] smt2: starting process "cd /work/formal/counter8_reach/out/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:02:48 [/work/formal/counter8_reach/out] smt2: finished (returncode=0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: starting process "cd /work/formal/counter8_reach/out; yosys-smtbmc -s yices --presat --unroll -c --noprogress -t 25  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Solver: yices
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 8..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 9..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 10..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 11..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 12..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 13..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 14..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 15..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 16..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 17..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Checking cover reachability in step 18..
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Reached cover statement in step 18 at counter8_props: /project/formal/counter8_props.sv:27.27-27.64 (_witness_.check__project_formal_counter8_props_sv_27_cover_47)
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: ##   0:00:00  Status: passed
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: finished (returncode=0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] engine_0: Status returned by engine: pass
+SBY 20:02:48 [/work/formal/counter8_reach/out] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:48 [/work/formal/counter8_reach/out] summary: engine_0 (smtbmc yices) returned pass
+SBY 20:02:48 [/work/formal/counter8_reach/out] summary: cover trace: /work/formal/counter8_reach/out/engine_0/trace0.vcd
+SBY 20:02:48 [/work/formal/counter8_reach/out] summary:   reached cover statement counter8_props._witness_.check__project_formal_counter8_props_sv_27_cover_47 at /project/formal/counter8_props.sv:27.27-27.64 step 18
+SBY 20:02:48 [/work/formal/counter8_reach/out] DONE (PASS, rc=0)

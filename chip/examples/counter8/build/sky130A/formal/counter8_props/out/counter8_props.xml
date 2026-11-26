@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-11-26T20:02:47" hostname="94f23ac58101" package="counter8_props" id="0" name="default" tests="5" errors="0" failures="0" time="0" skipped="1">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="default" name="build execution" time="0">
+</testcase>
+<testcase classname="default" name="Property ASSERT in counter8_props at /project/formal/counter8_props.sv:17.50-17.71" time="0" type="ASSERT" location="/project/formal/counter8_props.sv:17.50-17.71" id="_witness_.check__project_formal_counter8_props_sv_17_assert_28">
+</testcase>
+<testcase classname="default" name="Property ASSERT in counter8_props at /project/formal/counter8_props.sv:19.50-19.79" time="0" type="ASSERT" location="/project/formal/counter8_props.sv:19.50-19.79" id="_witness_.check__project_formal_counter8_props_sv_19_assert_33">
+</testcase>
+<testcase classname="default" name="Property ASSERT in counter8_props at /project/formal/counter8_props.sv:21.50-21.86" time="0" type="ASSERT" location="/project/formal/counter8_props.sv:21.50-21.86" id="_witness_.check__project_formal_counter8_props_sv_21_assert_37">
+</testcase>
+<testcase classname="default" name="Property ASSERT in counter8_props at /project/formal/counter8_props.sv:23.64-23.85" time="0" type="ASSERT" location="/project/formal/counter8_props.sv:23.64-23.85" id="_witness_.check__project_formal_counter8_props_sv_23_assert_44">
+</testcase>
+<testcase classname="default" name="Property COVER in counter8_props at /project/formal/counter8_props.sv:27.27-27.64" time="0" type="COVER" location="/project/formal/counter8_props.sv:27.27-27.64" id="_witness_.check__project_formal_counter8_props_sv_27_cover_47">
+<skipped />
+</testcase>
+<system-out>SBY 20:02:46 [/work/formal/counter8_props/out] Removing directory '/work/formal/counter8_props/out'.
+SBY 20:02:46 [/work/formal/counter8_props/out] engine_0: smtbmc yices
+SBY 20:02:46 [/work/formal/counter8_props/out] base: starting process &quot;cd /work/formal/counter8_props/out/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 20:02:46 [/work/formal/counter8_props/out] base: finished (returncode=0)
+SBY 20:02:46 [/work/formal/counter8_props/out] prep: starting process &quot;cd /work/formal/counter8_props/out/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 20:02:47 [/work/formal/counter8_props/out] prep: finished (returncode=0)
+SBY 20:02:47 [/work/formal/counter8_props/out] smt2: starting process &quot;cd /work/formal/counter8_props/out/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 20:02:47 [/work/formal/counter8_props/out] smt2: finished (returncode=0)
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: starting process &quot;cd /work/formal/counter8_props/out; yosys-smtbmc -s yices --presat --unroll --noprogress -t 4  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: starting process &quot;cd /work/formal/counter8_props/out; yosys-smtbmc -s yices --presat --unroll -i --noprogress -t 4  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2&quot;
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Solver: yices
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Solver: yices
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Trying induction in step 4..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Trying induction in step 3..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Trying induction in step 2..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Temporal induction successful.
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: ##   0:00:00  Status: passed
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: ##   0:00:00  Status: passed
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: finished (returncode=0)
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.induction: Status returned by engine for induction: pass
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: finished (returncode=0)
+SBY 20:02:47 [/work/formal/counter8_props/out] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: engine_0 (smtbmc yices) returned pass for basecase
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: engine_0 (smtbmc yices) returned pass for induction
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: engine_0 did not produce any traces
+SBY 20:02:47 [/work/formal/counter8_props/out] summary: successful proof by k-induction.
+SBY 20:02:47 [/work/formal/counter8_props/out] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

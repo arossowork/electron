@@ -1,0 +1,2368 @@
+{
+  "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+  "modules": {
+    "counter8": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "/project/rtl/counter8.v:2.1-14.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "count": {
+          "direction": "output",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        }
+      },
+      "cells": {
+        "$auto$ff.cc:337:slice$91": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 13 ],
+            "Q": [ 5 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$92": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 14 ],
+            "Q": [ 6 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$93": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 15 ],
+            "Q": [ 7 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$94": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 16 ],
+            "Q": [ 8 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$95": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 17 ],
+            "Q": [ 9 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$96": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 18 ],
+            "Q": [ 10 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$97": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 19 ],
+            "Q": [ 11 ]
+          }
+        },
+        "$auto$ff.cc:337:slice$98": {
+          "hide_name": 1,
+          "type": "$_DFF_P_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "C": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "C": [ 2 ],
+            "D": [ 20 ],
+            "Q": [ 12 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$102": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ "0" ],
+            "Y": [ 22 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$103": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 24 ],
+            "Y": [ 25 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$104": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 26 ],
+            "B": [ 27 ],
+            "Y": [ 28 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$105": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29 ],
+            "B": [ 30 ],
+            "Y": [ 31 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$106": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 32 ],
+            "B": [ 33 ],
+            "Y": [ 34 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$107": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 35 ],
+            "B": [ 36 ],
+            "Y": [ 37 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$108": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 38 ],
+            "B": [ 39 ],
+            "Y": [ 40 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$109": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:296.13-296.25"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 41 ],
+            "B": [ 42 ],
+            "Y": [ 43 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$168": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 44 ],
+            "B": [ 45 ],
+            "Y": [ 46 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$169": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 47 ],
+            "B": [ 48 ],
+            "Y": [ 49 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$170": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 50 ],
+            "B": [ 51 ],
+            "Y": [ 52 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$171": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 53 ],
+            "B": [ 54 ],
+            "Y": [ 55 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$172": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 56 ],
+            "B": [ 57 ],
+            "Y": [ 58 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$173": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 59 ],
+            "B": [ 60 ],
+            "Y": [ 61 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$174": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.25-206.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 62 ],
+            "B": [ 63 ],
+            "Y": [ 64 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$176": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 65 ],
+            "B": [ "0" ],
+            "Y": [ 21 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$177": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 66 ],
+            "B": [ "0" ],
+            "Y": [ 23 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$178": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 67 ],
+            "B": [ "0" ],
+            "Y": [ 26 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$179": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 68 ],
+            "B": [ "0" ],
+            "Y": [ 29 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$180": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 69 ],
+            "B": [ "0" ],
+            "Y": [ 32 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$181": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 70 ],
+            "B": [ "0" ],
+            "Y": [ 35 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$182": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 71 ],
+            "B": [ "0" ],
+            "Y": [ 38 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$183": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:206.13-206.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 72 ],
+            "B": [ "0" ],
+            "Y": [ 41 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$184": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 65 ],
+            "Y": [ 45 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$185": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 66 ],
+            "Y": [ 48 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$186": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 67 ],
+            "Y": [ 51 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$187": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 68 ],
+            "Y": [ 54 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$188": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 69 ],
+            "Y": [ 57 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$189": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 70 ],
+            "Y": [ 60 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$190": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.38-205.44"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 71 ],
+            "Y": [ 63 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$192": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "B": [ 73 ],
+            "Y": [ 44 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$193": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "B": [ 74 ],
+            "Y": [ 47 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$194": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 7 ],
+            "B": [ 75 ],
+            "Y": [ 50 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$195": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "B": [ 76 ],
+            "Y": [ 53 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$196": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "B": [ 77 ],
+            "Y": [ 56 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$197": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "B": [ 78 ],
+            "Y": [ 59 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$198": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.26-205.31"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "B": [ 79 ],
+            "Y": [ 62 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$200": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "B": [ 73 ],
+            "Y": [ 65 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$201": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "B": [ 74 ],
+            "Y": [ 66 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$202": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 7 ],
+            "B": [ 75 ],
+            "Y": [ 67 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$203": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "B": [ 76 ],
+            "Y": [ 68 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$204": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "B": [ 77 ],
+            "Y": [ 69 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$205": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "B": [ 78 ],
+            "Y": [ 70 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$206": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "B": [ 79 ],
+            "Y": [ 71 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$207": {
+          "hide_name": 1,
+          "type": "$_XOR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:205.14-205.19"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 12 ],
+            "B": [ 80 ],
+            "Y": [ 72 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$208": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 81 ],
+            "B": [ 27 ],
+            "Y": [ 82 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$212": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:241.12-241.34"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 35 ],
+            "B": [ 32 ],
+            "Y": [ 83 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$213": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 61 ],
+            "B": [ 84 ],
+            "Y": [ 85 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$214": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 35 ],
+            "B": [ 58 ],
+            "Y": [ 84 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$215": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:241.12-241.34"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29 ],
+            "B": [ 26 ],
+            "Y": [ 81 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$216": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 55 ],
+            "B": [ 86 ],
+            "Y": [ 87 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$217": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29 ],
+            "B": [ 52 ],
+            "Y": [ 86 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$219": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 32 ],
+            "B": [ 33 ],
+            "Y": [ 88 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$220": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 23 ],
+            "B": [ 24 ],
+            "Y": [ 89 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$222": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:231.18-231.27"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 21 ],
+            "B": [ "0" ],
+            "Y": [ 90 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$224": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 38 ],
+            "B": [ 39 ],
+            "Y": [ 91 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$226": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 26 ],
+            "B": [ 27 ],
+            "Y": [ 92 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$227": {
+          "hide_name": 1,
+          "type": "$_AND_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 83 ],
+            "B": [ 33 ],
+            "Y": [ 93 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$228": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.12-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 52 ],
+            "B": [ 92 ],
+            "Y": [ 30 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$229": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.12-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 85 ],
+            "B": [ 93 ],
+            "Y": [ 39 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$231": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.12-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 64 ],
+            "B": [ 91 ],
+            "Y": [ 42 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$232": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 87 ],
+            "B": [ 82 ],
+            "Y": [ 33 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$233": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.12-248.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 58 ],
+            "B": [ 88 ],
+            "Y": [ 36 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$234": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 49 ],
+            "B": [ 89 ],
+            "Y": [ 27 ]
+          }
+        },
+        "$auto$simplemap.cc:106:simplemap_bitop$235": {
+          "hide_name": 1,
+          "type": "$_OR_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:231.10-231.28"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 46 ],
+            "B": [ 90 ],
+            "Y": [ 24 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$160": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "1" ],
+            "B": [ 94 ],
+            "S": [ "0" ],
+            "Y": [ 73 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$161": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 95 ],
+            "S": [ "0" ],
+            "Y": [ 74 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$162": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 96 ],
+            "S": [ "0" ],
+            "Y": [ 75 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$163": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 97 ],
+            "S": [ "0" ],
+            "Y": [ 76 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$164": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 98 ],
+            "S": [ "0" ],
+            "Y": [ 77 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$165": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 99 ],
+            "S": [ "0" ],
+            "Y": [ 78 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$166": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 100 ],
+            "S": [ "0" ],
+            "Y": [ 79 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$167": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.26-279.45"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ 101 ],
+            "S": [ "0" ],
+            "Y": [ 80 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$75": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5 ],
+            "B": [ 22 ],
+            "S": [ 4 ],
+            "Y": [ 102 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$76": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 6 ],
+            "B": [ 25 ],
+            "S": [ 4 ],
+            "Y": [ 103 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$77": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 7 ],
+            "B": [ 28 ],
+            "S": [ 4 ],
+            "Y": [ 104 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$78": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 8 ],
+            "B": [ 31 ],
+            "S": [ 4 ],
+            "Y": [ 105 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$79": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 9 ],
+            "B": [ 34 ],
+            "S": [ 4 ],
+            "Y": [ 106 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$80": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 10 ],
+            "B": [ 37 ],
+            "S": [ 4 ],
+            "Y": [ 107 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$81": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 11 ],
+            "B": [ 40 ],
+            "S": [ 4 ],
+            "Y": [ 108 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$82": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 12 ],
+            "B": [ 43 ],
+            "S": [ 4 ],
+            "Y": [ 109 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$83": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 102 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 13 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$84": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 103 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 14 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$85": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 104 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 15 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$86": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 105 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 16 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$87": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 106 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 17 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$88": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 107 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 18 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$89": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 108 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 19 ]
+          }
+        },
+        "$auto$simplemap.cc:298:simplemap_mux$90": {
+          "hide_name": 1,
+          "type": "$_MUX_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 109 ],
+            "B": [ "0" ],
+            "S": [ 3 ],
+            "Y": [ 20 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$111": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "1" ],
+            "Y": [ 94 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$112": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 95 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$113": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 96 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$114": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 97 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$115": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 98 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$116": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 99 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$117": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 100 ]
+          }
+        },
+        "$auto$simplemap.cc:46:simplemap_not$118": {
+          "hide_name": 1,
+          "type": "$_NOT_",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "Y": [ 101 ]
+          }
+        }
+      },
+      "netnames": {
+        "$0\\count[7:0][0]": {
+          "hide_name": 1,
+          "bits": [ 13 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][1]": {
+          "hide_name": 1,
+          "bits": [ 14 ],
+          "offset": 1,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][2]": {
+          "hide_name": 1,
+          "bits": [ 15 ],
+          "offset": 2,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][3]": {
+          "hide_name": 1,
+          "bits": [ 16 ],
+          "offset": 3,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][4]": {
+          "hide_name": 1,
+          "bits": [ 17 ],
+          "offset": 4,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][5]": {
+          "hide_name": 1,
+          "bits": [ 18 ],
+          "offset": 5,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][6]": {
+          "hide_name": 1,
+          "bits": [ 19 ],
+          "offset": 6,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][7]": {
+          "hide_name": 1,
+          "bits": [ 20 ],
+          "offset": 7,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$procmux$3_Y[0]": {
+          "hide_name": 1,
+          "bits": [ 102 ],
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[1]": {
+          "hide_name": 1,
+          "bits": [ 103 ],
+          "offset": 1,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[2]": {
+          "hide_name": 1,
+          "bits": [ 104 ],
+          "offset": 2,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[3]": {
+          "hide_name": 1,
+          "bits": [ 105 ],
+          "offset": 3,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[4]": {
+          "hide_name": 1,
+          "bits": [ 106 ],
+          "offset": 4,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[5]": {
+          "hide_name": 1,
+          "bits": [ 107 ],
+          "offset": 5,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[6]": {
+          "hide_name": 1,
+          "bits": [ 108 ],
+          "offset": 6,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[7]": {
+          "hide_name": 1,
+          "bits": [ 109 ],
+          "offset": 7,
+          "attributes": {
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.BB": {
+          "hide_name": 1,
+          "bits": [ 73, 74, 75, 76, 77, 78, 79, 80 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.21-279.23"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.CO": {
+          "hide_name": 1,
+          "bits": [ 24, 27, 30, 33, 36, 39, 42, 110 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:274.23-274.25"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.P": {
+          "hide_name": 1,
+          "bits": [ 21, 23, 26, 29, 32, 35, 38, 41 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:287.21-287.22"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.Y": {
+          "hide_name": 1,
+          "bits": [ 22, 25, 28, 31, 34, 37, 40, 43 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:270.26-270.27"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.fa.X": {
+          "hide_name": 1,
+          "bits": [ 46, 49, 52, 55, 58, 61, 64, 111 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:200.21-200.22"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.fa.t1": {
+          "hide_name": 1,
+          "bits": [ 65, 66, 67, 68, 69, 70, 71, 72 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:203.19-203.21"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.fa.t2": {
+          "hide_name": 1,
+          "bits": [ 44, 47, 50, 53, 56, 59, 62, 112 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:203.23-203.25"
+          }
+        },
+        "$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.fa.t3": {
+          "hide_name": 1,
+          "bits": [ 45, 48, 51, 54, 57, 60, 63, 113 ],
+          "attributes": {
+            "force_downto": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:292.26-292.70|/foss/tools/yosys/bin/../share/yosys/techmap.v:203.27-203.29"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.$/foss/tools/yosys/bin/../share/yosys/techmap.v:279$not$99_Y": {
+          "hide_name": 1,
+          "bits": [ 94, 95, 96, 97, 98, 99, 100, 101 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:279.31-279.37"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:231$and$125_Y": {
+          "hide_name": 1,
+          "bits": [ 90 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:231.18-231.27"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$and$127_Y": {
+          "hide_name": 1,
+          "bits": [ 89 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$and$130_Y": {
+          "hide_name": 1,
+          "bits": [ 86 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$and$133_Y": {
+          "hide_name": 1,
+          "bits": [ 84 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$and$139_Y": {
+          "hide_name": 1,
+          "bits": [ 82 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.19-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$or$131_Y": {
+          "hide_name": 1,
+          "bits": [ 87 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:240$or$134_Y": {
+          "hide_name": 1,
+          "bits": [ 85 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:240.12-240.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:241$and$132_Y": {
+          "hide_name": 1,
+          "bits": [ 81 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:241.12-241.34"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:241$and$135_Y": {
+          "hide_name": 1,
+          "bits": [ 83 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:241.12-241.34"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:248$and$148_Y": {
+          "hide_name": 1,
+          "bits": [ 93 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:248$and$151_Y": {
+          "hide_name": 1,
+          "bits": [ 92 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:248$and$154_Y": {
+          "hide_name": 1,
+          "bits": [ 88 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          }
+        },
+        "$techmap$techmap$/project/rtl/counter8.v:12$add$2.$auto$alumacc.cc:578:replace_alu$72.lcu.$/foss/tools/yosys/bin/../share/yosys/techmap.v:248$and$157_Y": {
+          "hide_name": 1,
+          "bits": [ 91 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34|/foss/tools/yosys/bin/../share/yosys/techmap.v:293.27-293.63|/foss/tools/yosys/bin/../share/yosys/techmap.v:248.19-248.41"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:3.23-3.26"
+          }
+        },
+        "count": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:6.23-6.28"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:5.23-5.25"
+          }
+        },
+        "rst": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:4.23-4.26"
+          }
+        }
+      }
+    }
+  }
+}

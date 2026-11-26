@@ -1,0 +1,101 @@
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= min_ss_125C_4v50 Corner ===================================
+
+Startpoint: _389_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: busy (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     1    0.034521    0.297200    0.147798    0.147798 ^ clk (in)
+                                                         clk (net)
+                      0.297205    0.000000    0.147798 ^ clkbuf_0_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     4    0.099940    0.279961    0.550981    0.698780 ^ clkbuf_0_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_0_clk (net)
+                      0.279962    0.001336    0.700116 ^ clkbuf_2_0__f_clk/I (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+     8    0.041902    0.192846    0.475249    1.175365 ^ clkbuf_2_0__f_clk/Z (gf180mcu_fd_sc_mcu7t5v0__clkbuf_16)
+                                                         clknet_2_0__leaf_clk (net)
+                      0.192847    0.000650    1.176015 ^ _389_/CLK (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+     2    0.013863    0.486048    1.604190    2.780205 ^ _389_/Q (gf180mcu_fd_sc_mcu7t5v0__dffq_1)
+                                                         state[1] (net)
+                      0.486048    0.000215    2.780420 ^ _204_/I (gf180mcu_fd_sc_mcu7t5v0__buf_2)
+    10    0.073924    1.067041    0.940014    3.720434 ^ _204_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_2)
+                                                         _165_ (net)
+                      1.067041    0.001049    3.721483 ^ _307_/A2 (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+     6    0.048421    0.577643    0.497173    4.218655 v _307_/ZN (gf180mcu_fd_sc_mcu7t5v0__nor2_4)
+                                                         _051_ (net)
+                      0.577643    0.000565    4.219220 v _310_/I (gf180mcu_fd_sc_mcu7t5v0__inv_2)
+     3    0.025631    0.457549    0.453961    4.673182 ^ _310_/ZN (gf180mcu_fd_sc_mcu7t5v0__inv_2)
+                                                         _054_ (net)
+                      0.457549    0.000195    4.673376 ^ _311_/I (gf180mcu_fd_sc_mcu7t5v0__buf_3)
+    10    0.067369    0.688925    0.770636    5.444012 ^ _311_/Z (gf180mcu_fd_sc_mcu7t5v0__buf_3)
+                                                         net10 (net)
+                      0.688926    0.000983    5.444994 ^ output10/I (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+     1    0.073976    2.100545    1.614944    7.059938 ^ output10/Z (gf180mcu_fd_sc_mcu7t5v0__buf_1)
+                                                         busy (net)
+                      2.100545    0.000949    7.060888 ^ busy (out)
+                                              7.060888   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -7.060888   data arrival time
+---------------------------------------------------------------------------------------------
+                                              8.689113   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= min_ss_125C_4v50 Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= min_ss_125C_4v50 Corner ===================================
+
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+_215_/ZN                                3.000000    3.956281   -0.956281 (VIOLATED)
+_222_/A2                                3.000000    3.956281   -0.956281 (VIOLATED)
+_227_/A2                                3.000000    3.956281   -0.956281 (VIOLATED)
+_263_/A2                                3.000000    3.956281   -0.956281 (VIOLATED)
+load_slew14/I                           3.000000    3.956281   -0.956281 (VIOLATED)
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 2 unannotated drivers.
+ clkload0/Z
+ clkload1/Z
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 5
+max fanout violation count 0
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================

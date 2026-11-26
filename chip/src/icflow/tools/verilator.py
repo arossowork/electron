@@ -42,6 +42,19 @@ def uses_four_state(text: str) -> bool:
     return FOUR_STATE.search(_COMMENTS.sub(" ", text)) is not None
 
 
+def third_party(files: list[str]) -> list[str]:
+    """The files outside the project and its build folder: the PDK cell models."""
+    own = (f"{settings.PROJECT_MOUNT}/", f"{settings.BUILD_MOUNT}/")
+    return [f for f in files if not f.startswith(own)]
+
+
+def waiver_text(files: list[str]) -> str:
+    """A Verilator config file that switches lint warnings off in third-party files: only the project's own code is
+    linted strictly (the PDK models are not ours to fix)."""
+    waived = third_party(files)
+    return "`verilator_config\n" + "".join(f'lint_off -file "{f}"\nlint_off -rule MULTIDRIVEN -file "{f}"\n' for f in waived) if waived else ""
+
+
 def compile_argv(top: str | None, files: list[str], include_dirs: list[str], defines: tuple[str, ...],
                  extra: tuple[str, ...], cwd: str) -> list[str]:
     argv = ["verilator", "--binary", "--timing", "-Mdir", f"{cwd}/{OBJ}", "-o", EXE, "-j", str(BUILD_JOBS),
@@ -77,7 +90,10 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     top = bench_top((project.dir / bench_rel).read_text(errors="replace"))
     base = {"level": test.level, "log": f"{rel}/run.log", "simulator": "verilator"}
     t0 = time.monotonic()
-    comp = runner.run(compile_argv(top, [bench, *files], includes, defines, test.simulator_args, cwd), cwd, mounts,
+    waive = waiver_text(files)
+    (out_dir / "waive.vlt").write_text(waive)
+    vlt = [f"{cwd}/waive.vlt"] if waive else []
+    comp = runner.run(compile_argv(top, [*vlt, bench, *files], includes, defines, test.simulator_args, cwd), cwd, mounts,
                       timeout=settings.SIM_COMPILE_TIMEOUT_S)
     t_compile = time.monotonic() - t0
     log = comp.stdout + comp.stderr

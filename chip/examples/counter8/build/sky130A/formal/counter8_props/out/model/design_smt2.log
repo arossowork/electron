@@ -1,0 +1,116 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `counter8_props'. Setting top module to counter8_props.
+
+2.1. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+
+2.2. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+Removed 0 unused modules.
+Module counter8_props directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== counter8 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        8 wires
+       36 wire bits
+        4 public wires
+       11 public wire bits
+        4 ports
+       11 port bits
+        6 cells
+        1   $add
+        1   $anyinit
+        1   $assume
+        2   $mux
+        1   $not
+
+=== counter8_props ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       45 wires
+       80 wire bits
+       14 public wires
+       42 public wire bits
+        3 ports
+        3 port bits
+       47 cells
+        1   $add
+        9   $anyinit
+        4   $assert
+        2   $assume
+        3   $eq
+        9   $ff
+        4   $logic_and
+        5   $logic_not
+        9   $mux
+        1   $not
+        1 submodules
+        1   counter8
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       53 counter8_props
+        6 counter8
+
+        +----------Count including submodules.
+        | 
+       53 wires
+      116 wire bits
+       18 public wires
+       53 public wire bits
+        7 ports
+       14 port bits
+        - memories
+        - memory bits
+        - processes
+       53 cells
+        2   $add
+       10   $anyinit
+        4   $assert
+        3   $assume
+        3   $eq
+        9   $ff
+        4   $logic_and
+        5   $logic_not
+       11   $mux
+        2   $not
+        1 submodules
+        1   counter8
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module counter8.
+Creating SMT-LIBv2 representation of module counter8_props.
+
+End of script. Logfile hash: 5938b8aa0a, time: 0.04s, user: 0.04s, system: 0.01s, MEM: 39.21 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 53% 2x write_smt2 (0 sec), 23% 2x read_rtlil (0 sec), ...

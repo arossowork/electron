@@ -1,0 +1,162 @@
++ define_corners nom_tt_025C_5v00
+Reading timing models for corner nom_tt_025C_5v00…
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz
+Reading OpenROAD database at '/work/runs/icflow/21-openroad-generatepdn/counter8.odb'…
++ read_db /work/runs/icflow/21-openroad-generatepdn/counter8.odb
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Thu Nov 26 18:43:30 2026
+###############################################################################
+current_design counter8
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 20.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {en}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[0]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[1]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[2]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {count[7]}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0729 [get_ports {count[7]}]
+set_load -pin_load 0.0729 [get_ports {count[6]}]
+set_load -pin_load 0.0729 [get_ports {count[5]}]
+set_load -pin_load 0.0729 [get_ports {count[4]}]
+set_load -pin_load 0.0729 [get_ports {count[3]}]
+set_load -pin_load 0.0729 [get_ports {count[2]}]
+set_load -pin_load 0.0729 [get_ports {count[1]}]
+set_load -pin_load 0.0729 [get_ports {count[0]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_4 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {en}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 3.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ global_placement -density 0.680645 -skip_io -pad_right 0 -pad_left 0 -init_wirelength_coef 0.25
+[INFO GPL-0190] Using 8 of 16 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.560  3.920 ) um
+[INFO GPL-0004] CoreBBox: (  6.720 15.680 ) ( 58.800 66.640 ) um
+[INFO GPL-0016] Core area:                    2653.997 um^2
+[INFO GPL-0036] Movable instances area:       1361.024 um^2
+[INFO GPL-0037] Total instances area:         1541.030 um^2
+[INFO GPL-0035] Pin density area adjust:        21.495 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:                77
+[INFO GPL-0007] Movable instances:                  36
+[INFO GPL-0008] Fixed instances:                    41
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                     39
+[INFO GPL-0011] Number of pins:                    124
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 65.615 83.535 ) um
+[INFO GPL-0013] Placement BBox: (  6.720 15.680 ) ( 58.800 66.640 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                  2653.997 um^2
+[INFO GPL-0017] Fixed instances area:          180.006 um^2
+[INFO GPL-0018] Movable instances area:       1382.519 um^2
+[INFO GPL-0019] Utilization:                    55.882 %
+[INFO GPL-0020] Standard cells area:          1382.519 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 36	Region center = 0
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6806
+[INFO GPL-0024] Movable insts average area:     38.403 um^2
+[INFO GPL-0025] Ideal bin area:                 56.422 um^2
+[INFO GPL-0026] Ideal bin count:                    47
+[INFO GPL-0027] Total bin area:               2653.997 um^2
+[INFO GPL-0028] Bin count (X, Y):           4 ,      4
+[INFO GPL-0029] Bin size (W * H):      13.020 * 12.740 um
+[INFO GPL-0030] Number of bins:                     16
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.6798 |  1.685760e+02 |   +0.00% |  6.16e-14 |      
+       10 |   0.6798 |  1.692340e+02 |   +0.39% |  1.00e-13 |      
+       20 |   0.6798 |  1.689915e+02 |   -0.14% |  1.64e-13 |      
+       30 |   0.6798 |  1.689705e+02 |   -0.01% |  2.66e-13 |      
+       40 |   0.6798 |  1.689770e+02 |   +0.00% |  4.34e-13 |      
+       50 |   0.6798 |  1.690830e+02 |   +0.06% |  7.07e-13 |      
+       60 |   0.6798 |  1.693620e+02 |   +0.17% |  1.15e-12 |      
+       70 |   0.6798 |  1.698530e+02 |   +0.29% |  1.88e-12 |      
+       80 |   0.6798 |  1.702570e+02 |   +0.24% |  3.05e-12 |      
+       90 |   0.6798 |  1.708030e+02 |   +0.32% |  4.98e-12 |      
+      100 |   0.6798 |  1.698470e+02 |   -0.56% |  8.11e-12 |      
+      110 |   0.6798 |  1.710650e+02 |   +0.72% |  1.32e-11 |      
+      120 |   0.6798 |  1.692065e+02 |   -1.09% |  2.15e-11 |      
+      130 |   0.6798 |  1.694970e+02 |   +0.17% |  3.50e-11 |      
+      140 |   0.6798 |  1.694730e+02 |   -0.01% |  5.71e-11 |      
+      150 |   0.6798 |  1.702130e+02 |   +0.44% |  9.29e-11 |      
+      160 |   0.6798 |  1.734055e+02 |   +1.88% |  1.51e-10 |      
+      170 |   0.6460 |  1.907020e+02 |   +9.97% |  2.47e-10 |      
+      180 |   0.5796 |  1.950230e+02 |   +2.27% |  4.02e-10 |      
+      190 |   0.5123 |  2.075715e+02 |   +6.43% |  6.54e-10 |      
+      200 |   0.4628 |  2.149670e+02 |   +3.56% |  1.07e-09 |      
+      210 |   0.4339 |  2.223925e+02 |   +3.45% |  1.74e-09 |      
+      220 |   0.3963 |  2.705815e+02 |  +21.67% |  2.83e-09 |      
+      230 |   0.3390 |  3.214720e+02 |  +18.81% |  4.61e-09 |      
+      240 |   0.2743 |  3.402350e+02 |   +5.84% |  6.79e-09 |      
+      250 |   0.2397 |  3.423015e+02 |   +0.61% |  1.00e-08 |      
+      260 |   0.1917 |  3.545200e+02 |   +3.57% |  1.47e-08 |      
+      270 |   0.1379 |  3.659460e+02 |   +3.22% |  2.17e-08 |      
+      279 |   0.0991 |  3.850525e+02 |          |  3.20e-08 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 279
+[INFO GPL-1002] Placed Cell Area             1382.5194
+[INFO GPL-1003] Available Free Area          2473.9904
+[INFO GPL-1004] Minimum Feasible Density        0.5600 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.6209
+[INFO GPL-1008]     - For 80% usage of free space: 0.6985
+[INFO GPL-1014] Final placement area: 1382.52 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 381.63
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Endcap cell                              26     114.15
+  Tap cell                                 15      65.86
+  Buffer                                    1      17.56
+  Inverter                                  1       8.78
+  Sequential cell                           8     509.29
+  Multi-Input combinational cell           26     825.40
+  Total                                    77    1541.03
+Writing OpenROAD database to '/work/runs/icflow/24-openroad-globalplacementskipio/counter8.odb'…
+Writing netlist to '/work/runs/icflow/24-openroad-globalplacementskipio/counter8.nl.v'…
+Writing powered netlist to '/work/runs/icflow/24-openroad-globalplacementskipio/counter8.pnl.v'…
+Writing layout to '/work/runs/icflow/24-openroad-globalplacementskipio/counter8.def'…
+Writing timing constraints to '/work/runs/icflow/24-openroad-globalplacementskipio/counter8.sdc'…

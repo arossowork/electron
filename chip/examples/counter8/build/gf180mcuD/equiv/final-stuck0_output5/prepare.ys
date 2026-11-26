@@ -1,0 +1,30 @@
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-stuck0_output5/cells.lib
+read_verilog -sv /work/equiv/final-stuck0_output5-reference/netlist.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/final-stuck0_output5/gold.json
+rename counter8 gold
+write_rtlil /work/equiv/final-stuck0_output5/gold.il
+design -reset
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-stuck0_output5/cells.lib
+read_verilog -sv /work/equiv/final-stuck0_output5/netlist.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/final-stuck0_output5/gate.json
+rename counter8 gate
+write_rtlil /work/equiv/final-stuck0_output5/gate.il
+design -reset

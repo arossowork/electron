@@ -1,0 +1,354 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Executing script file `../model/design.ys' --
+
+1. Executing Verilog-2005 frontend: /project/rtl/counter8.v
+Parsing formal SystemVerilog input from `/project/rtl/counter8.v' to AST representation.
+Generating RTLIL representation for module `\counter8'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: /project/formal/counter8_props.sv
+Parsing formal SystemVerilog input from `/project/formal/counter8_props.sv' to AST representation.
+Generating RTLIL representation for module `\counter8_props'.
+Successfully finished Verilog frontend.
+
+3. Executing PREP pass.
+
+3.1. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1.1. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+
+3.1.2. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+Removed 0 unused modules.
+Module counter8_props directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3.2. Executing PROC pass (convert processes to netlists).
+
+3.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $/project/rtl/counter8.v:8$proc$1 in module counter8.
+Removed a total of 0 dead cases.
+
+3.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 13 assignments to connections.
+
+3.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\counter8_props.$/project/formal/counter8_props.sv:11$proc$50'.
+  Set init value: \f_past_valid = 1'0
+
+3.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~8 debug messages>
+
+3.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\counter8_props.$/project/formal/counter8_props.sv:11$proc$50'.
+Creating decoders for process `\counter8_props.$/project/formal/counter8_props.sv:27$proc$46'.
+Creating decoders for process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+     1/4: $/project/formal/counter8_props.sv:23$assert$44_EN
+     2/4: $/project/formal/counter8_props.sv:21$assert$37_EN
+     3/4: $/project/formal/counter8_props.sv:19$assert$33_EN
+     4/4: $/project/formal/counter8_props.sv:17$assert$28_EN
+Creating decoders for process `\counter8_props.$/project/formal/counter8_props.sv:13$proc$14'.
+     1/1: $/project/formal/counter8_props.sv:13$assume$16_EN
+Creating decoders for process `\counter8_props.$/project/formal/counter8_props.sv:12$proc$13'.
+Creating decoders for process `\counter8.$/project/rtl/counter8.v:8$proc$1'.
+     1/1: $0\count[7:0]
+
+3.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:17$3$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$74' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:19$4$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$75' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:19$5$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$76' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:19$6$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$77' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:21$7$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$78' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:21$8$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$79' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:21$9$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$80' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:23$10$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$81' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:23$11$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$82' with positive edge clock.
+Creating register for signal `\counter8_props.$past$/project/formal/counter8_props.sv:23$12$0' using process `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+  created $dff cell `$procdff$83' with positive edge clock.
+Creating register for signal `\counter8_props.\f_past_valid' using process `\counter8_props.$/project/formal/counter8_props.sv:12$proc$13'.
+  created $dff cell `$procdff$84' with positive edge clock.
+Creating register for signal `\counter8.\count' using process `\counter8.$/project/rtl/counter8.v:8$proc$1'.
+  created $dff cell `$procdff$85' with positive edge clock.
+
+3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `counter8_props.$/project/formal/counter8_props.sv:11$proc$50'.
+Removing empty process `counter8_props.$/project/formal/counter8_props.sv:27$proc$46'.
+Found and cleaned up 5 empty switches in `\counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+Removing empty process `counter8_props.$/project/formal/counter8_props.sv:15$proc$17'.
+Found and cleaned up 1 empty switch in `\counter8_props.$/project/formal/counter8_props.sv:13$proc$14'.
+Removing empty process `counter8_props.$/project/formal/counter8_props.sv:13$proc$14'.
+Removing empty process `counter8_props.$/project/formal/counter8_props.sv:12$proc$13'.
+Found and cleaned up 2 empty switches in `\counter8.$/project/rtl/counter8.v:8$proc$1'.
+Removing empty process `counter8.$/project/rtl/counter8.v:8$proc$1'.
+Cleaned up 8 empty switches.
+
+3.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+<suppressed ~3 debug messages>
+Optimizing module counter8.
+
+3.3. Executing FUTURE pass.
+
+3.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+Optimizing module counter8.
+
+3.5. Executing CHECK pass (checking for obvious problems).
+Checking module counter8_props...
+Checking module counter8...
+Found and reported 0 problems.
+
+3.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \counter8_props..
+Finding unused cells or wires in module \counter8..
+Removed 1 unused cells and 31 unused wires.
+<suppressed ~3 debug messages>
+
+3.7. Executing OPT pass (performing simple optimizations).
+
+3.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+Optimizing module counter8.
+
+3.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\counter8_props'.
+Computing hashes of 43 cells of `\counter8_props'.
+Finding duplicate cells in `\counter8_props'.
+Computing hashes of 42 cells of `\counter8_props'.
+Finding duplicate cells in `\counter8_props'.
+<suppressed ~3 debug messages>
+Finding identical cells in module `\counter8'.
+Computing hashes of 4 cells of `\counter8'.
+Finding duplicate cells in `\counter8'.
+Removed a total of 1 cells.
+
+3.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \counter8_props..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \counter8..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~17 debug messages>
+
+3.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \counter8_props.
+  Optimizing cells in module \counter8.
+Performed a total of 0 changes.
+
+3.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\counter8_props'.
+Computing hashes of 42 cells of `\counter8_props'.
+Finding duplicate cells in `\counter8_props'.
+Finding identical cells in module `\counter8'.
+Computing hashes of 4 cells of `\counter8'.
+Finding duplicate cells in `\counter8'.
+Removed a total of 0 cells.
+
+3.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \counter8_props..
+Finding unused cells or wires in module \counter8..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+3.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+Optimizing module counter8.
+
+3.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \counter8_props..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \counter8..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~17 debug messages>
+
+3.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \counter8_props.
+  Optimizing cells in module \counter8.
+Performed a total of 0 changes.
+
+3.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\counter8_props'.
+Computing hashes of 42 cells of `\counter8_props'.
+Finding duplicate cells in `\counter8_props'.
+Finding identical cells in module `\counter8'.
+Computing hashes of 4 cells of `\counter8'.
+Finding duplicate cells in `\counter8'.
+Removed a total of 0 cells.
+
+3.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \counter8_props..
+Finding unused cells or wires in module \counter8..
+
+3.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+Optimizing module counter8.
+
+3.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+3.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell counter8_props.$/project/formal/counter8_props.sv:21$add$38 ($add).
+Removed top 3 bits (of 8) from port B of cell counter8_props.$/project/formal/counter8_props.sv:27$eq$48 ($eq).
+Removed top 7 bits (of 8) from port B of cell counter8.$/project/rtl/counter8.v:12$add$2 ($add).
+
+3.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \counter8_props..
+Finding unused cells or wires in module \counter8..
+
+3.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+3.11. Executing OPT pass (performing simple optimizations).
+
+3.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module counter8_props.
+Optimizing module counter8.
+
+3.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\counter8_props'.
+Computing hashes of 42 cells of `\counter8_props'.
+Finding duplicate cells in `\counter8_props'.
+Finding identical cells in module `\counter8'.
+Computing hashes of 4 cells of `\counter8'.
+Finding duplicate cells in `\counter8'.
+Removed a total of 0 cells.
+
+3.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \counter8_props..
+Finding unused cells or wires in module \counter8..
+
+3.11.4. Finished fast OPT passes.
+
+3.12. Executing SORT pass.
+
+3.13. Printing statistics.
+
+=== counter8 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        7 wires
+       35 wire bits
+        4 public wires
+       11 public wire bits
+        4 ports
+       11 port bits
+        4 cells
+        1   $add
+        1   $dff
+        2   $mux
+
+=== counter8_props ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       39 wires
+       74 wire bits
+        5 public wires
+       12 public wire bits
+        3 ports
+        3 port bits
+       41 cells
+        1   $add
+        6   $check
+       11   $dff
+        4   $eq
+        5   $logic_and
+        5   $logic_not
+        9   $mux
+        1 submodules
+        1   counter8
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       45 counter8_props
+        4 counter8
+
+        +----------Count including submodules.
+        | 
+       46 wires
+      109 wire bits
+        9 public wires
+       23 public wire bits
+        7 ports
+       14 port bits
+        - memories
+        - memory bits
+        - processes
+       45 cells
+        2   $add
+        6   $check
+       12   $dff
+        4   $eq
+        5   $logic_and
+        5   $logic_not
+       11   $mux
+        1 submodules
+        1   counter8
+
+3.14. Executing CHECK pass (checking for obvious problems).
+Checking module counter8...
+Checking module counter8_props...
+Found and reported 0 problems.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `counter8_props'. Setting top module to counter8_props.
+
+4.1. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+
+4.2. Analyzing design hierarchy..
+Top module:  \counter8_props
+Used module:     \counter8
+Removed 0 unused modules.
+Module counter8_props directly or indirectly contains formal properties -> setting "keep" attribute.
+
+5. Executing jny backend.
+
+6. Executing RTLIL backend.
+Output filename: ../model/design.il
+
+End of script. Logfile hash: 7f44dbea61, time: 0.05s, user: 0.04s, system: 0.02s, MEM: 42.02 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 20% 4x read_verilog (0 sec), 17% 5x opt_clean (0 sec), ...

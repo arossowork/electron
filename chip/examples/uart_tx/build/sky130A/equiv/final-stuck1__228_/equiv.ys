@@ -1,0 +1,27 @@
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-stuck1__228_/cells.lib
+read_verilog -sv /work/equiv/final-stuck1__228_-reference/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/final-stuck1__228_/gold.json
+rename uart_tx gold
+design -stash gold
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-stuck1__228_/cells.lib
+read_verilog -sv /work/equiv/final-stuck1__228_/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/final-stuck1__228_/gate.json
+rename uart_tx gate
+design -stash gate
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status

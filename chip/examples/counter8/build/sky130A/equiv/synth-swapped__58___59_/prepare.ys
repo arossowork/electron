@@ -1,0 +1,29 @@
+read_verilog -sv -I/project/rtl /project/rtl/counter8.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/synth-swapped__58___59_/gold.json
+rename counter8 gold
+write_rtlil /work/equiv/synth-swapped__58___59_/gold.il
+design -reset
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/synth-swapped__58___59_/cells.lib
+read_verilog -sv /work/equiv/synth-swapped__58___59_/netlist.v
+hierarchy -check -top counter8
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/synth-swapped__58___59_/gate.json
+rename counter8 gate
+write_rtlil /work/equiv/synth-swapped__58___59_/gate.il
+design -reset

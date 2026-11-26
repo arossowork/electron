@@ -1,0 +1,26 @@
+read_verilog -sv -I/project/rtl /project/rtl/uart_tx.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/synth-swapped__331___332_/gold.json
+rename uart_tx gold
+design -stash gold
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/synth-swapped__331___332_/cells.lib
+read_verilog -sv /work/equiv/synth-swapped__331___332_/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+write_json /work/equiv/synth-swapped__331___332_/gate.json
+rename uart_tx gate
+design -stash gate
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status

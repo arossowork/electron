@@ -1,0 +1,55 @@
+Reading technology LEF file at '/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__min.tlef'…
++ read_lef /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__min.tlef
+[INFO ODB-0227] LEF file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__min.tlef, created 14 layers, 25 vias
+Making fake IO site sky130_io…
++ make_fake_io_site -name sky130_io -width 1.0 -height 200.0
+Making fake IO site sky130_io_corner…
++ make_fake_io_site -name sky130_io_corner -width 200.0 -height 204.0
+Reading cell LEF file at '/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef'…
++ read_lef /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef at line 2.
+
+[INFO ODB-0227] LEF file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef, created 8 library cells
+Reading cell LEF file at '/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef'…
++ read_lef /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef at line 2.
+
+[INFO ODB-0227] LEF file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef, created 437 library cells
+Reading gpio pad LEF file at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef'…
++ read_lef /foss/pdks/sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /foss/pdks/sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef at line 2.
+
+[INFO ODB-0227] LEF file: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef, created 39 library cells
+[INFO ODB-0127] Reading DEF file: /work/runs/icflow/53-odb-cellfrequencytables/uart_tx.def
+[INFO ODB-0128] Design: uart_tx
+[INFO ODB-0130]     Created 15 pins.
+[INFO ODB-0131]     Created 520 components and 2735 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 1988 connections.
+[INFO ODB-0133]     Created 236 nets and 745 connections.
+[INFO ODB-0134] Finished DEF file: /work/runs/icflow/53-odb-cellfrequencytables/uart_tx.def
+Using RCX ruleset '/foss/pdks/sky130A/libs.tech/librelane/rules.openrcx.sky130A.min.calibre'…
+[INFO RCX-0431] Defined process_corner CURRENT_CORNER with ext_model_index 0
+[INFO RCX-0029] Defined extraction corner CURRENT_CORNER
++ extract_parasitics  -lef_res
+[INFO RCX-0435] Reading extraction model file /foss/pdks/sky130A/libs.tech/librelane/rules.openrcx.sky130A.min.calibre ...
+[INFO RCX-0436] RC segment generation uart_tx (max_merge_res 50.0) ...
+[INFO RCX-0040] Final 800 rc segments
+[INFO RCX-0439] Coupling Cap extraction uart_tx ...
+[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
+[INFO RCX-0442] 52% of 1479 wires extracted
+[INFO RCX-0442] 100% of 1479 wires extracted
+[INFO RCX-0045] Extract 236 nets, 1036 rsegs, 1036 caps, 1516 ccs
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Fill cell                               247    1148.60
+  Tap cell                                 46      57.56
+  Standard cell                           227    2078.24
+  Total                                   520    3284.40
+Writing extracted parasitics to '/work/runs/icflow/54-openroad-rcx/min/uart_tx.min.spef'…
+[INFO RCX-0443] 236 nets finished

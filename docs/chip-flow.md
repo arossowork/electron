@@ -67,6 +67,8 @@ After the LibreLane part of `signoff`, every test with `level: gate` is compiled
 
 A test with `simulator: verilator` runs through `chip/src/icflow/tools/verilator.py` instead of Icarus: `verilator --binary --timing --top-module <bench top> -Mdir obj -o simv -CFLAGS -O2 -j 2 ...`, then `obj/simv +<plusargs>`. The bench top is the one module of the bench file that no other module of the file instantiates. The verdict is the one of Icarus (exit code 0, a line `PASS`, no line starting with `FAIL`). Logs are in `sim/<test>/` (`compile.log`, `run.log`, and `timing.json` with the wall seconds of the build and of the run; they are not in `status.json`, because they change from run to run).
 
+Gate-level tests on Verilator load the PDK cell models too. Those files are not the project's: icflow writes `sim/<test>/waive.vlt`, which switches the lint warnings off in them, so only the project's own code is linted strictly. Checked by real builds: `uart_tx` RTL test on `sky130A`, `counter8` gate-level test on `gf180mcuD` (the models raise `MULTIDRIVEN` and `IMPLICIT` warnings without the waiver).
+
 What it proves and does not prove: the same test passes on a second, independent simulator, 2-state. That finds simulator-dependent behaviour in the RTL (races, uninitialized state that Icarus shows as `x` and Verilator shows as 0 are *not* found: the 2-state semantics hide them). It does not prove more than the bench checks.
 
 Measured on the pinned image (shared machine, load 20 to 25, so read the ratios, not the seconds). The test is `rv32i_core` with its own bench, three bus modes, RTL level:

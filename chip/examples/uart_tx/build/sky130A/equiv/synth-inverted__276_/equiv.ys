@@ -1,0 +1,13 @@
+read_rtlil /work/equiv/synth-inverted__276_/gold_x.il
+read_rtlil /work/equiv/synth-inverted__276_/gate_x.il
+equiv_make gold gate equiv
+hierarchy -top equiv
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status
+design -reset
+read_rtlil /work/equiv/synth-inverted__276_/gold_c.il
+read_rtlil /work/equiv/synth-inverted__276_/gate_c.il
+miter -equiv -flatten -make_assert gold gate miter
+hierarchy -top miter
+sat -prove-asserts -timeout 600 miter

@@ -1,0 +1,30 @@
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-swapped__384___385_/cells.lib
+read_verilog -sv /work/equiv/final-swapped__384___385_-reference/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/final-swapped__384___385_/gold.json
+rename uart_tx gold
+write_rtlil /work/equiv/final-swapped__384___385_/gold.il
+design -reset
+read_liberty -ignore_miss_func -ignore_miss_dir -overwrite -setattr liberty_cell /work/equiv/final-swapped__384___385_/cells.lib
+read_verilog -sv /work/equiv/final-swapped__384___385_/netlist.v
+hierarchy -check -top uart_tx
+proc
+flatten
+opt_clean
+splitnets
+dffunmap
+async2sync
+techmap
+opt_clean
+write_json /work/equiv/final-swapped__384___385_/gate.json
+rename uart_tx gate
+write_rtlil /work/equiv/final-swapped__384___385_/gate.il
+design -reset

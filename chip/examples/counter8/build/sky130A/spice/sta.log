@@ -1,0 +1,136 @@
+Warning 198: /work/runs/icflow/final/nl/counter8.nl.v line 58, module sky130_fd_sc_hd__fill_1 not found. Creating black box for FILLER_1_30.
+Warning 198: /work/runs/icflow/final/nl/counter8.nl.v line 61, module sky130_fd_sc_hd__fill_2 not found. Creating black box for FILLER_2_47.
+Warning 198: /work/runs/icflow/final/nl/counter8.nl.v line 91, module sky130_fd_sc_hd__tapvpwrvgnd_1 not found. Creating black box for TAP_TAPCELL_ROW_0_18.
+ICFLOW_PATH setup
+Startpoint: _54_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock source latency
+   0.0273    0.0273 ^ clk (in)
+   0.1310    0.1583 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.1239    0.2822 ^ clkbuf_1_1__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.0004    0.2825 ^ _54_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.4607    0.7432 ^ _54_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.2714    1.0146 ^ output3/X (sky130_fd_sc_hd__buf_2)
+   0.0007    1.0153 ^ count[0] (out)
+             1.0153   data arrival time
+
+  20.0000   20.0000   clock clk (rise edge)
+   0.0000   20.0000   clock network delay (propagated)
+  -0.2500   19.7500   clock uncertainty
+   0.0000   19.7500   clock reconvergence pessimism
+  -4.0000   15.7500   output external delay
+            15.7500   data required time
+-------------------------------------------------------------
+            15.7500   data required time
+            -1.0153   data arrival time
+-------------------------------------------------------------
+            14.7347   slack (MET)
+
+
+ICFLOW_PATH setup
+Startpoint: _55_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock source latency
+   0.0273    0.0273 ^ clk (in)
+   0.1310    0.1583 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.1239    0.2822 ^ clkbuf_1_1__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.0003    0.2825 ^ _55_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.4423    0.7248 ^ _55_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.2650    0.9898 ^ output4/X (sky130_fd_sc_hd__buf_2)
+   0.0008    0.9906 ^ count[1] (out)
+             0.9906   data arrival time
+
+  20.0000   20.0000   clock clk (rise edge)
+   0.0000   20.0000   clock network delay (propagated)
+  -0.2500   19.7500   clock uncertainty
+   0.0000   19.7500   clock reconvergence pessimism
+  -4.0000   15.7500   output external delay
+            15.7500   data required time
+-------------------------------------------------------------
+            15.7500   data required time
+            -0.9906   data arrival time
+-------------------------------------------------------------
+            14.7594   slack (MET)
+
+
+ICFLOW_PATH setup
+Startpoint: _58_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: count[4] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock source latency
+   0.0273    0.0273 ^ clk (in)
+   0.1310    0.1583 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.1245    0.2828 ^ clkbuf_1_0__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.0006    0.2835 ^ _58_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.4155    0.6989 ^ _58_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.2539    0.9528 ^ output7/X (sky130_fd_sc_hd__buf_2)
+   0.0009    0.9537 ^ count[4] (out)
+             0.9537   data arrival time
+
+  20.0000   20.0000   clock clk (rise edge)
+   0.0000   20.0000   clock network delay (propagated)
+  -0.2500   19.7500   clock uncertainty
+   0.0000   19.7500   clock reconvergence pessimism
+  -4.0000   15.7500   output external delay
+            15.7500   data required time
+-------------------------------------------------------------
+            15.7500   data required time
+            -0.9537   data arrival time
+-------------------------------------------------------------
+            14.7963   slack (MET)
+
+
+ICFLOW_PATH hold
+Startpoint: _55_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _55_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock source latency
+   0.0247    0.0247 ^ clk (in)
+   0.1185    0.1432 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.1121    0.2553 ^ clkbuf_1_1__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.0003    0.2556 ^ _55_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.3377    0.5933 v _55_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.1589    0.7522 ^ _45_/X (sky130_fd_sc_hd__xor2_1)
+   0.0439    0.7961 v _46_/Y (sky130_fd_sc_hd__nor2_1)
+   0.0001    0.7962 v _55_/D (sky130_fd_sc_hd__dfxtp_1)
+             0.7962   data arrival time
+
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock source latency
+   0.0273    0.0273 ^ clk (in)
+   0.1310    0.1583 ^ clkbuf_0_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.1239    0.2822 ^ clkbuf_1_1__f_clk/X (sky130_fd_sc_hd__clkbuf_16)
+   0.0003    0.2825 ^ _55_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.2500    0.5325   clock uncertainty
+  -0.0269    0.5056   clock reconvergence pessimism
+  -0.0493    0.4563   library hold time
+             0.4563   data required time
+-------------------------------------------------------------
+             0.4563   data required time
+            -0.7962   data arrival time
+-------------------------------------------------------------
+             0.3399   slack (MET)
+
+

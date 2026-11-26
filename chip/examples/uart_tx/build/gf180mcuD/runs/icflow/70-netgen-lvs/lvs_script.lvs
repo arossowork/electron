@@ -1,0 +1,11 @@
+set circuit1 [readnet spice /work/runs/icflow/68-magic-spiceextraction/uart_tx.spice]
+set circuit2 [readnet verilog /dev/null]
+puts "Reading SPICE netlist file '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice'..."
+readnet spice /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice $circuit2
+puts "Reading SPICE netlist file '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice'..."
+readnet spice /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice $circuit2
+puts "Reading SPICE netlist file '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_ef_io.spice'..."
+readnet spice /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_ef_io.spice $circuit2
+puts "Reading Verilog netlist file '/work/runs/icflow/52-openroad-fillinsertion/uart_tx.pnl.v'..."
+readnet verilog /work/runs/icflow/52-openroad-fillinsertion/uart_tx.pnl.v $circuit2
+lvs "$circuit1 uart_tx" "$circuit2 uart_tx" /usr/local/lib/python3.12/dist-packages/librelane/scripts/netgen/setup.tcl /work/runs/icflow/70-netgen-lvs/reports/lvs.netgen.rpt -blackbox -json

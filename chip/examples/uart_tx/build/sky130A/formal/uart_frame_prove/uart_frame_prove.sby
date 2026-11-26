@@ -1,0 +1,10 @@
+[options]
+mode prove
+depth 12
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -formal -sv -I/project/rtl /project/rtl/uart_tx.v
+prep -top uart_tx

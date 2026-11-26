@@ -1,0 +1,8 @@
+# running in /work/formal/counter8_reach/out/src/
+read_verilog -formal -sv -I/project/formal -I/project/rtl /project/rtl/counter8.v
+read_verilog -formal -sv -I/project/formal -I/project/rtl /project/formal/counter8_props.sv
+prep -top counter8_props
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

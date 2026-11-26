@@ -1,0 +1,11 @@
+[options]
+mode cover
+depth 60
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -formal -sv -I/project/rtl /project/rtl/uart_tx.v
+chparam -set CLKS_PER_BIT 4 uart_tx
+prep -top uart_tx

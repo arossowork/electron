@@ -1,0 +1,146 @@
+{
+ "pdk": "gf180mcuD",
+ "project": "counter8",
+ "project_hash": "43c9a745e4e0780f",
+ "requirements": {
+  "covered": 6,
+  "failing": 0,
+  "total": 6,
+  "unverified": 0,
+  "unverified_must": 0
+ },
+ "schema": "icflow.status/1",
+ "stages": [
+  {
+   "artifacts": [],
+   "messages": [],
+   "metrics": {
+    "errors": 0,
+    "issues": [],
+    "warnings": 0
+   },
+   "stage": "check",
+   "status": "pass",
+   "wall_s": 0
+  },
+  {
+   "artifacts": [
+    "sim/counter8_rtl/run.log"
+   ],
+   "messages": [],
+   "metrics": {
+    "tests": {
+     "counter8_rtl": {
+      "level": "rtl",
+      "log": "sim/counter8_rtl/run.log",
+      "message": "PASS",
+      "passed": true
+     }
+    },
+    "tests_failed": 0,
+    "tests_run": 1
+   },
+   "stage": "sim",
+   "status": "pass",
+   "wall_s": 1
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/synth.log",
+    "raw/synth.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "area_um2": 1361.024,
+    "cell_count": 36
+   },
+   "stage": "synth",
+   "status": "pass",
+   "wall_s": 8
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/pnr.log",
+    "raw/pnr.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "die_area_um2": 5481.15,
+    "instance_count": 162,
+    "route_drc_errors": 0,
+    "utilization": 0.74938
+   },
+   "stage": "pnr",
+   "status": "pass",
+   "wall_s": 95
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/sta.log",
+    "raw/sta.metrics.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "hold_slack_ns": 0.41350901651001604,
+    "max_cap_violations": 0,
+    "max_slew_violations": 0,
+    "power_total_w": 0.0011241200845688581,
+    "setup_slack_ns": 10.9805696532296,
+    "setup_tns_ns": 0.0
+   },
+   "stage": "sta",
+   "status": "pass",
+   "wall_s": 8
+  },
+  {
+   "artifacts": [
+    "config.json",
+    "logs/signoff.log",
+    "raw/signoff.metrics.json",
+    "sim/counter8_gate/run.log"
+   ],
+   "messages": [],
+   "metrics": {
+    "antenna_violations": 0,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "tests": {
+     "counter8_gate": {
+      "level": "gate",
+      "log": "sim/counter8_gate/run.log",
+      "message": "PASS",
+      "passed": true
+     }
+    },
+    "xor_differences": 0
+   },
+   "stage": "signoff",
+   "status": "pass",
+   "wall_s": 90
+  },
+  {
+   "artifacts": [
+    "out/counter8.gds",
+    "out/counter8.png",
+    "out/manifest.json"
+   ],
+   "messages": [],
+   "metrics": {
+    "gds_bytes": 168404
+   },
+   "stage": "gds",
+   "status": "pass",
+   "wall_s": 3
+  }
+ ],
+ "until": "gds",
+ "verdict": {
+  "ok": true,
+  "reasons": []
+ }
+}

@@ -1,0 +1,172 @@
++ define_corners nom_tt_025C_5v00
+Reading timing models for corner nom_tt_025C_5v00…
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib.gz
+Reading timing library for the 'nom_tt_025C_5v00' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz'…
++ read_liberty -corner nom_tt_025C_5v00 /foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib.gz
+Reading OpenROAD database at '/work/runs/icflow/21-openroad-generatepdn/uart_tx.odb'…
++ read_db /work/runs/icflow/21-openroad-generatepdn/uart_tx.odb
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Thu Nov 26 19:10:39 2026
+###############################################################################
+current_design uart_tx
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 20.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[0]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[1]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[2]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[3]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[4]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[5]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[6]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {data[7]}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_input_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {start}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {busy}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {tx}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0729 [get_ports {busy}]
+set_load -pin_load 0.0729 [get_ports {tx}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_4 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {start}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[7]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[6]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[5]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[4]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[3]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[2]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[1]}]
+set_driving_cell -lib_cell gf180mcu_fd_sc_mcu7t5v0__inv_1 -pin {ZN} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {data[0]}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 3.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ global_placement -density 0.650535 -skip_io -pad_right 0 -pad_left 0 -init_wirelength_coef 0.25
+[INFO GPL-0190] Using 8 of 16 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.560  3.920 ) um
+[INFO GPL-0004] CoreBBox: (  6.720 15.680 ) ( 120.400 129.360 ) um
+[INFO GPL-0016] Core area:                   12923.142 um^2
+[INFO GPL-0036] Movable instances area:       6521.939 um^2
+[INFO GPL-0037] Total instances area:         7114.643 um^2
+[INFO GPL-0035] Pin density area adjust:       543.973 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:               346
+[INFO GPL-0007] Movable instances:                 211
+[INFO GPL-0008] Fixed instances:                   135
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                    222
+[INFO GPL-0011] Number of pins:                    764
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 127.650 145.570 ) um
+[INFO GPL-0013] Placement BBox: (  6.720 15.680 ) ( 120.400 129.360 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 12923.142 um^2
+[INFO GPL-0017] Fixed instances area:          592.704 um^2
+[INFO GPL-0018] Movable instances area:       7065.913 um^2
+[INFO GPL-0019] Utilization:                    57.305 %
+[INFO GPL-0020] Standard cells area:          7065.913 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 211	Region center = 0
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6505
+[INFO GPL-0024] Movable insts average area:     33.488 um^2
+[INFO GPL-0025] Ideal bin area:                 51.477 um^2
+[INFO GPL-0026] Ideal bin count:                   251
+[INFO GPL-0027] Total bin area:              12923.142 um^2
+[INFO GPL-0028] Bin count (X, Y):           8 ,      8
+[INFO GPL-0029] Bin size (W * H):      14.210 * 14.210 um
+[INFO GPL-0030] Number of bins:                     64
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9269 |  8.619175e+02 |   +0.00% |  7.98e-15 |      
+       10 |   0.9266 |  8.052655e+02 |   -6.57% |  1.30e-14 |      
+       20 |   0.9266 |  8.038470e+02 |   -0.18% |  2.12e-14 |      
+       30 |   0.9266 |  8.042740e+02 |   +0.05% |  3.45e-14 |      
+       40 |   0.9266 |  8.041010e+02 |   -0.02% |  5.62e-14 |      
+       50 |   0.9266 |  8.040720e+02 |   -0.00% |  9.15e-14 |      
+       60 |   0.9266 |  8.041795e+02 |   +0.01% |  1.49e-13 |      
+       70 |   0.9266 |  8.047525e+02 |   +0.07% |  2.43e-13 |      
+       80 |   0.9266 |  8.054470e+02 |   +0.09% |  3.96e-13 |      
+       90 |   0.9266 |  8.064625e+02 |   +0.13% |  6.44e-13 |      
+      100 |   0.9266 |  8.069005e+02 |   +0.05% |  1.05e-12 |      
+      110 |   0.9265 |  8.083765e+02 |   +0.18% |  1.71e-12 |      
+      120 |   0.9265 |  8.117685e+02 |   +0.42% |  2.78e-12 |      
+      130 |   0.9262 |  8.134870e+02 |   +0.21% |  4.54e-12 |      
+      140 |   0.9246 |  8.216870e+02 |   +1.01% |  7.39e-12 |      
+      150 |   0.8783 |  8.968785e+02 |   +9.15% |  1.20e-11 |      
+      160 |   0.8486 |  1.245155e+03 |  +38.83% |  1.96e-11 |      
+      170 |   0.8140 |  1.293177e+03 |   +3.86% |  3.19e-11 |      
+      180 |   0.7874 |  1.324180e+03 |   +2.40% |  5.20e-11 |      
+      190 |   0.7808 |  1.634795e+03 |  +23.46% |  8.47e-11 |      
+      200 |   0.6739 |  2.172293e+03 |  +32.88% |  1.38e-10 |      
+      210 |   0.6323 |  2.476050e+03 |  +13.98% |  2.25e-10 |      
+      220 |   0.5893 |  2.780831e+03 |  +12.31% |  3.66e-10 |      
+      230 |   0.5426 |  3.011323e+03 |   +8.29% |  5.96e-10 |      
+      240 |   0.4962 |  3.243880e+03 |   +7.72% |  9.71e-10 |      
+      250 |   0.4463 |  3.479459e+03 |   +7.26% |  1.58e-09 |      
+      260 |   0.3938 |  3.686493e+03 |   +5.95% |  2.58e-09 |      
+      270 |   0.3362 |  3.898966e+03 |   +5.76% |  4.15e-09 |      
+      280 |   0.2949 |  4.034295e+03 |   +3.47% |  6.12e-09 |      
+      290 |   0.2491 |  4.117003e+03 |   +2.05% |  9.01e-09 |      
+      300 |   0.2129 |  4.212235e+03 |   +2.31% |  1.33e-08 |      
+      310 |   0.1738 |  4.313069e+03 |   +2.39% |  1.96e-08 |      
+      320 |   0.1386 |  4.392934e+03 |   +1.85% |  2.88e-08 |      
+      330 |   0.1097 |  4.424310e+03 |   +0.71% |  4.25e-08 |      
+      334 |   0.0996 |  4.414266e+03 |          |  5.15e-08 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 334
+[INFO GPL-1002] Placed Cell Area             7065.9125
+[INFO GPL-1003] Available Free Area         12330.4384
+[INFO GPL-1004] Minimum Feasible Density        0.5800 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.6367
+[INFO GPL-1008]     - For 80% usage of free space: 0.7163
+[INFO GPL-1014] Final placement area: 7065.91 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 4455.72
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Endcap cell                              58     254.64
+  Tap cell                                 77     338.06
+  Buffer                                   13     272.20
+  Inverter                                 10      92.20
+  Sequential cell                          30    1909.82
+  Multi-Input combinational cell          158    4247.71
+  Total                                   346    7114.64
+Writing OpenROAD database to '/work/runs/icflow/24-openroad-globalplacementskipio/uart_tx.odb'…
+Writing netlist to '/work/runs/icflow/24-openroad-globalplacementskipio/uart_tx.nl.v'…
+Writing powered netlist to '/work/runs/icflow/24-openroad-globalplacementskipio/uart_tx.pnl.v'…
+Writing layout to '/work/runs/icflow/24-openroad-globalplacementskipio/uart_tx.def'…
+Writing timing constraints to '/work/runs/icflow/24-openroad-globalplacementskipio/uart_tx.sdc'…

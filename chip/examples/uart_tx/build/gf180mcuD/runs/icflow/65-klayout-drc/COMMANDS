@@ -1,0 +1,2 @@
+klayout -b -zz -r /foss/pdks/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc -rd input=/work/runs/icflow/57-magic-streamout/uart_tx.gds -rd topcell=uart_tx -rd report=/work/runs/icflow/65-klayout-drc/reports/drc.klayout.lyrdb -rd variant=gf180mcuD -rd decks=all,-antenna,-density -rd threads=16
+python3 /usr/local/lib/python3.12/dist-packages/librelane/scripts/klayout/xml_drc_report_to_json.py --xml-file=/work/runs/icflow/65-klayout-drc/reports/drc.klayout.lyrdb --json-file=/work/runs/icflow/65-klayout-drc/reports/drc.klayout.json --metric=klayout__drc_error__count

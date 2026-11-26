@@ -1,0 +1,1528 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+1. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+Imported 428 cell types from liberty file.
+
+2. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+3. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+4. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+5. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+6. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+7. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz
+Imported 2 cell types from liberty file.
+
+8. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz
+Imported 5 cell types from liberty file.
+[INFO] Using SDC file '/work/runs/icflow/06-yosys-synthesis/synthesis.abc.sdc' for ABC…
+
+9. Executing Verilog-2005 frontend: /project/rtl/uart_tx.v
+Parsing SystemVerilog input from `/project/rtl/uart_tx.v' to AST representation.
+Storing AST representation for module `$abstract\uart_tx'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+11. Executing AST frontend in derive mode using pre-parsed AST for module `\uart_tx'.
+Generating RTLIL representation for module `\uart_tx'.
+
+11.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+
+11.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Removing unused module `$abstract\uart_tx'.
+Removed 1 unused modules.
+Renaming module uart_tx to uart_tx.
+
+12. Executing ATTRMAP pass (move or copy attributes).
+
+13. Executing TRIBUF pass.
+
+14. Executing HIERARCHY pass (managing design hierarchy).
+
+14.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+
+14.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Removed 0 unused modules.
+
+15. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+16. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $/project/rtl/uart_tx.v:29$proc$1096 in module uart_tx.
+Marked 6 switch rules as full_case in process $/project/rtl/uart_tx.v:29$proc$1096 in module uart_tx.
+Removed a total of 1 dead cases.
+
+17. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+18. Executing PROC_INIT pass (extract init attributes).
+
+19. Executing PROC_ARST pass (detect async resets in processes).
+
+20. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~7 debug messages>
+
+21. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+     1/5: $0\shreg[7:0]
+     2/5: $0\bit_idx[2:0]
+     3/5: $0\cnt[15:0]
+     4/5: $0\state[1:0]
+     5/5: $0\tx[0:0]
+
+22. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+23. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\uart_tx.\tx' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+  created $dff cell `$procdff$1193' with positive edge clock.
+Creating register for signal `\uart_tx.\state' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+  created $dff cell `$procdff$1194' with positive edge clock.
+Creating register for signal `\uart_tx.\cnt' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+  created $dff cell `$procdff$1195' with positive edge clock.
+Creating register for signal `\uart_tx.\bit_idx' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+  created $dff cell `$procdff$1196' with positive edge clock.
+Creating register for signal `\uart_tx.\shreg' using process `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+  created $dff cell `$procdff$1197' with positive edge clock.
+
+24. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+25. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+Removing empty process `uart_tx.$/project/rtl/uart_tx.v:29$proc$1096'.
+Cleaned up 7 empty switches.
+
+26. Executing CHECK pass (checking for obvious problems).
+Checking module uart_tx...
+Found and reported 0 problems.
+
+27. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+<suppressed ~5 debug messages>
+
+28. Executing FLATTEN pass (flatten design).
+
+29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+30. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 31 unused wires.
+<suppressed ~1 debug messages>
+
+31. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+32. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 56 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Computing hashes of 43 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+33. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~34 debug messages>
+
+34. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+35. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 43 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Computing hashes of 41 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+36. Executing OPT_DFF pass (perform DFF optimizations).
+
+37. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 15 unused wires.
+<suppressed ~1 debug messages>
+
+38. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+39. Rerunning OPT passes. (Maybe there is more to do…)
+
+40. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~36 debug messages>
+
+41. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+    New ctrl vector for $pmux cell $procmux$1136: { $auto$opt_reduce.cc:137:opt_pmux$1199 $procmux$1113_CMP }
+  Optimizing cells in module \uart_tx.
+Performed a total of 1 changes.
+
+42. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 42 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+43. Executing OPT_DFF pass (perform DFF optimizations).
+
+44. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+45. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+46. Rerunning OPT passes. (Maybe there is more to do…)
+
+47. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~32 debug messages>
+
+48. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+49. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 42 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+50. Executing OPT_DFF pass (perform DFF optimizations).
+
+51. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+52. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+53. Executing FSM pass (extract and optimize FSM).
+
+53.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking uart_tx.state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+
+53.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+53.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+53.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+53.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+53.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+53.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+53.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+54. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+55. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 42 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+56. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~32 debug messages>
+
+57. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+58. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 42 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+59. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$1197 ($dff) from module uart_tx (D = $procmux$1109_Y, Q = \shreg, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$1200 ($sdff) from module uart_tx (D = $procmux$1109_Y, Q = \shreg).
+Adding SRST signal on $procdff$1196 ($dff) from module uart_tx (D = $procmux$1124_Y, Q = \bit_idx, rval = 3'000).
+Adding EN signal on $auto$ff.cc:337:slice$1212 ($sdff) from module uart_tx (D = $procmux$1124_Y, Q = \bit_idx).
+Adding SRST signal on $procdff$1195 ($dff) from module uart_tx (D = $procmux$1136_Y, Q = \cnt, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1224 ($sdff) from module uart_tx (D = $procmux$1136_Y, Q = \cnt).
+Adding SRST signal on $procdff$1194 ($dff) from module uart_tx (D = $procmux$1155_Y, Q = \state, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1232 ($sdff) from module uart_tx (D = $procmux$1155_Y, Q = \state).
+Adding SRST signal on $procdff$1193 ($dff) from module uart_tx (D = $procmux$1181_Y, Q = \tx, rval = 1'1).
+Adding EN signal on $auto$ff.cc:337:slice$1248 ($sdff) from module uart_tx (D = $procmux$1181_Y, Q = \tx).
+
+60. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 5 unused cells and 5 unused wires.
+<suppressed ~6 debug messages>
+
+61. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+<suppressed ~5 debug messages>
+
+62. Rerunning OPT passes. (Maybe there is more to do…)
+
+63. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+64. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+65. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 61 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Computing hashes of 53 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+<suppressed ~24 debug messages>
+Removed a total of 8 cells.
+
+66. Executing OPT_DFF pass (perform DFF optimizations).
+
+67. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+68. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+69. Rerunning OPT passes. (Maybe there is more to do…)
+
+70. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+71. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+72. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 53 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+73. Executing OPT_DFF pass (perform DFF optimizations).
+
+74. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+75. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+76. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 16) from port B of cell uart_tx.$/project/rtl/uart_tx.v:27$eq$1095 ($eq).
+Removed top 2 bits (of 3) from port B of cell uart_tx.$/project/rtl/uart_tx.v:63$add$1099 ($add).
+Removed top 15 bits (of 16) from port B of cell uart_tx.$/project/rtl/uart_tx.v:75$add$1101 ($add).
+Removed top 1 bits (of 2) from port B of cell uart_tx.$procmux$1186_CMP0 ($eq).
+
+77. Executing PEEPOPT pass (run peephole optimizers).
+
+78. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+79. Executing BOOTH pass (map to Booth multipliers).
+Mapped 0 multipliers.
+
+80. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module uart_tx:
+  creating $macc model for $/project/rtl/uart_tx.v:63$add$1099 ($add).
+  creating $macc model for $/project/rtl/uart_tx.v:75$add$1101 ($add).
+  creating $alu model for $macc $/project/rtl/uart_tx.v:75$add$1101.
+  creating $alu model for $macc $/project/rtl/uart_tx.v:63$add$1099.
+  creating $alu cell for $/project/rtl/uart_tx.v:63$add$1099: $auto$alumacc.cc:578:replace_alu$1258
+  creating $alu cell for $/project/rtl/uart_tx.v:75$add$1101: $auto$alumacc.cc:578:replace_alu$1261
+  created 2 $alu and 0 $macc cells.
+
+81. Executing ARITH_TREE pass.
+
+82. Executing SHARE pass (SAT-based resource sharing).
+
+83. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+84. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 53 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+85. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+86. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+87. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 53 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+88. Executing OPT_DFF pass (perform DFF optimizations).
+
+89. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+90. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+91. Executing MEMORY pass.
+
+91.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+91.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+91.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+91.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+91.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+91.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+91.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+91.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+91.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+91.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+92. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+93. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+<suppressed ~21 debug messages>
+
+94. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 39 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+95. Executing OPT_DFF pass (perform DFF optimizations).
+
+96. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 14 unused wires.
+<suppressed ~1 debug messages>
+
+97. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+98. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+99. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 39 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+100. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~11 debug messages>
+
+101. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+102. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 39 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+103. Executing OPT_SHARE pass.
+
+104. Executing OPT_DFF pass (perform DFF optimizations).
+
+105. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+106. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+107. Executing TECHMAP pass (map to technology primitives).
+
+107.1. Executing Verilog-2005 frontend: /foss/tools/yosys/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/foss/tools/yosys/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+107.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $pmux.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $ne.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$2af30114e9bd4ccb04dad757b3f0a8f6bf0615b0\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000010000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000010000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $and.
+No more expansions possible.
+<suppressed ~454 debug messages>
+
+108. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+<suppressed ~257 debug messages>
+
+109. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 221 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Computing hashes of 202 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+<suppressed ~57 debug messages>
+Removed a total of 19 cells.
+
+110. Executing OPT_DFF pass (perform DFF optimizations).
+
+111. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 16 unused cells and 183 unused wires.
+<suppressed ~17 debug messages>
+
+112. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+113. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 186 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+114. Executing OPT_DFF pass (perform DFF optimizations).
+
+115. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+116. Executing ABC pass (technology mapping using ABC).
+
+116.1. Summary of detected clock domains:
+  12 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$1256, arst={ }, srst=\rst
+  22 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$1246, arst={ }, srst=\rst
+  111 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$1230, arst={ }, srst=\rst
+  16 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$1222, arst={ }, srst=\rst
+  25 cells in clk=\clk, en=$auto$simple.cc:230:make_patterns_logic$1210, arst={ }, srst=\rst
+
+116.2. Extracting gate netlist of module `\uart_tx' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$1256, synchronously reset by \rst
+
+116.3. Extracting gate netlist of module `\uart_tx' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$1246, synchronously reset by \rst
+
+116.4. Extracting gate netlist of module `\uart_tx' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$1230, synchronously reset by \rst
+
+116.5. Extracting gate netlist of module `\uart_tx' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$1222, synchronously reset by \rst
+
+116.6. Extracting gate netlist of module `\uart_tx' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, enabled by $auto$simple.cc:230:make_patterns_logic$1210, synchronously reset by \rst
+
+116.6.1. Executed ABC.
+Extracted 11 gates and 21 wires to a netlist network with 10 inputs and 6 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+116.6.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:              NAND cells:        2
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:             ORNOT cells:        3
+ABC RESULTS:        internal signals:        5
+ABC RESULTS:           input signals:       10
+ABC RESULTS:          output signals:        6
+Removing temp directory.
+
+116.6.1. Executed ABC.
+Extracted 20 gates and 31 wires to a netlist network with 9 inputs and 9 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+116.6.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        4
+ABC RESULTS:              NAND cells:        2
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        5
+ABC RESULTS:             ORNOT cells:        4
+ABC RESULTS:        internal signals:       13
+ABC RESULTS:           input signals:        9
+ABC RESULTS:          output signals:        9
+Removing temp directory.
+
+116.6.1. Executed ABC.
+Extracted 95 gates and 116 wires to a netlist network with 20 inputs and 21 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+116.6.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       37
+ABC RESULTS:            ANDNOT cells:       13
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:        2
+ABC RESULTS:               NOR cells:        6
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:       11
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:              XNOR cells:        1
+ABC RESULTS:               XOR cells:        3
+ABC RESULTS:        internal signals:       75
+ABC RESULTS:           input signals:       20
+ABC RESULTS:          output signals:       21
+Removing temp directory.
+
+116.6.1. Executed ABC.
+Extracted 13 gates and 22 wires to a netlist network with 8 inputs and 8 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+116.6.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        4
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               NOR cells:        4
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:              XNOR cells:        1
+ABC RESULTS:        internal signals:        6
+ABC RESULTS:           input signals:        8
+ABC RESULTS:          output signals:        8
+Removing temp directory.
+
+116.6.1. Executed ABC.
+Extracted 17 gates and 43 wires to a netlist network with 25 inputs and 15 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+116.6.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        4
+ABC RESULTS:            ANDNOT cells:        2
+ABC RESULTS:               MUX cells:        7
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        3
+ABC RESULTS:           input signals:       25
+ABC RESULTS:          output signals:       15
+Removing temp directory.
+Removing global temp directory.
+
+117. Executing OPT pass (performing simple optimizations).
+
+117.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+117.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 166 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Computing hashes of 165 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+117.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+117.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 147 unused wires.
+<suppressed ~1 debug messages>
+
+117.5. Finished fast OPT passes.
+
+118. Executing HIERARCHY pass (managing design hierarchy).
+
+118.1. Analyzing design hierarchy..
+Top module:  \uart_tx
+
+118.2. Analyzing design hierarchy..
+Top module:  \uart_tx
+Removed 0 unused modules.
+
+119. Executing CHECK pass (checking for obvious problems).
+Checking module uart_tx...
+Found and reported 0 problems.
+
+120. Printing statistics.
+
+=== uart_tx ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      144 wires
+      178 wire bits
+       11 public wires
+       43 public wire bits
+        6 ports
+       13 port bits
+      165 cells
+       17   $_ANDNOT_
+       52   $_AND_
+        8   $_MUX_
+        6   $_NAND_
+       11   $_NOR_
+        9   $_NOT_
+        7   $_ORNOT_
+       20   $_OR_
+       29   $_SDFFE_PP0P_
+        1   $_SDFFE_PP1P_
+        2   $_XNOR_
+        3   $_XOR_
+
+121. Executing OPT pass (performing simple optimizations).
+
+121.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+121.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 165 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+121.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \uart_tx..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+121.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \uart_tx.
+Performed a total of 0 changes.
+
+121.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\uart_tx'.
+Computing hashes of 165 cells of `\uart_tx'.
+Finding duplicate cells in `\uart_tx'.
+Removed a total of 0 cells.
+
+121.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+121.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+121.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module uart_tx.
+
+121.9. Finished fast OPT passes. (There is nothing left to do.)
+
+122. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\uart_tx": {
+         "num_wires":         144,
+         "num_wire_bits":     178,
+         "num_pub_wires":     11,
+         "num_pub_wire_bits": 43,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         165,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 17,
+            "$_AND_": 52,
+            "$_MUX_": 8,
+            "$_NAND_": 6,
+            "$_NOR_": 11,
+            "$_NOT_": 9,
+            "$_ORNOT_": 7,
+            "$_OR_": 20,
+            "$_SDFFE_PP0P_": 29,
+            "$_SDFFE_PP1P_": 1,
+            "$_XNOR_": 2,
+            "$_XOR_": 3
+         }
+      }
+   },
+      "design": {
+         "num_wires":         144,
+         "num_wire_bits":     178,
+         "num_pub_wires":     11,
+         "num_pub_wire_bits": 43,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         165,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 17,
+            "$_AND_": 52,
+            "$_MUX_": 8,
+            "$_NAND_": 6,
+            "$_NOR_": 11,
+            "$_NOT_": 9,
+            "$_ORNOT_": 7,
+            "$_OR_": 20,
+            "$_SDFFE_PP0P_": 29,
+            "$_SDFFE_PP1P_": 1,
+            "$_XNOR_": 2,
+            "$_XOR_": 3
+         }
+      }
+}
+
+123. Printing statistics.
+
+=== uart_tx ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      144 wires
+      178 wire bits
+       11 public wires
+       43 public wire bits
+        6 ports
+       13 port bits
+      165 cells
+       17   $_ANDNOT_
+       52   $_AND_
+        8   $_MUX_
+        6   $_NAND_
+       11   $_NOR_
+        9   $_NOT_
+        7   $_ORNOT_
+       20   $_OR_
+       29   $_SDFFE_PP0P_
+        1   $_SDFFE_PP1P_
+        2   $_XNOR_
+        3   $_XOR_
+
+   Area for cell type $_ANDNOT_ is unknown!
+   Area for cell type $_AND_ is unknown!
+   Area for cell type $_MUX_ is unknown!
+   Area for cell type $_NAND_ is unknown!
+   Area for cell type $_NOR_ is unknown!
+   Area for cell type $_NOT_ is unknown!
+   Area for cell type $_ORNOT_ is unknown!
+   Area for cell type $_OR_ is unknown!
+   Area for cell type $_SDFFE_PP0P_ is unknown!
+   Area for cell type $_SDFFE_PP1P_ is unknown!
+   Area for cell type $_XNOR_ is unknown!
+   Area for cell type $_XOR_ is unknown!
+
+[INFO] Applying tri-state buffer mapping from '/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v'…
+
+124. Executing TECHMAP pass (map to technology primitives).
+
+124.1. Executing Verilog-2005 frontend: /foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v
+Parsing Verilog input from `/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v' to AST representation.
+Generating RTLIL representation for module `$_TBUF_'.
+Successfully finished Verilog frontend.
+
+124.2. Continuing TECHMAP pass.
+No more expansions possible.
+<suppressed ~3 debug messages>
+
+125. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+[INFO] Applying latch mapping from '/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v'…
+
+126. Executing TECHMAP pass (map to technology primitives).
+
+126.1. Executing Verilog-2005 frontend: /foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v
+Parsing Verilog input from `/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v' to AST representation.
+Generating RTLIL representation for module `$_DLATCH_P_'.
+Generating RTLIL representation for module `$_DLATCH_N_'.
+Successfully finished Verilog frontend.
+
+126.2. Continuing TECHMAP pass.
+No more expansions possible.
+<suppressed ~4 debug messages>
+
+127. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+
+128. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
+  cell sky130_fd_sc_hd__dfxtp_1 (noninv, pins=3, area=20.02) is a direct match for cell type $_DFF_P_.
+  cell sky130_fd_sc_hd__dfrtn_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_NN0_.
+  cell sky130_fd_sc_hd__dfrtp_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_PN0_.
+  cell sky130_fd_sc_hd__dfstp_1 (noninv, pins=4, area=26.28) is a direct match for cell type $_DFF_PN1_.
+  cell sky130_fd_sc_hd__edfxtp_1 (noninv, pins=4, area=30.03) is a direct match for cell type $_DFFE_PP_.
+  cell sky130_fd_sc_hd__dfbbn_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_NNN_.
+  cell sky130_fd_sc_hd__dfbbp_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_PNN_.
+  cell sky130_fd_sc_hd__dlxtn_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_N_.
+  cell sky130_fd_sc_hd__dlxtp_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_P_.
+  cell sky130_fd_sc_hd__dlrtn_1 (noninv, pins=4, area=17.52) is a direct match for cell type $_DLATCH_NN0_.
+  cell sky130_fd_sc_hd__dlrtp_1 (noninv, pins=4, area=16.27) is a direct match for cell type $_DLATCH_PN0_.
+  final dff/dlatch cell mappings:
+    unmapped dff/dlatch cell: $_DFF_N_
+    \sky130_fd_sc_hd__dfxtp_1 _DFF_P_ (.CLK( C), .D( D), .Q( Q));
+    \sky130_fd_sc_hd__dfrtn_1 _DFF_NN0_ (.CLK_N( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DFF_NN1_
+    unmapped dff/dlatch cell: $_DFF_NP0_
+    unmapped dff/dlatch cell: $_DFF_NP1_
+    \sky130_fd_sc_hd__dfrtp_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    \sky130_fd_sc_hd__dfstp_1 _DFF_PN1_ (.CLK( C), .D( D), .Q( Q), .SET_B( R));
+    unmapped dff/dlatch cell: $_DFF_PP0_
+    unmapped dff/dlatch cell: $_DFF_PP1_
+    unmapped dff/dlatch cell: $_DFFE_NN_
+    unmapped dff/dlatch cell: $_DFFE_NP_
+    unmapped dff/dlatch cell: $_DFFE_PN_
+    \sky130_fd_sc_hd__edfxtp_1 _DFFE_PP_ (.CLK( C), .D( D), .DE( E), .Q( Q));
+    \sky130_fd_sc_hd__dfbbn_1 _DFFSR_NNN_ (.CLK_N( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_NNP_
+    unmapped dff/dlatch cell: $_DFFSR_NPN_
+    unmapped dff/dlatch cell: $_DFFSR_NPP_
+    \sky130_fd_sc_hd__dfbbp_1 _DFFSR_PNN_ (.CLK( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_PNP_
+    unmapped dff/dlatch cell: $_DFFSR_PPN_
+    unmapped dff/dlatch cell: $_DFFSR_PPP_
+    \sky130_fd_sc_hd__dlxtn_1 _DLATCH_N_ (.D( D), .GATE_N( E), .Q( Q));
+    \sky130_fd_sc_hd__dlxtp_1 _DLATCH_P_ (.D( D), .GATE( E), .Q( Q));
+    \sky130_fd_sc_hd__dlrtn_1 _DLATCH_NN0_ (.D( D), .GATE_N( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_NN1_
+    unmapped dff/dlatch cell: $_DLATCH_NP0_
+    unmapped dff/dlatch cell: $_DLATCH_NP1_
+    \sky130_fd_sc_hd__dlrtp_1 _DLATCH_PN0_ (.D( D), .GATE( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_PN1_
+    unmapped dff/dlatch cell: $_DLATCH_PP0_
+    unmapped dff/dlatch cell: $_DLATCH_PP1_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPP_
+
+128.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
+Mapping DFF/DLATCH cells in module `\uart_tx':
+  mapped 30 $_DFF_P_ cells to \sky130_fd_sc_hd__dfxtp_1 cells.
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\uart_tx": {
+         "num_wires":         204,
+         "num_wire_bits":     238,
+         "num_pub_wires":     11,
+         "num_pub_wire_bits": 43,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         225,
+         "num_submodules":       0,
+         "area":              600.576000,
+         "sequential_area":    600.576000,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 17,
+            "$_AND_": 52,
+            "$_MUX_": 68,
+            "$_NAND_": 6,
+            "$_NOR_": 11,
+            "$_NOT_": 9,
+            "$_ORNOT_": 7,
+            "$_OR_": 20,
+            "$_XNOR_": 2,
+            "$_XOR_": 3,
+            "sky130_fd_sc_hd__dfxtp_1": 30
+         }
+      }
+   },
+      "design": {
+         "num_wires":         204,
+         "num_wire_bits":     238,
+         "num_pub_wires":     11,
+         "num_pub_wire_bits": 43,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         225,
+         "num_submodules":       0,
+         "area":              600.576000,
+         "sequential_area":    600.576000,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 17,
+            "$_AND_": 52,
+            "$_MUX_": 68,
+            "$_NAND_": 6,
+            "$_NOR_": 11,
+            "$_NOT_": 9,
+            "$_ORNOT_": 7,
+            "$_OR_": 20,
+            "$_XNOR_": 2,
+            "$_XOR_": 3,
+            "sky130_fd_sc_hd__dfxtp_1": 30
+         }
+      }
+}
+
+129. Printing statistics.
+
+=== uart_tx ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      204        - wires
+      238        - wire bits
+       11        - public wires
+       43        - public wire bits
+        6        - ports
+       13        - port bits
+      225  600.576 cells
+       17        -   $_ANDNOT_
+       52        -   $_AND_
+       68        -   $_MUX_
+        6        -   $_NAND_
+       11        -   $_NOR_
+        9        -   $_NOT_
+        7        -   $_ORNOT_
+       20        -   $_OR_
+        2        -   $_XNOR_
+        3        -   $_XOR_
+       30  600.576   sky130_fd_sc_hd__dfxtp_1
+
+   Area for cell type $_ANDNOT_ is unknown!
+   Area for cell type $_AND_ is unknown!
+   Area for cell type $_MUX_ is unknown!
+   Area for cell type $_NAND_ is unknown!
+   Area for cell type $_NOR_ is unknown!
+   Area for cell type $_NOT_ is unknown!
+   Area for cell type $_ORNOT_ is unknown!
+   Area for cell type $_OR_ is unknown!
+   Area for cell type $_XNOR_ is unknown!
+   Area for cell type $_XOR_ is unknown!
+
+   Chip area for module '\uart_tx': 600.576000
+     of which used for sequential elements: 600.576000 (100.00%)
+
+[INFO] Using generated ABC strategy script '/work/runs/icflow/06-yosys-synthesis/DELAY_4.abc'…
+
+130. Executing ABC pass (technology mapping using ABC).
+
+130.1. Summary of detected clock domains:
+  225 cells in clk={ }, en={ }, arst={ }, srst={ }
+
+130.2. Extracting gate netlist of module `\uart_tx' to `/tmp/yosys-abc-f41QIq/input.blif'..
+No matching clock domain found. Not extracting any FF cells.
+
+130.2.1. Executed ABC.
+Extracted 195 gates and 237 wires to a netlist network with 40 inputs and 31 outputs.
+Running ABC script: /tmp/yosys-abc-f41QIq/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source /tmp/yosys-abc-f41QIq/abc.script
+ABC: + read_blif /tmp/yosys-abc-f41QIq/input.blif 
+ABC: + read_scl /tmp/yosys-liberty-scl-cache-1000/yosys_merged_9bcab45f.scl 
+ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
+ABC: + read_constr -v /work/runs/icflow/06-yosys-synthesis/synthesis.abc.sdc 
+ABC: Setting driving cell to be "sky130_fd_sc_hd__inv_2".
+ABC: Setting output load to be 33.442001.
+ABC: + source /work/runs/icflow/06-yosys-synthesis/DELAY_4.abc 
+ABC: WireLoad = "Small"  Gates =    153 ( 13.7 %)   Cap = 12.3 ff ( 11.1 %)   Area =     1186.14 ( 71.2 %)   Delay =  2378.43 ps  (  6.5 %)               
+ABC: WireLoad = "none"  Gates =    153 ( 13.7 %)   Cap = 11.6 ff (  9.2 %)   Area =     1053.51 ( 73.9 %)   Delay =  1882.67 ps  ( 12.4 %)               
+ABC: Path  0 --       2 : 0    3 pi                        A =   0.00  Df =  32.0  -17.9 ps  S =  50.0 ps  Cin =  0.0 ff  Cout =   9.4 ff  Cmax =   0.0 ff  G =    0  
+ABC: Path  1 --      77 : 4    1 sky130_fd_sc_hd__or4b_4   A =  13.76  Df = 546.7 -324.2 ps  S =  92.3 ps  Cin =  2.2 ff  Cout =   9.2 ff  Cmax = 533.8 ff  G =  391  
+ABC: Path  2 --      80 : 4    8 sky130_fd_sc_hd__nor4_4   A =  21.27  Df = 961.4 -679.3 ps  S = 396.0 ps  Cin =  8.5 ff  Cout =  21.6 ff  Cmax = 112.6 ff  G =  240  
+ABC: Path  3 --      82 : 3    6 sky130_fd_sc_hd__a21o_4   A =  15.01  Df =1175.5 -533.9 ps  S =  70.3 ps  Cin =  4.5 ff  Cout =  19.5 ff  Cmax = 568.6 ff  G =  410  
+ABC: Path  4 --      83 : 1   10 sky130_fd_sc_hd__buf_8    A =  15.01  Df =1321.2 -531.9 ps  S =  94.6 ps  Cin =  7.0 ff  Cout =  52.3 ff  Cmax =5000.0 ff  G =  720  
+ABC: Path  5 --     112 : 5    1 sky130_fd_sc_hd__a311oi_4 A =  26.28  Df =1882.7 -394.0 ps  S = 495.7 ps  Cin =  8.4 ff  Cout =  33.4 ff  Cmax = 133.7 ff  G =  396  
+ABC: Start-point = pi1 (\cnt [3]).  End-point = po3 ($auto$rtlil.cc:3444:MuxGate$2033).
+ABC: netlist                       : i/o =   40/   31  lat =    0  nd =   153  edge =    416  area =1053.28  delay = 8.00  lev = 8
+ABC: + write_blif /tmp/yosys-abc-f41QIq/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 05> echo YOSYS_ABC_END
+
+130.2.2. Re-integrating ABC results.
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_2 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a21bo_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21o_4 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       16
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_2 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a221oi_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a311oi_2 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__a311oi_4 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a31o_2 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a32oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a41o_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a41oi_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__buf_1 cells:       11
+ABC RESULTS:   sky130_fd_sc_hd__buf_2 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__buf_4 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__buf_8 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__inv_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__inv_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__mux2_2 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       12
+ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nand4b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       22
+ABC RESULTS:   sky130_fd_sc_hd__nor2_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor4_4 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o21bai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o221ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or2_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__or4b_4 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        6
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        2
+ABC RESULTS:        internal signals:      166
+ABC RESULTS:           input signals:       40
+ABC RESULTS:          output signals:       31
+Removing temp directory.
+Removing global temp directory.
+
+131. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+Removed 0 unused cells and 235 unused wires.
+<suppressed ~2 debug messages>
+
+132. Executing SETUNDEF pass (replace undef values with defined constants).
+
+133. Executing HILOMAP pass (mapping to constant drivers).
+
+134. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+135. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \uart_tx..
+
+136. Executing INSBUF pass (insert buffer cells for connected wires).
+
+137. Executing CHECK pass (checking for obvious problems).
+Checking module uart_tx...
+Found and reported 0 problems.
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\uart_tx": {
+         "num_wires":         187,
+         "num_wire_bits":     194,
+         "num_pub_wires":     35,
+         "num_pub_wire_bits": 42,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         183,
+         "num_submodules":       0,
+         "area":              1654.086400,
+         "sequential_area":    600.576000,
+         "num_cells_by_type": {
+            "sky130_fd_sc_hd__a211oi_1": 1,
+            "sky130_fd_sc_hd__a211oi_2": 2,
+            "sky130_fd_sc_hd__a21bo_2": 1,
+            "sky130_fd_sc_hd__a21o_4": 1,
+            "sky130_fd_sc_hd__a21oi_1": 16,
+            "sky130_fd_sc_hd__a21oi_2": 2,
+            "sky130_fd_sc_hd__a221oi_2": 1,
+            "sky130_fd_sc_hd__a311oi_2": 5,
+            "sky130_fd_sc_hd__a311oi_4": 2,
+            "sky130_fd_sc_hd__a31o_2": 2,
+            "sky130_fd_sc_hd__a31oi_1": 1,
+            "sky130_fd_sc_hd__a32oi_1": 2,
+            "sky130_fd_sc_hd__a41o_1": 2,
+            "sky130_fd_sc_hd__a41oi_2": 1,
+            "sky130_fd_sc_hd__and3_1": 1,
+            "sky130_fd_sc_hd__buf_1": 11,
+            "sky130_fd_sc_hd__buf_2": 2,
+            "sky130_fd_sc_hd__buf_4": 1,
+            "sky130_fd_sc_hd__buf_8": 1,
+            "sky130_fd_sc_hd__dfxtp_1": 30,
+            "sky130_fd_sc_hd__inv_1": 5,
+            "sky130_fd_sc_hd__inv_2": 1,
+            "sky130_fd_sc_hd__mux2_2": 2,
+            "sky130_fd_sc_hd__mux2i_1": 7,
+            "sky130_fd_sc_hd__nand2_1": 12,
+            "sky130_fd_sc_hd__nand2b_1": 2,
+            "sky130_fd_sc_hd__nand3_1": 5,
+            "sky130_fd_sc_hd__nand3b_1": 3,
+            "sky130_fd_sc_hd__nand4_1": 4,
+            "sky130_fd_sc_hd__nand4b_1": 1,
+            "sky130_fd_sc_hd__nor2_1": 22,
+            "sky130_fd_sc_hd__nor2_2": 1,
+            "sky130_fd_sc_hd__nor2b_1": 2,
+            "sky130_fd_sc_hd__nor3_1": 4,
+            "sky130_fd_sc_hd__nor3b_1": 2,
+            "sky130_fd_sc_hd__nor4_1": 2,
+            "sky130_fd_sc_hd__nor4_4": 1,
+            "sky130_fd_sc_hd__o211ai_1": 1,
+            "sky130_fd_sc_hd__o21a_1": 2,
+            "sky130_fd_sc_hd__o21ai_0": 3,
+            "sky130_fd_sc_hd__o21bai_1": 2,
+            "sky130_fd_sc_hd__o221ai_1": 1,
+            "sky130_fd_sc_hd__o31ai_1": 1,
+            "sky130_fd_sc_hd__or2_2": 1,
+            "sky130_fd_sc_hd__or4_1": 2,
+            "sky130_fd_sc_hd__or4b_4": 1,
+            "sky130_fd_sc_hd__xnor2_1": 6,
+            "sky130_fd_sc_hd__xor2_1": 2
+         }
+      }
+   },
+      "design": {
+         "num_wires":         187,
+         "num_wire_bits":     194,
+         "num_pub_wires":     35,
+         "num_pub_wire_bits": 42,
+         "num_ports":         6,
+         "num_port_bits":     13,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         183,
+         "num_submodules":       0,
+         "area":              1654.086400,
+         "sequential_area":    600.576000,
+         "num_cells_by_type": {
+            "sky130_fd_sc_hd__a211oi_1": 1,
+            "sky130_fd_sc_hd__a211oi_2": 2,
+            "sky130_fd_sc_hd__a21bo_2": 1,
+            "sky130_fd_sc_hd__a21o_4": 1,
+            "sky130_fd_sc_hd__a21oi_1": 16,
+            "sky130_fd_sc_hd__a21oi_2": 2,
+            "sky130_fd_sc_hd__a221oi_2": 1,
+            "sky130_fd_sc_hd__a311oi_2": 5,
+            "sky130_fd_sc_hd__a311oi_4": 2,
+            "sky130_fd_sc_hd__a31o_2": 2,
+            "sky130_fd_sc_hd__a31oi_1": 1,
+            "sky130_fd_sc_hd__a32oi_1": 2,
+            "sky130_fd_sc_hd__a41o_1": 2,
+            "sky130_fd_sc_hd__a41oi_2": 1,
+            "sky130_fd_sc_hd__and3_1": 1,
+            "sky130_fd_sc_hd__buf_1": 11,
+            "sky130_fd_sc_hd__buf_2": 2,
+            "sky130_fd_sc_hd__buf_4": 1,
+            "sky130_fd_sc_hd__buf_8": 1,
+            "sky130_fd_sc_hd__dfxtp_1": 30,
+            "sky130_fd_sc_hd__inv_1": 5,
+            "sky130_fd_sc_hd__inv_2": 1,
+            "sky130_fd_sc_hd__mux2_2": 2,
+            "sky130_fd_sc_hd__mux2i_1": 7,
+            "sky130_fd_sc_hd__nand2_1": 12,
+            "sky130_fd_sc_hd__nand2b_1": 2,
+            "sky130_fd_sc_hd__nand3_1": 5,
+            "sky130_fd_sc_hd__nand3b_1": 3,
+            "sky130_fd_sc_hd__nand4_1": 4,
+            "sky130_fd_sc_hd__nand4b_1": 1,
+            "sky130_fd_sc_hd__nor2_1": 22,
+            "sky130_fd_sc_hd__nor2_2": 1,
+            "sky130_fd_sc_hd__nor2b_1": 2,
+            "sky130_fd_sc_hd__nor3_1": 4,
+            "sky130_fd_sc_hd__nor3b_1": 2,
+            "sky130_fd_sc_hd__nor4_1": 2,
+            "sky130_fd_sc_hd__nor4_4": 1,
+            "sky130_fd_sc_hd__o211ai_1": 1,
+            "sky130_fd_sc_hd__o21a_1": 2,
+            "sky130_fd_sc_hd__o21ai_0": 3,
+            "sky130_fd_sc_hd__o21bai_1": 2,
+            "sky130_fd_sc_hd__o221ai_1": 1,
+            "sky130_fd_sc_hd__o31ai_1": 1,
+            "sky130_fd_sc_hd__or2_2": 1,
+            "sky130_fd_sc_hd__or4_1": 2,
+            "sky130_fd_sc_hd__or4b_4": 1,
+            "sky130_fd_sc_hd__xnor2_1": 6,
+            "sky130_fd_sc_hd__xor2_1": 2
+         }
+      }
+}
+
+138. Printing statistics.
+
+=== uart_tx ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      187        - wires
+      194        - wire bits
+       35        - public wires
+       42        - public wire bits
+        6        - ports
+       13        - port bits
+      183 1.65E+03 cells
+        1    7.507   sky130_fd_sc_hd__a211oi_1
+        2   25.024   sky130_fd_sc_hd__a211oi_2
+        1    10.01   sky130_fd_sc_hd__a21bo_2
+        1   15.014   sky130_fd_sc_hd__a21o_4
+       16   80.077   sky130_fd_sc_hd__a21oi_1
+        2   17.517   sky130_fd_sc_hd__a21oi_2
+        1   15.014   sky130_fd_sc_hd__a221oi_2
+        5   75.072   sky130_fd_sc_hd__a311oi_2
+        2    52.55   sky130_fd_sc_hd__a311oi_4
+        2   17.517   sky130_fd_sc_hd__a31o_2
+        1    6.256   sky130_fd_sc_hd__a31oi_1
+        2   17.517   sky130_fd_sc_hd__a32oi_1
+        2   20.019   sky130_fd_sc_hd__a41o_1
+        1   16.266   sky130_fd_sc_hd__a41oi_2
+        1    6.256   sky130_fd_sc_hd__and3_1
+       11    41.29   sky130_fd_sc_hd__buf_1
+        2    10.01   sky130_fd_sc_hd__buf_2
+        1    7.507   sky130_fd_sc_hd__buf_4
+        1   15.014   sky130_fd_sc_hd__buf_8
+       30  600.576   sky130_fd_sc_hd__dfxtp_1
+        5   18.768   sky130_fd_sc_hd__inv_1
+        1    3.754   sky130_fd_sc_hd__inv_2
+        2   22.522   sky130_fd_sc_hd__mux2_2
+        7   70.067   sky130_fd_sc_hd__mux2i_1
+       12   45.043   sky130_fd_sc_hd__nand2_1
+        2   12.512   sky130_fd_sc_hd__nand2b_1
+        5   25.024   sky130_fd_sc_hd__nand3_1
+        3   22.522   sky130_fd_sc_hd__nand3b_1
+        4   25.024   sky130_fd_sc_hd__nand4_1
+        1    8.758   sky130_fd_sc_hd__nand4b_1
+       22   82.579   sky130_fd_sc_hd__nor2_1
+        1    6.256   sky130_fd_sc_hd__nor2_2
+        2   12.512   sky130_fd_sc_hd__nor2b_1
+        4   20.019   sky130_fd_sc_hd__nor3_1
+        2   15.014   sky130_fd_sc_hd__nor3b_1
+        2   12.512   sky130_fd_sc_hd__nor4_1
+        1    21.27   sky130_fd_sc_hd__nor4_4
+        1    7.507   sky130_fd_sc_hd__o211ai_1
+        2   15.014   sky130_fd_sc_hd__o21a_1
+        3   15.014   sky130_fd_sc_hd__o21ai_0
+        2   15.014   sky130_fd_sc_hd__o21bai_1
+        1    8.758   sky130_fd_sc_hd__o221ai_1
+        1    7.507   sky130_fd_sc_hd__o31ai_1
+        1    6.256   sky130_fd_sc_hd__or2_2
+        2   15.014   sky130_fd_sc_hd__or4_1
+        1   13.763   sky130_fd_sc_hd__or4b_4
+        6    52.55   sky130_fd_sc_hd__xnor2_1
+        2   17.517   sky130_fd_sc_hd__xor2_1
+
+   Chip area for module '\uart_tx': 1654.086400
+     of which used for sequential elements: 600.576000 (36.31%)
+
+139. Executing Verilog backend.
+Dumping module `\uart_tx'.
+
+140. Executing JSON backend.

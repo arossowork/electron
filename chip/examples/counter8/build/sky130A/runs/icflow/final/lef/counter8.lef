@@ -1,0 +1,158 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO counter8
+  CLASS BLOCK ;
+  FOREIGN counter8 ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 37.080 BY 47.800 ;
+  PIN VGND
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met4 ;
+        RECT 24.340 10.640 25.940 35.600 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 30.030 31.280 31.630 ;
+    END
+  END VGND
+  PIN VPWR
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met4 ;
+        RECT 21.040 10.640 22.640 35.600 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 26.730 31.280 28.330 ;
+    END
+  END VPWR
+  PIN clk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.852000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 25.880 0.600 26.480 ;
+    END
+  END clk
+  PIN count[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 27.240 0.600 27.840 ;
+    END
+  END count[0]
+  PIN count[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 36.480 29.960 37.080 30.560 ;
+    END
+  END count[1]
+  PIN count[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 29.960 0.600 30.560 ;
+    END
+  END count[2]
+  PIN count[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met2 ;
+        RECT 13.890 0.000 14.170 0.280 ;
+    END
+  END count[3]
+  PIN count[4]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 17.720 0.600 18.320 ;
+    END
+  END count[4]
+  PIN count[5]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 36.480 16.360 37.080 16.960 ;
+    END
+  END count[5]
+  PIN count[6]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 36.480 17.720 37.080 18.320 ;
+    END
+  END count[6]
+  PIN count[7]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 36.480 28.600 37.080 29.200 ;
+    END
+  END count[7]
+  PIN en
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 28.600 0.600 29.200 ;
+    END
+  END en
+  PIN rst
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.159000 ;
+    PORT
+      LAYER met3 ;
+        RECT 36.480 19.080 37.080 19.680 ;
+    END
+  END rst
+  OBS
+      LAYER nwell ;
+        RECT 5.330 10.795 31.470 35.550 ;
+      LAYER li1 ;
+        RECT 5.520 10.795 31.280 35.445 ;
+      LAYER met1 ;
+        RECT 0.530 10.240 36.270 35.600 ;
+      LAYER met2 ;
+        RECT 0.550 0.560 36.250 35.545 ;
+        RECT 0.550 0.280 13.610 0.560 ;
+        RECT 14.450 0.280 36.250 0.560 ;
+      LAYER met3 ;
+        RECT 0.600 30.960 36.490 35.525 ;
+        RECT 1.000 28.200 36.080 30.960 ;
+        RECT 1.000 25.480 36.490 28.200 ;
+        RECT 0.600 20.080 36.490 25.480 ;
+        RECT 0.600 18.720 36.080 20.080 ;
+        RECT 1.000 17.320 36.080 18.720 ;
+        RECT 0.600 15.960 36.080 17.320 ;
+        RECT 0.600 10.715 36.490 15.960 ;
+      LAYER met4 ;
+        RECT 14.095 12.415 19.945 28.385 ;
+  END
+END counter8
+END LIBRARY
+

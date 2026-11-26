@@ -101,3 +101,11 @@ def test_failures_and_timeouts_of_the_run(example):
         fr = FakeRunner().on(["/work/sim/counter8_rtl/obj/simv"], RunResult(rc, out, "", timed))
         r = simulate.run_test(fr, project, t, FILES, ())
         assert not r["passed"] and expect in r["message"], r
+
+
+def test_pdk_model_files_are_waived_from_lint_but_project_files_are_not():
+    files = ["/work/runs/x/final/nl/top.nl.v", "/project/rtl/a.v", "/foss/pdks/p/cells.v"]
+    text = verilator.waiver_text(files)
+    assert text.startswith("`verilator_config\n")
+    assert '"/foss/pdks/p/cells.v"' in text and "/project/" not in text and "/work/" not in text
+    assert verilator.waiver_text(files[:2]) == ""

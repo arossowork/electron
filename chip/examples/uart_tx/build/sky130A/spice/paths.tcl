@@ -1,0 +1,28 @@
+read_liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+read_verilog /work/runs/icflow/final/nl/uart_tx.nl.v
+link_design uart_tx
+read_sdc /work/runs/icflow/final/sdc/uart_tx.sdc
+read_spef /work/runs/icflow/final/spef/nom/uart_tx.nom.spef
+proc ic_find {name} {
+  set o [get_ports -quiet $name]
+  if {[llength $o] == 0} { set o [get_pins -quiet $name] }
+  return $o
+}
+set todo {}
+foreach spec [list [list max 3 setup] [list min 1 hold]] {
+  lassign $spec dir count kind
+  if {$count < 1} continue
+  foreach pe [find_timing_paths -path_delay $dir -group_path_count $count -unique_paths_to_endpoint] {
+    lappend todo [list $dir $kind [get_full_name [$pe pin]]]
+  }
+}
+set n 0
+foreach item $todo {
+  lassign $item dir kind name
+  incr n
+  set pin [ic_find $name]
+  puts "ICFLOW_PATH $kind"
+  report_checks -path_delay $dir -to $pin -format full_clock_expanded -digits 4
+  write_path_spice -path_args [list -path_delay $dir -to $pin] -spice_file /work/spice/p$n.sp \
+    -lib_subckt_files /work/spice/cells.sta.sp -model_file /work/spice/models.sp -power VPWR -ground VGND -simulator ngspice
+}

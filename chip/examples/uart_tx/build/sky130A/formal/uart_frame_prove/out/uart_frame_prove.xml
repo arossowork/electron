@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-11-26T20:02:50" hostname="6d076371ff55" package="uart_frame_prove" id="0" name="default" tests="13" errors="0" failures="0" time="0" skipped="1">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="default" name="build execution" time="0">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:109.9-109.33" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:109.9-109.33" id="_witness_.check__project_rtl_uart_tx_v_109_assert_21">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:110.24-110.42" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:110.24-110.42" id="_witness_.check__project_rtl_uart_tx_v_110_assert_24">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:111.30-111.48" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:111.30-111.48" id="_witness_.check__project_rtl_uart_tx_v_111_assert_27">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:112.30-112.61" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:112.30-112.61" id="_witness_.check__project_rtl_uart_tx_v_112_assert_30">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:113.14-113.32" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:113.14-113.32" id="_witness_.check__project_rtl_uart_tx_v_113_assert_34">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:115.9-115.92" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:115.9-115.92" id="_witness_.check__project_rtl_uart_tx_v_115_assert_36">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:117.13-117.48" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:117.13-117.48" id="_witness_.check__project_rtl_uart_tx_v_117_assert_44">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:118.13-118.36" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:118.13-118.36" id="_witness_.check__project_rtl_uart_tx_v_118_assert_47">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:119.29-119.52" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:119.29-119.52" id="_witness_.check__project_rtl_uart_tx_v_119_assert_50">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:121.17-121.45" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:121.17-121.45" id="_witness_.check__project_rtl_uart_tx_v_121_assert_55">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:122.17-122.57" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:122.17-122.57" id="_witness_.check__project_rtl_uart_tx_v_122_assert_58">
+</testcase>
+<testcase classname="default" name="Property ASSERT in uart_tx at /project/rtl/uart_tx.v:127.59-127.78" time="0" type="ASSERT" location="/project/rtl/uart_tx.v:127.59-127.78" id="_witness_.check__project_rtl_uart_tx_v_127_assert_65">
+</testcase>
+<testcase classname="default" name="Property COVER in uart_tx at /project/rtl/uart_tx.v:129.27-129.90" time="0" type="COVER" location="/project/rtl/uart_tx.v:129.27-129.90" id="_witness_.check__project_rtl_uart_tx_v_129_cover_69">
+<skipped />
+</testcase>
+<system-out>SBY 20:02:49 [/work/formal/uart_frame_prove/out] Removing directory '/work/formal/uart_frame_prove/out'.
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0: smtbmc yices
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] base: starting process &quot;cd /work/formal/uart_frame_prove/out/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] base: finished (returncode=0)
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] prep: starting process &quot;cd /work/formal/uart_frame_prove/out/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] prep: finished (returncode=0)
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] smt2: starting process &quot;cd /work/formal/uart_frame_prove/out/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] smt2: finished (returncode=0)
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: starting process &quot;cd /work/formal/uart_frame_prove/out; yosys-smtbmc -s yices --presat --unroll --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.induction: starting process &quot;cd /work/formal/uart_frame_prove/out; yosys-smtbmc -s yices --presat --unroll -i --noprogress -t 12  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2&quot;
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Solver: yices
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Solver: yices
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Trying induction in step 12..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Trying induction in step 11..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 4..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 4..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Trying induction in step 10..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 5..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 5..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 6..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 6..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 7..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 7..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 8..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 8..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 9..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 9..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 10..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 10..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assumptions in step 11..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Checking assertions in step 11..
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: ##   0:00:00  Status: passed
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: finished (returncode=0)
+SBY 20:02:49 [/work/formal/uart_frame_prove/out] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Temporal induction successful.
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] engine_0.induction: ##   0:00:00  Status: passed
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] engine_0.induction: finished (returncode=0)
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] engine_0.induction: Status returned by engine for induction: pass
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: engine_0 (smtbmc yices) returned pass for basecase
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: engine_0 (smtbmc yices) returned pass for induction
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: engine_0 did not produce any traces
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] summary: successful proof by k-induction.
+SBY 20:02:50 [/work/formal/uart_frame_prove/out] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

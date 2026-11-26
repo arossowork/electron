@@ -1,0 +1,332 @@
+{
+  "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+  "modules": {
+    "counter8": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "/project/rtl/counter8.v:2.1-14.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "count": {
+          "direction": "output",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        }
+      },
+      "cells": {
+        "$/project/rtl/counter8.v:12$add$2": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001000",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001000",
+            "Y_WIDTH": "00000000000000000000000000001000"
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+            "B": [ "1", "0", "0", "0", "0", "0", "0", "0" ],
+            "Y": [ 13, 14, 15, 16, 17, 18, 19, 20 ]
+          }
+        },
+        "$procdff$8": {
+          "hide_name": 1,
+          "type": "$dff",
+          "parameters": {
+            "CLK_POLARITY": "1",
+            "WIDTH": "00000000000000000000000000001000"
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "D": [ 21, 22, 23, 24, 25, 26, 27, 28 ],
+            "Q": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+          }
+        },
+        "$procmux$3": {
+          "hide_name": 1,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": "00000000000000000000000000001000"
+          },
+          "attributes": {
+            "src": "/project/rtl/counter8.v:11.18-11.20|/project/rtl/counter8.v:11.14-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+            "B": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+            "S": [ 4 ],
+            "Y": [ 29, 30, 31, 32, 33, 34, 35, 36 ]
+          }
+        },
+        "$procmux$6": {
+          "hide_name": 1,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": "00000000000000000000000000001000"
+          },
+          "attributes": {
+            "full_case": "00000000000000000000000000000001",
+            "src": "/project/rtl/counter8.v:9.13-9.16|/project/rtl/counter8.v:9.9-12.35"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 29, 30, 31, 32, 33, 34, 35, 36 ],
+            "B": [ "0", "0", "0", "0", "0", "0", "0", "0" ],
+            "S": [ 3 ],
+            "Y": [ 21, 22, 23, 24, 25, 26, 27, 28 ]
+          }
+        }
+      },
+      "netnames": {
+        "$/project/rtl/counter8.v:12$add$2_Y[0]": {
+          "hide_name": 1,
+          "bits": [ 13 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[1]": {
+          "hide_name": 1,
+          "bits": [ 14 ],
+          "offset": 1,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[2]": {
+          "hide_name": 1,
+          "bits": [ 15 ],
+          "offset": 2,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[3]": {
+          "hide_name": 1,
+          "bits": [ 16 ],
+          "offset": 3,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[4]": {
+          "hide_name": 1,
+          "bits": [ 17 ],
+          "offset": 4,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[5]": {
+          "hide_name": 1,
+          "bits": [ 18 ],
+          "offset": 5,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[6]": {
+          "hide_name": 1,
+          "bits": [ 19 ],
+          "offset": 6,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$/project/rtl/counter8.v:12$add$2_Y[7]": {
+          "hide_name": 1,
+          "bits": [ 20 ],
+          "offset": 7,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:12.22-12.34"
+          }
+        },
+        "$0\\count[7:0][0]": {
+          "hide_name": 1,
+          "bits": [ 21 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][1]": {
+          "hide_name": 1,
+          "bits": [ 22 ],
+          "offset": 1,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][2]": {
+          "hide_name": 1,
+          "bits": [ 23 ],
+          "offset": 2,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][3]": {
+          "hide_name": 1,
+          "bits": [ 24 ],
+          "offset": 3,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][4]": {
+          "hide_name": 1,
+          "bits": [ 25 ],
+          "offset": 4,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][5]": {
+          "hide_name": 1,
+          "bits": [ 26 ],
+          "offset": 5,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][6]": {
+          "hide_name": 1,
+          "bits": [ 27 ],
+          "offset": 6,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$0\\count[7:0][7]": {
+          "hide_name": 1,
+          "bits": [ 28 ],
+          "offset": 7,
+          "attributes": {
+            "src": "/project/rtl/counter8.v:8.5-13.8"
+          }
+        },
+        "$procmux$3_Y[0]": {
+          "hide_name": 1,
+          "bits": [ 29 ],
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[1]": {
+          "hide_name": 1,
+          "bits": [ 30 ],
+          "offset": 1,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[2]": {
+          "hide_name": 1,
+          "bits": [ 31 ],
+          "offset": 2,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[3]": {
+          "hide_name": 1,
+          "bits": [ 32 ],
+          "offset": 3,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[4]": {
+          "hide_name": 1,
+          "bits": [ 33 ],
+          "offset": 4,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[5]": {
+          "hide_name": 1,
+          "bits": [ 34 ],
+          "offset": 5,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[6]": {
+          "hide_name": 1,
+          "bits": [ 35 ],
+          "offset": 6,
+          "attributes": {
+          }
+        },
+        "$procmux$3_Y[7]": {
+          "hide_name": 1,
+          "bits": [ 36 ],
+          "offset": 7,
+          "attributes": {
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:3.23-3.26"
+          }
+        },
+        "count": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:6.23-6.28"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:5.23-5.25"
+          }
+        },
+        "rst": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "/project/rtl/counter8.v:4.23-4.26"
+          }
+        }
+      }
+    }
+  }
+}

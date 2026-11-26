@@ -1,0 +1,55 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+-- Running command `
+                    verilog_defines -DUSE_POWER_PINS;
+read_verilog -sv -lib /work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v;
+
+                    blackbox;
+                    write_verilog -noattr -noexpr -nohex -nodec -defparam -blackboxes /work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v;
+                    ' --
+
+1. Executing Verilog-2005 frontend: /work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v
+Parsing SystemVerilog input from `/work/runs/icflow/tmp/cbd8e01cad9040169e7b4f39383b6af1.bb.v' to AST representation.
+Generating RTLIL representation for module `\gf180mcu_fd_io__asig_5p0'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__bi_24t'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__bi_t'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__brk2'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__brk5'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__cor'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__dvdd'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__dvss'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill1'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill5'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__fill10'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__fillnc'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__in_c'.
+Generating RTLIL representation for module `\gf180mcu_fd_io__in_s'.
+Generating RTLIL representation for module `\gf180mcu_ef_io__bi_t'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog backend.
+Dumping module `\gf180mcu_ef_io__bi_t'.
+Dumping module `\gf180mcu_fd_io__asig_5p0'.
+Dumping module `\gf180mcu_fd_io__bi_24t'.
+Dumping module `\gf180mcu_fd_io__bi_t'.
+Dumping module `\gf180mcu_fd_io__brk2'.
+Dumping module `\gf180mcu_fd_io__brk5'.
+Dumping module `\gf180mcu_fd_io__cor'.
+Dumping module `\gf180mcu_fd_io__dvdd'.
+Dumping module `\gf180mcu_fd_io__dvss'.
+Dumping module `\gf180mcu_fd_io__fill1'.
+Dumping module `\gf180mcu_fd_io__fill10'.
+Dumping module `\gf180mcu_fd_io__fill5'.
+Dumping module `\gf180mcu_fd_io__fillnc'.
+Dumping module `\gf180mcu_fd_io__in_c'.
+Dumping module `\gf180mcu_fd_io__in_s'.
+
+End of script. Logfile hash: 1def11d90a, time: 0.04s, user: 0.04s, system: 0.00s, MEM: 59.59 MB peak
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 70% 2x read_verilog (0 sec), 18% 2x write_verilog (0 sec), ...
