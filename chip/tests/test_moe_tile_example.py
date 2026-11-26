@@ -33,14 +33,16 @@ def _load(name, path):
 gen = _load("moe_tile_gen_tile_vectors", EX / "gen_tile_vectors.py")
 mkrom = _load("moe_tile_mkrom", EX / "fw" / "mkrom.py")
 mutate = _load("moe_tile_mutate", EX / "mutate.py")
+count = _load("moe_tile_count_insns", EX / "fw" / "count_insns.py")
 
 
 def test_project_checks_clean():
     project, issues = check_project(EX)
     assert project is not None and issues == []
     tests = {t.name: t.level for t in project.tests}
-    assert sum(1 for lv in tests.values() if lv == "rtl") >= 30 and sum(1 for lv in tests.values() if lv == "gate") >= 4
-    assert {"rtl_dir_b2_t0", "rtl_dirprec_t1", "rtl_real_b8_s_t1_pf1", "gate_dirprec_t0"} <= set(tests)
+    assert sum(1 for lv in tests.values() if lv == "rtl") >= 40 and sum(1 for lv in tests.values() if lv == "gate") >= 4
+    assert {"rtl_dir_b2_t0", "rtl_dir_mixed_t1", "rtl_dirmix_t0", "rtl_dircfg_t1", "rtl_real_mixed_s_t1_pf1", "rtl_real_b8_s_t1_pf1",
+            "gate_dircfg_t0", "gate_dir_mixed_t1"} <= set(tests)
     # the core and the unit are used by path, not copied
     assert "../rv32i_core/rtl/*.v" in project.sources and "../moe_unit/rtl/*.v" in project.sources
     assert not list((EX / "rtl").glob("rv32i_*")) and not list((EX / "rtl").glob("moe_unit*"))
@@ -70,55 +72,89 @@ def test_generator_is_deterministic():
     assert gen.generate() == gen.generate()
 
 
+def _load_tape(name):
+    """(messages, totals line) of a tape file."""
+    recs = [bytes.fromhex(ln) for ln in (EX / "tiledata" / name).read_text().split()]
+    assert recs[-1][0] == gen.T_END, f"{name}: the last line is the totals line (type 0)"
+    return recs[:-1], recs[-1]
+
+
+def _totals(end):
+    return [int.from_bytes(end[4 + 2 * i:6 + 2 * i], "big") for i in range(4)]       # index, records, embed, transactions
+
+
 def test_tapes_are_well_formed():
     total = 0
     for p in sorted((EX / "tiledata").glob("tape_*.hex")):
         lines = p.read_text().split("\n")
         assert lines[-1] == "" and all(re.fullmatch(r"[0-9a-f]{88}", ln) for ln in lines[:-1]), p.name
-        recs = [bytes.fromhex(ln) for ln in lines[:-1]]
-        assert 8 <= len(recs) < 100                                   # the bench holds 128 records
+        recs, end = _load_tape(p.name)
+        assert 8 <= len(recs) < 255                                   # the bench holds 256 lines, the last one is the totals
         assert all(r[0] in (gen.T_ACT, gen.T_PF, gen.T_CONFIG, gen.T_EMBED) for r in recs)
         assert recs[0][0] == gen.T_CONFIG                              # every run starts with a CONFIG
         ev = [r[36:39] for r in recs]
         assert all(a[i] <= b[i] for a, b in zip(ev, ev[1:]) for i in range(3)), "event counts are cumulative"
+        words = {gen.T_CONFIG: 0, gen.T_PF: 1, gen.T_ACT: 1, gen.T_EMBED: 2}
+        sums, ntx = [0, 0, 0], 0
         for r in recs:
-            sm = r[39]
-            assert sm in (0, 1)
-            if sm:
-                assert (r[42] << 8 | r[43]) in (16, 66, 130, 258)       # a row or a record of 2, 4, 8 bits
+            assert r[39] in (0, 1)
+            if r[0] == gen.T_CONFIG:                                   # the payload is reserved 0, byte 3 names the image bank
+                assert r[2] == 0 and r[3] in range(len(gen.ALLOCS)), p.name
+                assert (r[39], r[40] << 8 | r[41], r[42] << 8 | r[43]) == (1, 0x0FFC, 4)      # the index table
+            if r[39]:
+                n = r[42] << 8 | r[43]
+                assert n in (4, 16, 66, 130, 258)                       # index table, a row, a record of 2, 4, 8 bits
+                sums[words[r[0]]] += n
+                ntx += 1
+        assert _totals(end) == [*sums, ntx], f"{p.name}: the totals line is the sum of the transactions of the tape"
         total += len(p.read_text())
-    assert total < 200_000
+    assert total < 250_000
 
 
 def test_tape_coverage():
-    """What the tapes make the tile do: every message type, hits, misses, loads by PREFETCH, a precision change."""
-    def load(name):
-        return [bytes.fromhex(ln) for ln in (EX / "tiledata" / name).read_text().split()]
-
-    for b in (2, 4, 8):
+    """What the tapes make the tile do: every message type, hits, misses, loads by PREFETCH, an image change, records of
+    three precisions in one slot pair, and the words read from the slow memory the golden counters give."""
+    for alloc in gen.ALLOCS:
         for t in (0, 1):
-            recs = load(f"tape_dir_b{b}_t{t}.hex")
+            recs, _ = _load_tape(f"tape_dir_{alloc}_t{t}.hex")
             kinds = [r[0] for r in recs]
             assert {gen.T_ACT, gen.T_PF, gen.T_CONFIG, gen.T_EMBED} == set(kinds)
             hit, miss, pf = recs[-1][36:39]
             assert hit >= 8 and miss >= 8 and pf >= 3
             assert kinds.count(gen.T_CONFIG) == 2, "a CONFIG in the middle of the run"
-            assert [r[2] for r in recs if r[0] == gen.T_CONFIG] == [b, b]
-    recs = load("tape_dirprec_t0.hex")
-    assert [r[2] for r in recs if r[0] == gen.T_CONFIG] == [4, 2, 8, 2, 4]
-    row = [r for r in load("tape_dirprec_t0.hex") if r[0] == gen.T_EMBED][0]
+            assert [r[3] for r in recs if r[0] == gen.T_CONFIG] == [gen.ALLOCS.index(alloc)] * 2
+    for t in (0, 1):
+        recs, _ = _load_tape(f"tape_dircfg_t{t}.hex")
+        assert [r[3] for r in recs if r[0] == gen.T_CONFIG] == [1, 0, 2, 3, 0, 3], "CONFIG switches the image: b4 b2 b8 mixed b2 mixed"
+        recs, end = _load_tape(f"tape_dirmix_t{t}.hex")
+        lengths = [r[42] << 8 | r[43] for r in recs if r[0] in (gen.T_ACT, gen.T_PF) and r[39]]
+        assert {66, 130, 258} <= set(lengths), "records of 2, 4 and 8 bits are loaded"
+        assert len(lengths) >= 30, "and evicted and reloaded in a loop"
+        assert recs[-1][37] >= 20 and recs[-1][38] >= 10, "many misses, many loads by PREFETCH"
+    row = [r for r in _load_tape("tape_dircfg_t0.hex")[0] if r[0] == gen.T_EMBED][0]
     assert any(row[20:36]), "tile 0 returns a real row"
-    row1 = [r for r in load("tape_dirprec_t1.hex") if r[0] == gen.T_EMBED][0]
+    row1 = [r for r in _load_tape("tape_dircfg_t1.hex")[0] if r[0] == gen.T_EMBED][0]
     assert not any(row1[20:36]), "tile 1 holds no table: zeros"
     # real runs: the counts of data/cache_*.json (the golden counters of the whole system) split over the tiles
-    for b in (2, 4, 8):
+    for alloc in gen.ALLOCS:
         for pattern in ("uniform", "skewed"):
             for pf in (0, 1):
-                cache = json.loads((EX / "data" / f"cache_b{b}_{pattern}_pf{pf}.json").read_text())
+                cache = json.loads((EX / "data" / f"cache_{alloc}_{pattern}_pf{pf}.json").read_text())
                 for t in (0, 1):
-                    recs = load(f"tape_real_b{b}_{pattern}_pf{pf}_t{t}.hex")
-                    assert tuple(recs[-1][36:39]) == tuple(cache["tiles"][t][k] for k in ("act_hit", "act_miss", "pf_load"))
-                    assert sum(r[0] == gen.T_PF for r in recs) == cache["tiles"][t]["rx_msgs"].get("PREFETCH", 0)
+                    recs, end = _load_tape(f"tape_real_{alloc}_{pattern}_pf{pf}_t{t}.hex")
+                    gold = cache["tiles"][t]
+                    assert tuple(recs[-1][36:39]) == tuple(gold[k] for k in ("act_hit", "act_miss", "pf_load"))
+                    assert sum(r[0] == gen.T_PF for r in recs) == gold["rx_msgs"].get("PREFETCH", 0)
+                    assert _totals(end) == [gold[k] for k in ("words_index", "words_records", "words_embed", "sm_transactions")]
+                    assert sum(_totals(end)[:3]) == gold["words_read"]
+
+
+def test_firmware_instruction_counts():
+    """The instruction counts of the note (6.4): the precision per record costs a few instructions per message."""
+    res = count.measure(EX / "fw" / "hex" / "moe_tile_fw.hex", True, (2, 4, 8))
+    for b in (2, 4, 8):
+        assert [res[(m, b)] for m in ("CONFIG", "ACT hit", "ACT miss", "PREFETCH load", "PREFETCH resident", "EMBED")] == \
+            [48, 54, 77, 45, 21, 27]
 
 
 def test_rom_is_the_committed_firmware():
@@ -137,12 +173,13 @@ def test_firmware_uses_no_stack_and_no_data_memory():
     assert ".data" not in src and ".bss" not in src
     lst = (EX / "fw" / "hex" / "moe_tile_fw.lst").read_text()
     mem = re.findall(r"\t(?:lw|sw|lb|lbu|lh|lhu|sb|sh)\t[^,]+,(-?\d+)\((\w+)\)", lst)
-    assert mem and all(base in ("s0", "t3") for _, base in mem)        # s0 = MMIO base, t3 = base + 8*slot (peek)
+    assert mem and all(base in ("s0", "t3") for _, base in mem)        # s0 = MMIO base, t3 = base + 16*slot (peek)
 
 
 def test_mutation_list_applies_to_the_sources(tmp_path):
     muts = mutate.load_mutations(EX / "mutations.json")
-    assert len(muts) >= 8
+    assert len(muts) >= 40
+    assert len([m for m in muts if m["id"].startswith(("index_", "offset_", "pc_", "record_length_ignores"))]) >= 4
     kinds = set()
     for m in muts:
         copy = tmp_path / m["id"]
@@ -187,7 +224,7 @@ def test_moe_tile_simulates_and_synthesizes(pdk, tmp_path):
     stages = {s["stage"]: s for s in st["stages"]}
     assert [stages[n]["status"] for n in ("check", "sim", "synth")] == ["pass"] * 3
     tests = stages["sim"]["metrics"]["tests"]
-    assert len(tests) >= 30 and all(t["passed"] for t in tests.values())
+    assert len(tests) >= 40 and all(t["passed"] for t in tests.values())
     assert stages["synth"]["metrics"]["cell_count"] > 0
 
 
