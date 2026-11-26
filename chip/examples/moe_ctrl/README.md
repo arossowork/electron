@@ -5,12 +5,13 @@ state machine and one `moe_unit` (NV = 8, shared by path from `../moe_unit/rtl/`
 token: RMS normalization, router, top-2 with the gate, dispatch of the activation to the tiles that own the two picked
 experts, the prefetch prediction of 4.4, collection of the two results, gate weighting and the residual sum. It is the
 second of the three blocks of the demonstrator (unit, **control die**, tile) and is verified here against **behavioral
-tiles**; the system bench with four real tiles comes later as one more test with `extra_sources`.
+tiles**; the system bench with four real tiles is the section "System" below.
 
 ```
-uv run icflow build chip/examples/moe_ctrl --until sim     # 18 RTL tests, about a minute
+uv run icflow build chip/examples/moe_ctrl --until sim     # 21 RTL tests of the die (about two minutes) and the 19 system runs (6.5 minutes in all)
 uv run icflow build chip/examples/moe_ctrl                 # all stages, 20 more runs on the netlist
-uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examples/moe_ctrl/mutations.json --jobs 6
+uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examples/moe_ctrl/mutations.json --jobs 6 \
+    --tests <the 21 RTL tests that are not sys_*>      # the die's own bench; the system mutations are below
 uv run python chip/examples/moe_ctrl/gen_ctrl_vectors.py check     # tapes up to date
 ```
 
@@ -167,6 +168,133 @@ states it, and the mutation was replaced by `norm_step_shift_1`. The mutation `r
 mutation `tag_not_matched` need tiles with different delays and the wrong-tag run; the first is caught only because tile
 delays make the answer of `bb` arrive before that of `a`.
 
+## System: the die and four real tiles
+
+`tb/tb_moe_system.v` instantiates `moe_ctrl` and four `moe_tile` (RTL only; `chip.yaml` takes the tile and the core with
+`extra_sources`, the unit is already a source of the die). Link t joins tx/rx lane t of the die to tile t through
+`moe_sys_link`, which monitors the framing and can offer bytes late (`+gap`). Each tile has a slow-memory model
+(`moe_sys_sm`, the serial model of `tb_moe_tile.v` copied, about 40 lines: that file is one bench, not a separate model) that serves the
+golden image `moe_tile/data/slow_<alloc>_t<t>.hex`. The router memory is written through `cfg_*` from `router_<pattern>.hex`, the
+tokens are the golden `tokens.hex`.
+
+What a run compares (all with the golden model, nothing is derived from the RTL):
+
+- every output byte and `out_last` with `expect_<alloc>_<pattern>.hex` (bit-exact final x of every token);
+- per tile the three event pulses (`act_hit`, `act_miss`, `pf_load`), the slow-memory words read and the number of
+  transactions counted on the wires, the packets by type and the bytes in both directions, with the golden `cache_<alloc>_<pattern>_pf<pf>.json`
+  (copied by `gen_ctrl_vectors.py` into `data/sys_*.hex`, 64 words per run);
+- on every link, both directions: header `{0, type, tag}` with a type that may travel that way, length from the type, `l` on the
+  last byte only, a byte that was offered is held unchanged until it moved, no X; on the slow memory: every transaction is 24 + 8 n cycles;
+- the die ends idle with `err` low and the whole system stays quiet for 600 cycles after the last token (the PREFETCH of the next
+  token's layer 0 is part of the golden counters).
+
+Tests (`chip.yaml`, all `level: rtl`, `verifies: [R11]`, `timeout_s` 3000, 6000 for the long run): `sys_<alloc>_<pattern>_pf<pf>` for b2, b4, b8,
+mixed x uniform, skewed x pf_en 0, 1 (16 runs, the 8 golden tokens); `sys_b4_skewed_pf1_gaps` and `sys_mixed_uniform_pf0_gaps12` (bytes
+offered late in 7 and in 12 of 16 cycles on all 8 links, fixed seeds); `sys_long_mixed_uniform_pf1` (32 tokens: the first 32 of the golden
+token stream, whose first 8 are the golden tokens; `data/sys_long_*.hex` hold the tokens, the expected output and the counters from the golden cache
+simulator, 2 KB). All 19 pass and agree with the golden model in every counter: there is **no difference** between the RTL system and the golden model.
+The 19 runs take 6.5 minutes in `icflow build --until sim` (about 2700 simulated cycles per second for the five blocks;
+a run of 8 tokens is 14000 to 66000 cycles, 5 to 25 s; the long run 97000 cycles, 36 s).
+There is no backpressure knob: a sink such as the tile takes a byte whenever `v` is 1 and its own `r` is 1, so an outside mask of `r` makes producer
+and sink disagree about a move (a first version of the bench did that and the die raised `err`); the backpressure of the real system is the tile
+that does not take a byte while it loads a record (thousands of cycles), and it is exercised in every run.
+
+### Measurements
+
+```
+uv run python chip/examples/moe_ctrl/measure_system.py --tokens 32 --warm 4 --jobs 6 --out table.md
+```
+
+For every allocation, router pattern and pf_en the script runs the bench on 32 tokens (the golden token stream; it generates the golden
+output and counters for that count into `build/dev/sys_measure/`, so each run is also compared with the golden model), and reads the `+stats=1` lines
+of the bench. The window starts when the die takes token 4 (the caches are warm) and ends with the last output byte: the CONFIG phase (157 cycles) and
+the cold start (token 0 takes 2400 to 5800 cycles) are not in the per-token numbers. Cycles are testbench cycles (the clock of the design is a placeholder).
+`die` is the die's own work (its state machine and unit commands, about 258 per layer) plus the hand-over of the messages; `collect` is the time from
+the second ACT sent to the second RES received, split by what the tile that answers last does in every cycle (its slow-memory loader has `cs_n` low,
+its unit is busy, or neither: firmware, link and waiting for a message). Link bytes are summed over the 8 links.
+
+| router | pf | alloc | cycles/token | embed | die | collect | of which sm load | tile compute | tile other | hit rate | words/token | link bytes/token to tiles | from tiles |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| skewed | 0 | b2 | 1443 | 226 | 537 | 680 | 177 | 166 | 336 | 0.920 | 37 | 78 | 94 |
+| skewed | 0 | b4 | 1629 | 226 | 537 | 866 | 266 | 286 | 314 | 0.929 | 53 | 78 | 94 |
+| skewed | 0 | b8 | 2507 | 226 | 537 | 1744 | 820 | 589 | 335 | 0.893 | 127 | 78 | 94 |
+| skewed | 0 | mixed | 1745 | 226 | 537 | 982 | 341 | 319 | 322 | 0.911 | 65 | 78 | 94 |
+| skewed | 1 | b2 | 1482 | 226 | 537 | 719 | 214 | 166 | 338 | 0.929 | 51 | 90 | 94 |
+| skewed | 1 | b4 | 1651 | 226 | 537 | 888 | 286 | 286 | 316 | 0.946 | 76 | 90 | 94 |
+| skewed | 1 | b8 | 2752 | 226 | 573 | 1953 | 1023 | 589 | 342 | 0.911 | 191 | 90 | 94 |
+| skewed | 1 | mixed | 1751 | 226 | 537 | 988 | 348 | 315 | 325 | 0.920 | 86 | 90 | 94 |
+| uniform | 0 | b2 | 1889 | 226 | 537 | 1126 | 631 | 153 | 341 | 0.634 | 113 | 78 | 94 |
+| uniform | 0 | b4 | 2886 | 226 | 537 | 2123 | 1444 | 310 | 369 | 0.518 | 267 | 78 | 94 |
+| uniform | 0 | b8 | 5085 | 226 | 537 | 4322 | 3281 | 646 | 395 | 0.527 | 504 | 78 | 94 |
+| uniform | 0 | mixed | 2664 | 226 | 537 | 1901 | 1251 | 309 | 341 | 0.625 | 204 | 78 | 94 |
+| uniform | 1 | b2 | 1953 | 226 | 542 | 1185 | 696 | 153 | 336 | 0.661 | 153 | 90 | 94 |
+| uniform | 1 | b4 | 3152 | 339 | 560 | 2253 | 1570 | 310 | 372 | 0.554 | 378 | 90 | 94 |
+| uniform | 1 | b8 | 6092 | 486 | 635 | 4971 | 3915 | 646 | 410 | 0.562 | 827 | 90 | 94 |
+| uniform | 1 | mixed | 2879 | 226 | 560 | 2092 | 1450 | 307 | 336 | 0.652 | 322 | 90 | 94 |
+
+| router | pf | alloc | ACT/token | PREFETCH/token | pf loads/token | busiest tile: sm cycles/token | busiest tile: unit cycles/token | cold token 0 (cycles) |
+|---|---|---|---|---|---|---|---|---|
+| skewed | 0 | b2 | 4.0 | 0.0 | 0.00 | 191 | 111 | 2378 |
+| skewed | 0 | b4 | 4.0 | 0.0 | 0.00 | 228 | 232 | 3530 |
+| skewed | 0 | b8 | 4.0 | 0.0 | 0.00 | 447 | 466 | 5833 |
+| skewed | 0 | mixed | 4.0 | 0.0 | 0.00 | 210 | 190 | 4665 |
+| skewed | 1 | b2 | 4.0 | 4.0 | 0.25 | 197 | 111 | 2378 |
+| skewed | 1 | b4 | 4.0 | 4.0 | 0.25 | 228 | 232 | 3530 |
+| skewed | 1 | b8 | 4.0 | 4.0 | 0.32 | 746 | 466 | 5833 |
+| skewed | 1 | mixed | 4.0 | 4.0 | 0.21 | 246 | 190 | 4665 |
+| uniform | 0 | b2 | 4.0 | 0.0 | 0.00 | 310 | 108 | 2378 |
+| uniform | 0 | b4 | 4.0 | 0.0 | 0.00 | 836 | 172 | 3531 |
+| uniform | 0 | b8 | 4.0 | 0.0 | 0.00 | 1491 | 332 | 5834 |
+| uniform | 0 | mixed | 4.0 | 0.0 | 0.00 | 532 | 200 | 4667 |
+| uniform | 1 | b2 | 4.0 | 4.0 | 0.71 | 394 | 108 | 2378 |
+| uniform | 1 | b4 | 4.0 | 4.0 | 1.00 | 1140 | 172 | 3531 |
+| uniform | 1 | b8 | 4.0 | 4.0 | 1.43 | 2684 | 332 | 5834 |
+| uniform | 1 | mixed | 4.0 | 4.0 | 0.86 | 796 | 200 | 4667 |
+
+What the numbers say about where the time goes:
+
+- **The slow memory, not the compute and not the links.** With uniform routing the critical tile spends 3300 of 5100 cycles per token (65 %) at 8 bits,
+  1400 of 2900 (50 %) at 4 bits and 630 of 1900 (33 %) at 2 bits waiting for its slow-memory loader (one bit per cycle: a record costs 25 + 8 n cycles,
+  2089 for an 8-bit record, 553 for 2 bits). The unit is busy only 150 (2 bits), 300 (4) and 650 (8) cycles per token on the critical tile, linear in the precision (bit-serial),
+  and the links carry 172 bytes per token (4 ACT and 4 RES of 19 bytes, one EMBED and one ROW; PREFETCH adds 12): the sum over all 8 links is 3 to 12 % of the cycles per token, so each link is idle most of the time.
+- **A token has a floor of about 1100 cycles** that does not depend on precision or cache: the embedding row (226: 153 cycles of slow memory for the 16 words and the
+  tile's firmware), the die's own work (537) and the firmware and link handling in the tile (about 170 per layer, 320 to 410 per token). With skewed routing at 2 bits
+  (hit rate 0.92) it is 76 % of the 1443 cycles per token, and the unit's compute (166) and the loads (177) are the rest.
+- **The cache decides the rest.** Skewed routing gives hit rates 0.89 to 0.95 and costs 1450 (b2) to 2750 (b8) cycles per token; uniform gives 0.52 to 0.66 and costs 1900 to 6100. The mixed allocation
+  (4.5 bits on average) costs about what 4 bits costs and half of what 8 bits costs: 1745 skewed and 2664 uniform (pf off) against 1629 and 2886 at b4 and 2507 and 5085 at b8;
+  it reads 204 words per token (uniform, pf off) against 267 at b4 and 504 at b8.
+- **Prefetch makes every case slower in cycles.** For the eight pairs pf_en 1 costs 0.3 % to 20 % more cycles per token (largest at uniform b8: 5085 to 6092) and 32 to 64 % more
+  slow-memory words, for a gain of 0.9 to 3.6 points of hit rate. The tile handles one message at a time and a PREFETCH that loads blocks its loader for the whole record, so
+  the next ACT, or the next token's EMBED to tile 0 (226 cycles become 339 to 486 at uniform b4 and b8 with prefetch), waits behind it. A prefetch that does not hide behind the
+  die's own work (537 cycles per token) only moves the load into the critical path.
+
+### System mutations
+
+`system_mutations.json` holds 10 bugs of the die that the system bench must see; `chip/examples/moe_tile/mutate.py` runs the four system tests
+`sys_b8_uniform_pf1`, `sys_b2_skewed_pf0`, `sys_mixed_uniform_pf1` and `sys_b4_skewed_pf1_gaps` against each:
+
+```
+uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examples/moe_ctrl/system_mutations.json --jobs 4 \
+    --tests sys_b8_uniform_pf1,sys_b2_skewed_pf0,sys_mixed_uniform_pf1,sys_b4_skewed_pf1_gaps
+```
+
+| mutation | the bug | first system run that fails | the die's own bench (21 tests) |
+|---|---|---|---|
+| `sys_act_to_partner_tile` | tile id wiring: the ACT of the first expert goes to the neighbour tile (tile e xor 1 instead of e mod 4) | sys_b2_skewed_pf0: output byte: 56, expected 53 | caught |
+| `sys_prefetch_to_partner_tile` | the PREFETCH of the second remembered expert goes to the neighbour tile (it loads a record that is not its own, the right tile never gets it) | sys_b8_uniform_pf1: tile 0, act_hit events: 3, expected 2 | caught |
+| `sys_prefetch_layer_not_next` | the first PREFETCH of a layer names the layer just dispatched instead of the next one (the tile loads the wrong record) | sys_b8_uniform_pf1: tile 0, act_hit events: 1, expected 2 | caught |
+| `sys_prefetch_before_acts` | the PREFETCH messages are sent before the two ACT messages of the layer (the tile loads the next layer's records before it serves the ACT) | sys_b8_uniform_pf1: tile 0, pf_load events: 0, expected 4 | caught |
+| `sys_tag_swapped_on_tile_2` | tag wiring: the transmit engine of tile 2 puts a different tag in the header than the one the die remembers (the tile echoes it, the answer matches nothing) | sys_b2_skewed_pf0: err raised by the die: 1, expected 0 | caught |
+| `sys_row_expected_from_tile_1` | tile id wiring: the die waits for the ROW on link 1 although the embedding table is in tile 0 | sys_b2_skewed_pf0: err raised by the die: 1, expected 0 | caught |
+| `sys_res_wait_gives_up_after_1024` | timing assumption: the die stops waiting for the two RES after 1024 cycles and goes on with what is in its registers (a record load from the slow memory takes more) | sys_b8_uniform_pf1: link die to tile, tile 0: data is X | **missed** |
+| `sys_row_wait_gives_up_after_128` | timing assumption: the die stops waiting for the ROW of the embedding table after 128 cycles (the tile needs 153 cycles for the slow-memory read alone) | sys_b2_skewed_pf0: err raised by the die: 1, expected 0 | caught |
+| `sys_row_wait_gives_up_after_512` | timing assumption: the die stops waiting for the ROW after 512 cycles (the normal answer takes about 226, but a tile 0 that is still loading a prefetched record answers after up to 2100 more) | sys_b8_uniform_pf1: err raised by the die: 1, expected 0 | **missed** |
+| `sys_second_res_wait_gives_up_after_512` | timing assumption: the die waits at most 512 cycles for the second RES after the first one arrived (two experts on one tile are served one after the other, a record load takes up to 2100 cycles) | sys_b2_skewed_pf0: output byte: 22, expected 23 | **missed** |
+
+10 mutations, 10 caught (3 of them are **not** caught by the die's own 21 benches with
+behavioral tiles, whose answers come after at most about 300 cycles; a real tile answers after up to 2100 cycles plus the loads queued in front of it: these are the bugs only the system run sees,
+all of the "gives up after" kind). The others are tile-id, tag and PREFETCH bugs that the die bench sees as well (the tape fixes the bytes per tile); the system run sees them through the counters and the output.
+
 ## Clock
 
 `period_ns: 60` is a placeholder (the unit closes well below it on sky130A), not a measured closing point and not a product
@@ -188,4 +316,4 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 | die area / final utilization | TBD | TBD |
 | total power as reported | TBD | TBD |
 | DRC / LVS / antenna / XOR | TBD | TBD |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | about 115 (21 tests), about 45, TBD | about 115, about 100 (loaded machine), TBD |
+| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | about 115 (21 die tests; 394 with the 19 system runs), about 45, TBD | the same, about 100 (loaded machine), TBD |
