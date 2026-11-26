@@ -16,6 +16,7 @@ MANUAL_METHODS = ("inspection", "datasheet", "analysis", "test")
 METHODS = AUTO_METHODS + MANUAL_METHODS
 TEST_KINDS = ("sim",)
 TEST_LEVELS = ("rtl", "gate")
+SIMULATORS = ("iverilog", "verilator")      # the first is the default
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,8 @@ class SimTest:
     plusargs: tuple[str, ...] = ()          # simulator arguments, each passed as +<entry>; {project} is the project folder
     timeout_s: float | None = None          # run timeout of this test; None: the flow default
     data: tuple[str, ...] = ()              # paths or globs of files the bench reads: they must exist and count for the hash
+    simulator: str = "iverilog"             # one of SIMULATORS
+    simulator_args: tuple[str, ...] = ()    # extra arguments of the verilator command (waivers such as -Wno-WIDTH)
 
 
 @dataclass(frozen=True)

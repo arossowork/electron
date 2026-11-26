@@ -10,12 +10,13 @@
 //
 // Memory: 64 KiB at 0. A write to TOHOST (0x1000_0000) ends a test: 1 is pass, 2n+1 is failed test case n.
 // The bench uses ports only, so the same file runs on the RTL and on the gate-level netlist (it relies on the
-// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7).
+// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7),
+// +limit=<cycles per program> (default 200000).
 `timescale 1ns/1ps
 module tb_rv32i_core;
     localparam [31:0] TOHOST    = 32'h1000_0000;
     localparam integer MEM_WORDS = 16384;
-    localparam integer LIMIT     = 200000;     // cycles per program
+    integer limit = 200000;                    // cycles per program; +limit=<n> raises it for long programs
 
     reg         clk = 1'b0;
     reg         rst_n = 1'b0;
@@ -172,7 +173,7 @@ module tb_rv32i_core;
         begin
             c = 0;
             run_end = 2;
-            while (c < LIMIT && run_end == 2) begin
+            while (c < limit && run_end == 2) begin
                 @(negedge clk);
                 c = c + 1;
                 if (tohost_seen) run_end = 0;
@@ -480,7 +481,7 @@ module tb_rv32i_core;
                     $display("FAIL rv32ui-%0s: unexpected trap after %0d cycles (%0s)", name, run_cycles, mode_name(mode));
                 end else begin
                     errors = errors + 1;
-                    $display("FAIL rv32ui-%0s: no result after %0d cycles (%0s)", name, LIMIT, mode_name(mode));
+                    $display("FAIL rv32ui-%0s: no result after %0d cycles (%0s)", name, limit, mode_name(mode));
                 end
             end
         end
@@ -489,6 +490,7 @@ module tb_rv32i_core;
     initial begin : main
         if (!$value$plusargs("hexdir=%s", hexdir)) hexdir = "fw/hex";
         if (!$value$plusargs("modes=%d", modes)) modes = 7;
+        if (!$value$plusargs("limit=%d", limit)) limit = 200000;
         n_isa = 0; n_pass = 0; cyc_sum = 0; instr_sum = 0;
         fd = $fopen({hexdir, "/tests.txt"}, "r");
         if (fd == 0) begin

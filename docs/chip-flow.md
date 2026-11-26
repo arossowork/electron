@@ -63,6 +63,23 @@ If the flow exits non-zero, the step that stopped it decides. A `Checker.*` step
 
 After the LibreLane part of `signoff`, every test with `level: gate` is compiled with Icarus Verilog against `runs/icflow/final/nl/<top>.nl.v` (the final netlist, without power ports) and the Verilog models of the cells. The simulation is functional, with zero delay. The defines come from `PDKS` in `settings.py`: `sky130A` takes `-DFUNCTIONAL -DUNIT_DELAY=`, `gf180mcuD` takes `-DFUNCTIONAL` (without it the models do not compile in Icarus).
 
+## Verilator
+
+A test with `simulator: verilator` runs through `chip/src/icflow/tools/verilator.py` instead of Icarus: `verilator --binary --timing --top-module <bench top> -Mdir obj -o simv -CFLAGS -O2 -j 2 ...`, then `obj/simv +<plusargs>`. The bench top is the one module of the bench file that no other module of the file instantiates. The verdict is the one of Icarus (exit code 0, a line `PASS`, no line starting with `FAIL`). Logs are in `sim/<test>/` (`compile.log`, `run.log`, and `timing.json` with the wall seconds of the build and of the run; they are not in `status.json`, because they change from run to run).
+
+What it proves and does not prove: the same test passes on a second, independent simulator, 2-state. That finds simulator-dependent behaviour in the RTL (races, uninitialized state that Icarus shows as `x` and Verilator shows as 0 are *not* found: the 2-state semantics hide them). It does not prove more than the bench checks.
+
+Measured on the pinned image (shared machine, load 20 to 25, so read the ratios, not the seconds). The test is `rv32i_core` with its own bench, three bus modes, RTL level:
+
+| workload | simulator | build | run | total | result |
+|---|---|---|---|---|---|
+| 40 ISA programs + directed tests (`rv32i_rtl`, 26 k cycles in mode 0) | Icarus | 0.5 s | 6.6 s | 7.1 s | PASS |
+| | Verilator | 21.6 s | 0.7 s | 22.3 s | PASS |
+| long program `fw/long` (`rv32i_long`, 390 k instructions, 840 k cycles in mode 0) | Icarus | 0.5 s | 134.8 s | 135.3 s | PASS |
+| | Verilator | 24.6 s | 3.0 s | 27.6 s | PASS |
+
+Verilator is slower than Icarus on a short test (the C++ build dominates) and runs the long one about 45 times faster (4.9 times including the build). The break-even is at about 30 s of Icarus run time. The example runs both simulators on the short suite (`rv32i_rtl_verilator`) and the long program on Verilator only (`rv32i_long_verilator`). The program is `fw/long/loop.S`; `fw/long/build.sh` rebuilds its hex file and the expected checksum comes from a Python model of the loop (noted in the script).
+
 ## Outputs
 
 All under `build/<pdk>/`:

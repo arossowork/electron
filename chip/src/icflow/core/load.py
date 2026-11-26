@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Project,
+from .model import (METHODS, PRIORITIES, SIMULATORS, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Project,
                     Requirement, SimTest, Target)
 from .profiles import PROFILES
 
@@ -272,7 +272,8 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         if not isinstance(t, dict):
             ctx.error("bad-type", "must be a mapping", w)
             continue
-        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data"), w)
+        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data", "simulator",
+                     "simulator_args"), w)
         n = ctx.string(t, "name", w, pattern=NAME_RE)
         bench = ctx.string(t, "bench", w)
         kind, level = t.get("kind", "sim"), t.get("level", "rtl")
@@ -280,13 +281,20 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             ctx.error("bad-value", f"kind must be one of {', '.join(TEST_KINDS)}, got {kind!r}", f"{w}.kind")
         if level not in TEST_LEVELS:
             ctx.error("bad-value", f"level must be one of {', '.join(TEST_LEVELS)}, got {level!r}", f"{w}.level")
+        simulator = t.get("simulator", SIMULATORS[0])
+        if simulator not in SIMULATORS:
+            ctx.error("bad-value", f"simulator must be one of {', '.join(SIMULATORS)}, got {simulator!r}", f"{w}.simulator")
+            simulator = SIMULATORS[0]
+        sim_args = _strings(ctx, t, "simulator_args", w, no_space=True)
+        if sim_args and simulator != "verilator":
+            ctx.error("bad-value", "simulator_args only applies to `simulator: verilator`", f"{w}.simulator_args")
         if n in names:
             ctx.error("duplicate-id", f"test name '{n}' appears twice", w)
         if n and bench and kind in TEST_KINDS and level in TEST_LEVELS:
             names.add(n)
             tests.append(SimTest(n, bench, level, kind, ctx.idlist(t, "verifies", w),
                                  _strings(ctx, t, "plusargs", w, no_space=True), ctx.number(t, "timeout_s", w, positive=True),
-                                 _strings(ctx, t, "data", w)))
+                                 _strings(ctx, t, "data", w), simulator, sim_args))
 
     limits: list[Limit] = []
     lnames: set[str] = set()

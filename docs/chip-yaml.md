@@ -32,6 +32,7 @@ target:                         # optional: a profile (see "Target profile tinyt
 tests:
   - {name: t_rtl, kind: sim, bench: tb/tb.v, level: rtl, verifies: [R1]}
   - {name: t_prog, bench: tb/tb_prog.v, plusargs: ["datadir={project}/fw"], data: [fw/*.hex], timeout_s: 1800}
+  - {name: t_long, bench: tb/tb.v, simulator: verilator, simulator_args: [-Wno-WIDTHTRUNC]}   # long workload
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
 ```
@@ -44,7 +45,7 @@ Unknown keys are errors, with a "did you mean" hint.
 | `clocks` | Keep the list form. Zero or several clocks fail `check` ("not supported yet"). `port` is the clock input, `period_ns` the target. |
 | `die` | Required, unless the target profile fixes the die (`tinytapeout`): then it must be absent. `utilization` (a fraction) lets the flow size the die: it becomes `FP_SIZING: relative` and `FP_CORE_UTIL` (percent) in LibreLane. `width_um` and `height_um` fix it: `FP_SIZING: absolute` and `DIE_AREA: [0, 0, width, height]`. The core is smaller than the die by the flow's margins, and repair buffers raise the final utilization above the set value. |
 | `target` | A profile is a named set of extra checks, configuration, signoff checks and outputs, given as data and hooks (`icflow.core.profiles`). The profile must exist (`tinytapeout` is registered). Its keys are listed in "Target profile tinytapeout" below; unknown keys are errors. |
-| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). |
+| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). `simulator`: `iverilog` (default) or `verilator`, see "Simulator" below. `simulator_args`: extra arguments for the Verilator command, for example `-Wno-WIDTHTRUNC`; an error with any other simulator. |
 | `limits` | `metric` is `<stage>.<key>[.<key>...]`, a dotted path into the metrics of that stage (stage is one of `check sim synth pnr sta signoff gds`). `min`, `max` or both, inclusive. A limit with no metric value in the build is not evaluated, so its requirement stays unverified. |
 
 Test outcomes come from `metrics.tests.<name>.passed` of the stage that runs the level: `sim` for `rtl`, `signoff` for `gate` (`icflow.pipeline.limits.TEST_STAGE`).
@@ -54,6 +55,17 @@ Test outcomes come from `metrics.tests.<name>.passed` of the stage that runs the
 A test passes only when all three hold: the simulator exits with code 0, the output has a line that is exactly `PASS` (spaces at the ends are ignored), and no line starts with `FAIL`. The bench must print one of the two at the end and call `$finish`. A bench that prints nothing, prints `PASS` and later `FAIL`, ends with a non-zero exit code (`$fatal`), does not compile or runs past the timeout (600 s) fails; the message keeps the last lines of the tool output. Write a watchdog in the bench for a hang you want reported as `FAIL`.
 
 The same bench runs at both levels, so it must not depend on RTL parameters: the netlist has none. At `gate` level the bench is compiled with the final netlist of the flow and the PDK cell models (`docs/chip-flow.md`).
+
+### Simulator
+
+`simulator: iverilog` (default) runs the bench in Icarus Verilog, 4-state, interpreted, fast to start. `simulator: verilator` builds the bench with `verilator --binary --timing` and runs the executable. Use it for long workloads: the build costs 15 to 30 s, a run is about 40 times faster (`docs/chip-flow.md`, "Verilator").
+
+The pass rule is the same. The differences are on you, and none is hidden:
+
+- Verilator is 2-state: `x` and `z` become 0. A check on `x` (`=== 1'bx`) never fires. `check` warns (`two-state`) when a bench has an x or z literal.
+- Verilator lints strictly, and a warning stops the build. A test it cannot build fails with Verilator's own lines and a hint. Waive a warning on purpose in `simulator_args` (each waiver is in `chip.yaml`, where a reviewer sees it). There is no fallback to Icarus.
+- A test result records the simulator that produced it (`metrics.tests.<name>.simulator`, only for `verilator`). The same test can be listed twice with two simulators and two names.
+- `level: gate` works: the netlist and the cell models of both PDKs build (checked on `counter8` and `uart_tx`).
 
 ### Metrics
 

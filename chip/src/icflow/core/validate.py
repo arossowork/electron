@@ -90,6 +90,12 @@ def validate(project: Project) -> list[Issue]:
             out.append(Issue("error", "bad-path", f"'{t.bench}' must be relative to the project", f"tests[{i}].bench"))
         elif not (project.dir / p).is_file():
             out.append(Issue("error", "missing-file", f"bench '{t.bench}' does not exist", f"tests[{i}].bench"))
+        elif t.simulator == "verilator":
+            from ..tools.verilator import uses_four_state
+            if uses_four_state((project.dir / p).read_text(errors="replace")):
+                out.append(Issue("warning", "two-state", f"bench '{t.bench}' has x or z literals: Verilator is 2-state "
+                                 "and turns them into 0, so a check on them does not see what Icarus sees",
+                                 f"tests[{i}].simulator"))
 
     ids = {q.id for q in project.requirements}
     tested: dict[str, list[str]] = {}
