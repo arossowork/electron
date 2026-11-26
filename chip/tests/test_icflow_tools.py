@@ -189,8 +189,9 @@ class FlowRunner:
     """Answers `librelane` calls like the tool would: writes step directories with a state into the mounted build
     directory (cumulative metrics, as the real run directory has them) and returns a scripted result."""
 
-    def __init__(self, pdk="sky130A", metrics=None, rc=0, out="", timed_out=False, steps=3):
+    def __init__(self, pdk="sky130A", metrics=None, rc=0, out="", timed_out=False, steps=3, irdrop=True):
         self.pdk, self.rc, self.out, self.timed_out, self.steps = pdk, rc, out, timed_out, steps
+        self.irdrop = irdrop          # True: the recorded report of the PDK; a string: that text; False: no report
         self.metrics = metrics if metrics is not None else flat(pdk)
         self.calls = []
         self.final = True
@@ -206,6 +207,10 @@ class FlowRunner:
             d = rd / f"{i:02d}-step{i}"
             d.mkdir(parents=True, exist_ok=True)
             (d / "state_out.json").write_text(json.dumps({"metrics": self.metrics}))
+        if "OpenROAD.IRDropReport" in argv and self.irdrop is not False:
+            d = rd / "56-openroad-irdropreport"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "irdrop.rpt").write_text((FIXTURES / f"irdrop_{self.pdk}.rpt").read_text() if self.irdrop is True else self.irdrop)
         if "-T" not in argv and not self.rc and self.final:                       # the last slice ends with the final views
             for rel in ("final/gds/counter8.gds", "final/nl/counter8.nl.v"):
                 (rd / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -511,26 +516,87 @@ def test_irdrop_report_parse_on_real_reports(pdk, nets, supply, worst_net):
     assert rows[worst_net]["worst_drop_fraction"] == rows[worst_net]["worst_drop_v"] / supply
 
 
-def test_sta_stage_reports_the_irdrop_and_shows_it_in_the_report(example):
-    ctx = checked(example)
-    ctx.runner = FlowRunner(metrics=flat("sky130A"))
-    real_call = ctx.runner.run
-    def run_with_report(argv, cwd, mounts=(), env=None, timeout=None):
-        out = real_call(argv, cwd, mounts, env, timeout)
-        if argv[0] == "librelane":
-            build = next(Path(m.host) for m in mounts if m.container == settings.BUILD_MOUNT)
-            d = build / settings.RUNS_DIR / settings.RUN_TAG / "56-openroad-irdropreport"
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "irdrop.rpt").write_text((FIXTURES / "irdrop_sky130A.rpt").read_text())
-        return out
-    ctx.runner.run = run_with_report
-    res = sta.run(ctx)
+def ir_status(res):
+    return {"project": "p", "pdk": "sky130A", "verdict": {"ok": res.status == PASS, "reasons": []},
+            "stages": [dict(res.as_dict(), wall_s=1)]}
+
+
+def ir_sta(example, report=True, limit=None, p=None):
+    """The sta stage on a copy of counter8 whose IR drop report is the recorded one (or `report`); `limit` sets
+    max_ir_drop_pct. Run again on the same copy with `p`."""
+    p = p or example()
+    if limit is not None:
+        edit_yaml(p / "chip.yaml", lambda d: d.update(max_ir_drop_pct=limit))
+    ctx = StageContext(p, FlowRunner(irdrop=report), None)
+    from icflow.pipeline.stages import check
+    assert check.run(ctx).status == PASS
+    return sta.run(ctx), p
+
+
+def test_sta_irdrop_under_the_default_limit_passes_and_the_report_shows_it(example):
+    res, _ = ir_sta(example)
     assert res.status == PASS and res.metrics["ir_drop_worst_net"] == "VPWR" and res.metrics["ir_drop"]["VPWR"]["supply_v"] == 1.8
-    status = {"project": "p", "pdk": "sky130A", "verdict": {"ok": True, "reasons": []},
-              "stages": [dict(res.as_dict(), wall_s=1)]}
-    text = render(None, status)
-    assert "IR drop VPWR (nom_tt_025C_1v80): worst 0.164 mV = 0.0091111 % of the supply (reported, no limit set)" in text
+    assert res.metrics["ir_drop_limit_pct"] == 5.0 and res.metrics["ir_drop_violations"] == 0
+    assert all(r["ok"] for r in res.metrics["ir_drop"].values())
+    text = render(None, ir_status(res))
+    assert "IR drop VPWR (nom_tt_025C_1v80): worst 0.164 mV = 0.0091111 % of the supply, need <= 5 %: ok" in text
+    assert "no limit set" not in text
     assert "max slew 0 @" not in text and "max slew 0, max cap 0" in text
+
+
+def test_sta_fails_when_a_net_is_over_the_irdrop_limit_and_names_net_corner_value_and_limit(example):
+    res, _ = ir_sta(example, limit=0.005)      # VPWR 0.0091 %: over; VGND 0.0087 %: over too
+    assert res.status == FAIL and res.metrics["ir_drop_violations"] == 2 and res.metrics["ir_drop"]["VPWR"]["ok"] is False
+    assert res.messages[0] == "sta: IR drop VGND in nom_tt_025C_1v80: 0.008722 % of the supply, limit 0.005 % (max_ir_drop_pct)"
+    assert any(m.startswith("sta: IR drop VPWR in nom_tt_025C_1v80: 0.009111 %") for m in res.messages)
+    text = render(None, ir_status(res))
+    assert "need <= 0.005 %: FAIL" in text and "need <= 5 %" not in text
+
+
+def test_irdrop_limit_applies_per_net(example):
+    res, _ = ir_sta(example, limit=0.009)      # only VPWR (0.0091 %) is over
+    assert res.status == FAIL and res.metrics["ir_drop_violations"] == 1
+    assert res.metrics["ir_drop"]["VGND"]["ok"] is True and "VGND" not in " ".join(res.messages)
+
+
+def test_irdrop_limit_is_inclusive_and_a_project_can_raise_it(example):
+    res, p = ir_sta(example, limit=0.0091112)
+    assert res.status == PASS
+    res, _ = ir_sta(example, limit=100, p=p)
+    assert res.status == PASS and res.metrics["ir_drop_limit_pct"] == 100.0
+
+
+@pytest.mark.parametrize("report", [False, "no report of any net here\n"])
+def test_missing_irdrop_result_is_an_error_not_a_pass(example, report):
+    res, _ = ir_sta(example, report=report)
+    assert res.status == ERROR and "IR drop result is missing" in res.messages[0]
+    assert "ir_drop_worst_net" not in res.metrics and res.metrics["ir_drop_violations"] is None
+    assert "IR drop: no result, need <= 5 %: FAIL (missing)" in render(None, ir_status(res))
+
+
+def test_missing_irdrop_result_does_not_hide_another_failure(example):
+    ctx = checked(example)
+    ctx.runner = FlowRunner(metrics=flat("sky130A") | {"design__max_slew_violation__count": 3}, irdrop=False)
+    res = sta.run(ctx)
+    assert res.status == FAIL and "max-slew" in res.messages[0] and "IR drop result is missing" in res.messages[-1]
+
+
+@pytest.mark.parametrize("value", ["5", True, 0, -1, 100.5, None])
+def test_invalid_irdrop_limit_is_a_check_error(example, value):
+    p = example()
+    edit_yaml(p / "chip.yaml", lambda d: d.update(max_ir_drop_pct=value if value is not None else "x"))
+    _, issues = check_project(p)
+    errs = [i for i in issues if i.severity == "error" and i.where == "max_ir_drop_pct"]
+    assert len(errs) == 1 and errs[0].code in ("bad-type", "bad-value")
+
+
+@pytest.mark.parametrize("value,expect", [(None, 5.0), (2, 2.0), (0.5, 0.5), (100, 100.0)])
+def test_irdrop_limit_loads(example, value, expect):
+    p = example()
+    if value is not None:
+        edit_yaml(p / "chip.yaml", lambda d: d.update(max_ir_drop_pct=value))
+    project, issues = check_project(p)
+    assert not [i for i in issues if i.severity == "error"] and project.max_ir_drop_pct == expect
 
 
 def test_report_names_the_corner_of_a_violation_and_the_fanout_warning(example):

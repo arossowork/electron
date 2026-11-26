@@ -45,10 +45,14 @@ def _detail_lines(stage: str, metrics: dict) -> list[str]:
     """Extra report lines under a stage: the IR drop of the sta stage."""
     out = []
     if stage == "sta":
+        limit = metrics.get("ir_drop_limit_pct")
         for net, row in sorted((metrics.get("ir_drop") or {}).items()):
             frac = row.get("worst_drop_fraction")
+            verdict = "n/a" if frac is None or limit is None else "ok" if row.get("ok", frac * 100 <= limit) else "FAIL"
             out.append(f"IR drop {net} ({row.get('corner', '?')}): worst {row.get('worst_drop_v', float('nan')) * 1e3:.4g} mV"
-                       f" = {_fmt(frac * 100) if frac is not None else 'n/a'} % of the supply (reported, no limit set)")
+                       f" = {_fmt(frac * 100) if frac is not None else 'n/a'} % of the supply, need <= {_fmt(limit)} %: {verdict}")
+        if limit is not None and not metrics.get("ir_drop"):
+            out.append(f"IR drop: no result, need <= {_fmt(limit)} %: FAIL (missing)")
     return out
 
 

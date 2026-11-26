@@ -9,11 +9,11 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project,
+from .model import (DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project,
                     Requirement, SimTest, Target)
 from .profiles import PROFILES
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "max_ir_drop_pct")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -328,9 +328,14 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             lnames.add(n)
             limits.append(Limit(n, metric, lo, hi, ctx.idlist(lim, "verifies", w)))
 
+    ir_limit = ctx.number(raw, "max_ir_drop_pct", "", positive=True)
+    if ir_limit is not None and ir_limit > 100:
+        ctx.error("bad-value", f"is a percent of the supply in (0, 100], got {ir_limit:g}", "max_ir_drop_pct")
+        ir_limit = None
     if any(i.severity == "error" for i in ctx.issues) and not (name and top and pname):
         return None, ctx.issues
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
                       pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
-                      limits=tuple(limits), requirements=tuple(reqs), product=product)
+                      limits=tuple(limits), requirements=tuple(reqs), product=product,
+                      max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit)
     return project, ctx.issues

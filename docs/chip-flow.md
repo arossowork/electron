@@ -49,6 +49,7 @@ The built-in gates hold whatever the `limits` in `chip.yaml` say. Limits add req
 | `sta` | no negative hold slack | `sta.hold_slack_ns` | every corner |
 | `sta` | zero max-slew violations | `sta.max_slew_violations` | every corner |
 | `sta` | zero max-capacitance violations | `sta.max_cap_violations` | every corner |
+| `sta` | IR drop of every power and ground net within `max_ir_drop_pct` (default 5 %) | `sta.ir_drop_violations` | the default corner |
 | `signoff` | zero Magic DRC, KLayout DRC, LVS, XOR and antenna violations | see `docs/chip-yaml.md` | n/a |
 | `signoff` | every gate-level test passes (a `timing: sdf` test: in every corner it runs) | `signoff.tests.<name>.passed` | see "Timing simulation" |
 
@@ -112,11 +113,17 @@ the example README.
 
 **Tiny Tapeout on `gf180mcuD`.** The profile runs `gf180mcuD` with 3.3 V libraries and its own corners. There OpenROAD aborts (`Assertion '__n < this->size()' failed` in `sta::Table::findValueOrder2`) when the wire capacitance is raised above the PDK's own value, in `repair_design` of the slow corner and in the clock tree step (measured on `tt_counter`). `settings.PDKS` marks this (`repair_with_profile=False`): the settings above are not added in that case, and the slew and capacitance gates still judge every corner. Slew or capacitance violations of such a build are reported, not repaired.
 
-**IR drop is reported, not judged.** `OpenROAD.IRDropReport` analyses each supply net at the default corner
-(`nom_tt_025C_1v80` or `nom_tt_025C_5v00`) and writes `irdrop.rpt`. The `sta` metrics hold `ir_drop` (per net: supply, worst
-and average drop in volts, worst-case drop as a fraction of the highest supply of the report), `ir_drop_worst_v`,
-`ir_drop_worst_fraction` and `ir_drop_worst_net`; `REPORT.md` lists each net. There is no limit: the flow has none, and the
-right number belongs to the product (a `limits` entry on `sta.ir_drop_worst_fraction` makes it a requirement).
+**IR drop blocks the verdict.** `OpenROAD.IRDropReport` analyses each supply net (power and ground) at the default
+corner (`nom_tt_025C_1v80` or `nom_tt_025C_5v00`) and writes `irdrop.rpt`. The `sta` stage divides the worst-case drop of
+each net by the highest supply of the report and fails when any net is above `max_ir_drop_pct` of `chip.yaml` (default
+5 %). The message names the net, the corner, the value and the limit. The `sta` metrics hold `ir_drop` (per net: supply,
+worst and average drop in volts, the fraction, `ok`), `ir_drop_worst_v`, `ir_drop_worst_fraction`, `ir_drop_worst_net`,
+`ir_drop_limit_pct` and `ir_drop_violations`; `REPORT.md` lists each net with `need <= 5 %: ok`. If the report is missing or
+unreadable, the stage is an error (as for any missing metric of a blocking check), never a pass.
+
+What it proves: the static drop of the power grid from the average current at one corner is within the limit. What it does
+not prove: dynamic droop (the peak current of a clock edge, switching of many cells at once), other corners, the package
+and bond wire, or the decoupling on the board.
 
 ### LibreLane slices
 

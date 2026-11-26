@@ -19,6 +19,8 @@ TEST_LEVELS = ("rtl", "gate")
 # `functional`: the gate test runs the netlist with the zero-delay functional cell models. `sdf`: the routed netlist runs
 # with the PDK timing models annotated with the SDF of the flow's post-route extraction (docs/chip-flow.md).
 TEST_TIMING = ("functional", "sdf")
+# Limit of the worst static IR drop of every power and ground net, in percent of the supply (`max_ir_drop_pct`).
+DEFAULT_MAX_IR_DROP_PCT = 5.0
 
 
 @dataclass(frozen=True)
@@ -120,6 +122,7 @@ class Project:
     product: str = ""
     source_files: tuple[str, ...] = ()      # `sources` resolved, project relative, sorted
     data_files: tuple[str, ...] = ()        # the `data` of all tests resolved, project relative, sorted
+    max_ir_drop_pct: float = DEFAULT_MAX_IR_DROP_PCT   # blocking limit of the sta stage, percent of the supply
 
     @property
     def build_dir(self) -> Path:
