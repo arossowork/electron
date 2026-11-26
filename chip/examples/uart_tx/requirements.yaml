@@ -18,3 +18,6 @@ requirements:
   - {id: R6, priority: should, verification: simulation,
      text: "The synthesized netlist behaves like the RTL under the same testbench",
      acceptance: "gate-level run of the testbench prints PASS"}
+  - {id: R20, priority: should,
+     text: "Builds an FPGA bitstream for a Lattice ECP5 (LFE5U-25F) that fits the device and reaches 50 MHz",
+     acceptance: "the fpga stage writes the bitstream, the design fits and nextpnr reports fmax at or above the clock target"}

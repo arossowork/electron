@@ -26,7 +26,7 @@ uv run icflow doctor
 
 ## Stages
 
-The order is `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
+The order is `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`. Four optional stages (`formal`, `fpga`, `spice`, `equiv`) join it only when `chip.yaml` asks for them; see "Optional stages" in `docs/chip-yaml.md`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
 
 | stage | what runs | tool | passes when |
 |---|---|---|---|
@@ -79,6 +79,24 @@ Measured on the pinned image (shared machine, load 20 to 25, so read the ratios,
 | | Verilator | 24.6 s | 3.0 s | 27.6 s | PASS |
 
 Icarus wall time is the whole call (compile and run, not split). Verilator is slower than Icarus on a short test (the C++ build dominates) and on the long one its run takes 3.0 s against at most 135.3 s: at least 45 times faster on the run, 4.9 times including the build. The break-even is at about 25 s of Icarus time. The example runs both simulators on the short suite (`rv32i_rtl_verilator`) and the long program on Verilator only (`rv32i_long_verilator`). The program is `fw/long/loop.S`; `fw/long/build.sh` rebuilds its hex file and the expected checksum comes from a Python model of the loop (noted in the script).
+
+## Optional stage: FPGA bitstream (`fpga`)
+
+A project with an `fpga:` key (`docs/chip-yaml.md`) gets a stage that builds a Lattice ECP5 bitstream from the same RTL: `yosys -p "read_verilog -sv ...; synth_ecp5 -top <top> -json"`, then `nextpnr-ecp5 --<device> --package <p> --speed <s> --json ... --lpf ... --freq <MHz> --seed 1 --timing-allow-fail --report`, then `ecppack`. All three are in the pinned image (nextpnr 0.11.1). The stage never needs a board. It judges timing itself (`--timing-allow-fail` keeps the report and the bitstream of a design that misses its clock, so the numbers are real). The seed is fixed: the same project gives the same numbers.
+
+What it proves: the RTL maps to ECP5 primitives, fits the device, routes, reaches the clock target with nextpnr's timing model, and packs. It does not prove that the bitstream works on a board: the pins you give are not checked against any board, and the stage runs no simulation of the placed design.
+
+Output in `build/<pdk>/fpga/`: `design.json` (Yosys netlist), `pins.lpf` (generated from `pins`), `design.config`, `design.bit`, `report.json` (nextpnr utilisation and fmax), `synth.log`, `nextpnr.log`, `result.json` (sha256 of the bitstream). It does not depend on the PDK: the stage ran identically with `--pdk sky130A` and `--pdk gf180mcuD`.
+
+Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip.yaml` or LPF; the pin sites are an example assignment):
+
+| project | LUT4 slices | flip-flops | block RAM | fmax | target | fits |
+|---|---|---|---|---|---|---|
+| `counter8` | 13 | 8 | 0 | 371 MHz | 50 MHz | yes |
+| `uart_tx` | 77 | 30 | 0 | 233 MHz | 50 MHz | yes |
+| `rv32i_core` | 3810 of 24288 | 1058 | 0 (the register file is in flip-flops and LUTs) | 49.1 MHz | 20 MHz | yes |
+
+Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
 
 ## Outputs
 

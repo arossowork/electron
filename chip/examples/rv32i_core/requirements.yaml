@@ -21,3 +21,6 @@ requirements:
   - {id: R7, priority: must, verification: simulation,
      text: "The routed gate-level netlist behaves like the RTL under the same testbench (ISA tests, wait states, directed tests)",
      acceptance: "the gate-level run of the testbench prints PASS"}
+  - {id: R20, priority: should,
+     text: "Builds an FPGA bitstream for a Lattice ECP5 (LFE5U-25F) that fits the device and reaches 20 MHz",
+     acceptance: "the fpga stage writes the bitstream, the design fits and nextpnr reports fmax at or above the clock target"}

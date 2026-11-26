@@ -6,7 +6,7 @@ import pytest
 from conftest import edit_yaml
 
 from icflow.cli import main
-from icflow.core.model import STAGE_NAMES, Limit
+from icflow.core.model import ALL_STAGE_NAMES, STAGE_NAMES, Limit
 from icflow.core.validate import check_project
 from icflow.pipeline import engine
 from icflow.pipeline.limits import evaluate_limits, lookup
@@ -33,8 +33,9 @@ def run(path, until="gds", stages=None, runner=None, pdk=None):
 
 
 def test_default_stages_in_order():
-    assert [s.name for s in default_stages()] == list(STAGE_NAMES) == \
-        ["check", "sim", "synth", "pnr", "sta", "signoff", "gds"]
+    assert [n for n in STAGE_NAMES] == ["check", "sim", "synth", "pnr", "sta", "signoff", "gds"]
+    assert [s.name for s in default_stages()] == list(ALL_STAGE_NAMES) == \
+        ["check", "sim", "formal", "fpga", "synth", "pnr", "sta", "spice", "signoff", "equiv", "gds"]
 
 
 def test_build_stops_at_the_first_failed_stage(example):

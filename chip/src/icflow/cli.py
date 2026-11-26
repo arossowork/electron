@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import settings
-from .core.model import STAGE_NAMES
+from .core.model import ALL_STAGE_NAMES, STAGE_NAMES
 from .core.validate import check_project
 from .pipeline import engine, status as status_mod
 from .pipeline.report import render
@@ -39,7 +39,11 @@ def cmd_check(a) -> int:
 
 
 def cmd_build(a) -> int:
-    status = engine.run_pipeline(a.project, a.runner or DockerRunner(), a.until, a.pdk)
+    try:
+        status = engine.run_pipeline(a.project, a.runner or DockerRunner(), a.until, a.pdk)
+    except ValueError as e:
+        print(f"icflow: {e}", file=sys.stderr)
+        return 2
     ran = [s for s in status["stages"] if s["status"] != "skipped"]
     for s in ran:
         msgs = s["messages"] if s["status"] != "pass" else []
@@ -92,7 +96,7 @@ def main(argv=None, runner=None) -> int:
         p.add_argument("project")
         p.add_argument("--pdk", help="override pdk.name of chip.yaml; outputs go to build/<pdk>/")
         if name == "build":
-            p.add_argument("--until", choices=STAGE_NAMES, default=STAGE_NAMES[-1])
+            p.add_argument("--until", choices=ALL_STAGE_NAMES, default=STAGE_NAMES[-1])
         p.set_defaults(fn=fn)
     sub.add_parser("doctor", help="docker and the pinned tool image are usable").set_defaults(fn=cmd_doctor)
     a = ap.parse_args(argv)

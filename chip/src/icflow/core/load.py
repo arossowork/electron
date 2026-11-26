@@ -9,11 +9,12 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (METHODS, PRIORITIES, SIMULATORS, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Project,
-                    Requirement, SimTest, Target)
+from .model import (ALL_STAGE_NAMES, METHODS, PRIORITIES, SIMULATORS, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit,
+                    Pdk, Project, Requirement, SimTest, Target)
 from .profiles import PROFILES
+from .specs import load_formal, load_fpga
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "fpga", "formal")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -308,9 +309,9 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         metric = ctx.string(lim, "metric", w)
         lo, hi = ctx.number(lim, "min", w), ctx.number(lim, "max", w)
         if metric is not None:
-            if not METRIC_RE.match(metric) or metric.split(".")[0] not in STAGE_NAMES:
+            if not METRIC_RE.match(metric) or metric.split(".")[0] not in ALL_STAGE_NAMES:
                 ctx.error("bad-value", f"metric '{metric}' must be '<stage>.<key>[.<key>...]' with stage one of "
-                          f"{', '.join(STAGE_NAMES)}", f"{w}.metric")
+                          f"{', '.join(ALL_STAGE_NAMES)}", f"{w}.metric")
                 metric = None
         if lo is None and hi is None:
             ctx.error("missing-key", "needs min, max or both", w)
@@ -327,5 +328,6 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         return None, ctx.issues
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
                       pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
-                      limits=tuple(limits), requirements=tuple(reqs), product=product)
+                      limits=tuple(limits), requirements=tuple(reqs), product=product,
+                      fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")))
     return project, ctx.issues

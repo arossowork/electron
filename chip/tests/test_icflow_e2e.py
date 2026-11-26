@@ -35,7 +35,7 @@ def test_example_builds_to_pass(name, pdk, tmp_path, capsys):
     assert main(["build", str(p), "--pdk", pdk]) == 0
     st = status(p, pdk)
     assert st["verdict"] == {"ok": True, "reasons": []}
-    assert [s["status"] for s in st["stages"]] == ["pass"] * 7
+    assert [s["status"] for s in st["stages"]] == ["pass"] * len(st["stages"]) >= 7
     out = p / "build" / pdk / "out"
     assert (out / f"{name}.gds").stat().st_size > 0
     man = json.loads((out / "manifest.json").read_text())

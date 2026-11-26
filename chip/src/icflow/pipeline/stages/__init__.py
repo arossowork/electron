@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ...core.model import STAGE_NAMES, Project
+from ...core.model import ALL_STAGE_NAMES, Project
 from ...tools.runner import ToolRunner
 from ..result import ERROR, StageResult
 
@@ -47,6 +47,7 @@ class Stage:
 
 
 def default_stages() -> tuple[Stage, ...]:
-    from . import check, gds, pnr, signoff, sim, sta, synth
-    mods = {"check": check, "sim": sim, "synth": synth, "pnr": pnr, "sta": sta, "signoff": signoff, "gds": gds}
-    return tuple(Stage(n, mods[n].run) for n in STAGE_NAMES)
+    from . import check, equiv, formal, fpga, gds, pnr, signoff, sim, spice, sta, synth
+    mods = {"check": check, "sim": sim, "formal": formal, "fpga": fpga, "synth": synth, "pnr": pnr, "sta": sta,
+            "spice": spice, "signoff": signoff, "equiv": equiv, "gds": gds}
+    return tuple(Stage(n, mods[n].run) for n in ALL_STAGE_NAMES)

@@ -35,6 +35,11 @@ tests:
   - {name: t_long, bench: tb/tb.v, simulator: verilator, simulator_args: [-Wno-WIDTHTRUNC]}   # long workload
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
+fpga:                           # optional: turns on the `fpga` stage ("Optional stages" below)
+  device: 25k
+  package: CABGA256
+  io_type: LVCMOS33
+  pins: {clk: A2, "count[0]": A5}
 ```
 
 Unknown keys are errors, with a "did you mean" hint.
@@ -82,6 +87,31 @@ The names a limit can use. All are numbers; tool key names appear only in `icflo
 
 Built-in gates do not depend on `limits`: `sta` fails on a negative setup or hold slack; `signoff` fails on any DRC, LVS, XOR or antenna violation; with a target profile, `synth` and `signoff` also fail on any `profile_violations`. The rows behind that count are in `metrics.profile_checks` of the stage (`<name>: {passed, message}`) and in `REPORT.md`.
 
+## Optional stages
+
+Four stages run only when `chip.yaml` asks for them. A project that does not ask has the seven stages above, the same `status.json` and the same verdict as before. An optional stage that runs must pass, like the others. Their metrics can be used in `limits` (the stage must be enabled, or `check` says so). The run order is `check sim formal fpga synth pnr sta spice signoff equiv gds`. The cheap stages that need only the RTL come first, so `icflow build <proj> --until fpga` stops there; `--until` with a stage the project did not enable is an error.
+
+### `fpga`
+
+```yaml
+fpga:
+  family: ecp5                  # the only one for now
+  device: 25k                   # 12k 25k 45k 85k um-25k um-45k um-85k um5g-25k um5g-45k um5g-85k
+  package: CABGA256             # as nextpnr-ecp5 spells it
+  speed: 6                      # 6 (default), 7 or 8
+  freq_mhz: 50                  # target; default 1000 / clocks[0].period_ns
+  io_type: LVCMOS33             # default IO standard of the pins below; there is no built-in default
+  pins:                         # port bit to site. A vector bit is written count[0].
+    clk: P6
+    rst: {loc: R5, io_type: LVCMOS25, drive: 8, pullmode: UP}
+  # or, instead of `pins`: constraints: fpga/board.lpf     (an LPF file inside the project)
+  verifies: [R20]
+```
+
+Pin constraints come from the project and are never guessed. Give `pins` or `constraints`, not both. With `pins`, every port bit of the top module needs a pin and no pin may name a missing port; the stage fails before it places anything and lists the differences. With `constraints`, nextpnr checks the file. The file counts for the project hash.
+
+Metrics: `luts` (nextpnr `TRELLIS_COMB` after packing: logic, carry and pass-through LUT4 slices), `ffs`, `bram` (`DP16KD`), `dsp` (`MULT18X18D`, `ALU54B`), `io`, `fits` (1 or 0), `fmax_mhz` (lowest clock of the design), `target_mhz`, `timing_met`, `bitstream_bytes`, and `synth_luts`, `synth_ffs`, `synth_bram` (Yosys numbers, before placement). The stage fails when the design does not fit, a pin or the package is invalid, or a clock is below its target.
+
 ## requirements.yaml
 
 Same shape as hwflow's:
@@ -92,7 +122,7 @@ requirements:
   - {id: R1, priority: must, verification: simulation, text: "...", acceptance: "..."}
 ```
 
-`priority` is `must` (default), `should` or `could`. `verification` is optional: `simulation` (proved by the tests that name it), `limit` (by the limits that name it), or a manual method (`inspection`, `datasheet`, `analysis`, `test`) that needs `evidence: {status: pass|fail, artifact: <file in the project>}`. Without `verification`, the tests and limits that name the requirement decide. Unlike hwflow, an evidence record carries no design hash: it does not go stale when the project changes.
+`priority` is `must` (default), `should` or `could`. `verification` is optional: `simulation` (proved by the tests that name it), `limit` (by the limits that name it), `formal` (by formal tasks, the equivalence check or the FPGA stage that name it), or a manual method (`inspection`, `datasheet`, `analysis`, `test`) that needs `evidence: {status: pass|fail, artifact: <file in the project>}`. Without `verification`, the tests and limits that name the requirement decide. Unlike hwflow, an evidence record carries no design hash: it does not go stale when the project changes.
 
 ## Checks (`icflow check`)
 

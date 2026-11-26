@@ -17,3 +17,23 @@ limits:
   - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R3]}
   - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R4]}
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
+
+# Optional stage: Lattice ECP5 bitstream (LFE5U-25F). The pins are an example assignment, not a board.
+fpga:
+  device: 25k
+  package: CABGA256
+  speed: 6
+  io_type: LVCMOS33
+  verifies: [R20]
+  pins:
+    clk: A2
+    rst: A3
+    en: A4
+    count[0]: A5
+    count[1]: A6
+    count[2]: A7
+    count[3]: A8
+    count[4]: A9
+    count[5]: A10
+    count[6]: A11
+    count[7]: A12

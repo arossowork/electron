@@ -50,3 +50,11 @@ limits:
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R6]}
   - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R6]}
   - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R6]}
+
+# Optional stage: Lattice ECP5 bitstream (LFE5U-25F). fpga/pins.lpf is an example assignment, not a board.
+fpga:
+  device: 25k
+  package: CABGA256
+  speed: 6
+  constraints: fpga/pins.lpf
+  verifies: [R20]
