@@ -17,6 +17,15 @@ The mutation file is JSON (a list) or a Python file that defines MUTATIONS (a li
 
 `file` is relative to the project folder, `find` is an exact string (or a regular expression with "regex": true) that
 must occur exactly `count` times (default 1: a mutation that no longer applies is an error, not a silent no-op).
+Two optional keys for bugs that need more than one text change or a generated file:
+
+    "edits": [{"file": ..., "find": ..., "replace": ..., "count": 1, "regex": false}, ...]   several replacements, all applied
+    "post":  [["sh", "{project}/fw/build.sh", "--inside", "{project}"]]       commands run in the copy after the edits
+
+(`edits` replaces the single `file`/`find`/`replace`, which stay a shorthand for one edit.) A `post` command runs
+through dc.sh in the tool container, from the repository root; `{project}` is the copy of the project as a container path
+(`/ws/build/dev/mutate/...`). It is for files the project generates from its sources (a ROM from firmware): a command
+that fails makes the mutation INVALID.
 
 Each mutation ends as
     CAUGHT   a test printed a line that starts with FAIL (or hung, exited non-zero, or printed no PASS: the test fails),
@@ -61,33 +70,56 @@ def load_mutations(path):
     if len(set(ids)) != len(ids):
         raise MutationError("mutation ids are not unique")
     for m in muts:
-        for key in ("id", "file", "find", "replace", "description"):
+        for key in ("id", "description"):
             if key not in m:
                 raise MutationError(f"mutation {m.get('id', '?')}: missing key {key!r}")
+        for e in edits_of(m):
+            for key in ("file", "find", "replace"):
+                if key not in e:
+                    raise MutationError(f"mutation {m['id']}: missing key {key!r}")
     return muts
+
+
+def edits_of(m):
+    """The list of replacements of a mutation: `edits`, or the single file/find/replace of the shorthand."""
+    if "edits" in m:
+        return m["edits"]
+    return [{k: m[k] for k in ("file", "find", "replace", "count", "regex") if k in m}]
 
 
 def apply_mutation(project, m):
     """Edit the copy at `project` in place; returns the number of replacements."""
-    target = project / m["file"]
-    if not target.is_file():
-        raise MutationError(f"{m['id']}: no file {m['file']}")
-    text = target.read_text()
-    want = m.get("count", 1)
-    if m.get("regex"):
-        found = len(re.findall(m["find"], text, flags=re.M))
-        if found != want:
-            raise MutationError(f"{m['id']}: the pattern matches {found} times, expected {want}")
-        new = re.sub(m["find"], m["replace"], text, flags=re.M)
-    else:
-        found = text.count(m["find"])
-        if found != want:
-            raise MutationError(f"{m['id']}: the text occurs {found} times, expected {want}")
-        new = text.replace(m["find"], m["replace"])
-    if new == text:
-        raise MutationError(f"{m['id']}: the replacement does not change the file")
-    target.write_text(new)
-    return found
+    total = 0
+    for e in edits_of(m):
+        target = project / e["file"]
+        if not target.is_file():
+            raise MutationError(f"{m['id']}: no file {e['file']}")
+        text = target.read_text()
+        want = e.get("count", 1)
+        if e.get("regex"):
+            found = len(re.findall(e["find"], text, flags=re.M))
+            if found != want:
+                raise MutationError(f"{m['id']}: the pattern matches {found} times, expected {want}")
+            new = re.sub(e["find"], e["replace"], text, flags=re.M)
+        else:
+            found = text.count(e["find"])
+            if found != want:
+                raise MutationError(f"{m['id']}: the text occurs {found} times, expected {want}")
+            new = text.replace(e["find"], e["replace"])
+        if new == text:
+            raise MutationError(f"{m['id']}: the replacement does not change the file")
+        target.write_text(new)
+        total += found
+    return total
+
+
+def run_post(m, copy, dc):
+    """Run the `post` commands of a mutation in the copy; raises MutationError when one fails."""
+    for argv in m.get("post", []):
+        argv = [a.replace("{project}", "/ws/" + copy.resolve().relative_to(ROOT).as_posix()) for a in argv]
+        run = subprocess.run([str(dc), *argv], capture_output=True, text=True, timeout=300)
+        if run.returncode != 0:
+            raise MutationError(f"{m['id']}: post command {argv[0]} failed: {(run.stderr or run.stdout).strip()[-200:]}")
 
 
 class Layout:
@@ -218,6 +250,7 @@ def main(argv=None):
         copy = prepare(project, tag)
         try:
             apply_mutation(copy, m)
+            run_post(m, copy, ns.dc)
         except MutationError as e:
             return m, "INVALID", "", str(e)
         status, tname, msg = run_project(Layout(project, copy), cfg, tests, ns.dc, tag, ns.timeout)
