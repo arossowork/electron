@@ -79,7 +79,7 @@ Weight word layout of one expert record (identical in the slow memory and in a f
 
 | words | content |
 |---|---|
-| 0 | `sh1`: requantization shift of W1 (low 5 bits used, the others 0) |
+| 0 | `[4:0]` `sh1`: requantization shift of W1; `[6:5]` precision code `pc` of this record (0: 2 bits, 1: 4 bits, 2: 8 bits; 3 reserved); `[7]` 0. *Decision of 2026-11-26 (A): the precision belongs to the record, not to the tile; the record length is `2 + 32*b` with `b` from `pc`.* |
 | 1 | `sh2`: requantization shift of W2 |
 | 2 .. 2+16b-1 | W1, R = 8 rows, G = 2 groups, `(r*2+g)*b + j` |
 | 2+16b .. 2+32b-1 | W2, R = 16 rows, G = 1 group, `r*b + j` |
@@ -220,7 +220,9 @@ Token: `x = embed[token]`, layers 0 and 1 in order, output `x`.
 
 ### 4.3 Expert placement
 
-Expert `e` of layer `l` lives in tile `e mod 4`, local record index `n = l*2 + (e >> 2)` (0..3). The slow memory of tile `t` (word addresses, 24 bit): records `n * (2+32b)` for `n = 0..3`; the embedding table in tile 0 only, at word address `0x1000`, row `v` at `0x1000 + 16*v` (16 words, one int8 per word; it does not depend on `b`).
+Expert `e` of layer `l` lives in tile `e mod 4`, local record index `n = l*2 + (e >> 2)` (0..3). The slow memory of tile `t` (word addresses, 24 bit): the four records `n = 0..3` packed one after the other from word 0, record `n` starting at the sum of the lengths `2 + 32*b_i` of the records `i < n` (each record has its own `b_n`, see below); an **index table** of four words at word addresses `0x0FFC + n`, word `n` = precision code `pc` of record `n` (0, 1 or 2); the embedding table in tile 0 only, at word address `0x1000`, row `v` at `0x1000 + 16*v` (16 words, one int8 per word; it does not depend on `b`). The largest possible extent of the records, 4 x 258 words = `0x408`, ends below the index table.
+
+*Decision of 2026-11-26 (A), precision per expert record.* Each record carries its own precision (header word 0, 3.2), so sensitive experts can have 8 bits and rarely used ones 2. The tile finds a record of variable length through the index table, which it reads once at CONFIG (4 words, `25 + 32 = 57` cycles on the serial interface, kept in firmware registers as the four start offsets and the four `pc`); a miss then reads exactly `2 + 32*b_n` words. The control die does not know any precision. Cost, stated: 57 cycles and 4 words per CONFIG, a few more instructions per CONFIG (offsets are sums of at most three table values; there is no multiplier) and per miss (offset and length by table lookup); the fast-memory slot stays 258 words (3.2), so a record of 2 or 4 bits still uses only part of its slot. Uniform precision is the special case of an index table with four equal codes.
 
 ### 4.4 Cache policy and prefetch (fixed)
 
@@ -229,7 +231,8 @@ Each tile has 2 slots, each with a valid bit and a tag `n` (local record index).
 - ACT(l, e): `n = l*2 + (e>>2)`. Hit (a valid slot has tag `n`): that slot becomes most recently used; no load. Miss: the victim is the lowest-numbered invalid slot, else the least recently used valid slot; the record is loaded into the victim, the tag is set, the victim becomes most recently used. Then compute.
 - PREFETCH(l, e): the same lookup and load, no compute, no reply. A prefetch of a resident record only marks it most recently used.
 - Least recently used with two slots: one bit `mru` (the slot used last).
-- CONFIG(b): sets the precision of the tile, clears both valid bits, resets `mru` to 0.
+- CONFIG(0): reads the four index words from the slow memory (4.3), clears all valid bits, resets `mru` to 0 and the use counters (below). The payload byte is reserved and 0 (2026-11-26, A: the precision is no longer a message field).
+- **Replacement policy (decision of 2026-11-26, B).** The victim rule above is policy `lru`, the policy of the tile hardware so far. The golden model's cache simulator takes the policy as a parameter and measures the alternatives (section 11): `lfu` (a use counter per record `n`, 8 bits, saturating at 255, counted at every ACT of that record, whether it hit or missed, never by PREFETCH, kept also while the record is not resident, cleared by CONFIG; victim = the lowest-numbered invalid slot, else the resident record with the lowest counter, a tie going to the least recently used of the tied records; no ageing), `lfu_age` (the same, and when a counter would pass 255 every counter is halved first, rounding down), and `perlayer` (the slots are divided equally among the layers, slot `s` serves layer `s*L/S`; the policy inside a partition is `lru`; needs `S` a multiple of `L`). The tile hardware keeps `lru` unless the measurement shows a policy that differs by more than the spread over seeds; the decision and the firmware cost are recorded in section 11.
 - Control die prediction: it remembers, for each layer, the experts picked the last time that layer ran (`last[l]` = `a`, `bb`; empty at start). After step 7 of layer `l`, for the next layer `l' = (l+1) mod L`, for each remembered expert `e` of `l'`, it sends PREFETCH(l', e) to the tile that owns `e`, also when that tile has just been given an ACT (the tile handles its messages in order, so the prefetch runs after the ACT and overlaps the control die's own work of the next layer). Order: `last[l'].a` first, then `last[l'].bb`. The host input `pf_en` (section 9) turns all prefetch off. *Decision of 2026-11-26:* a first version skipped the tiles that had just received an ACT; the golden model showed that then no PREFETCH ever loads (the remembered record is always still resident, see 2.1), so the mechanism could not be tested or measured. Sending to every owner makes prefetch load; its measured cost and gain are reported in section 11. A layer's `last` is updated when its router has decided (step 5 of that layer).
 - Counters the golden model reports and the testbench checks: per tile `act_hit`, `act_miss`, `pf_load` (PREFETCH that loaded), `pf_hit`, `evictions` (loads into a valid slot).
 
@@ -388,7 +391,7 @@ Byte 0 is the header: `[7:4]` type, `[3:0]` tag (the sender's sequence number, e
 |---|---|---|---|
 | 1 | ACT | control to tile | layer, expert, 16 x int8 `xn` (18 bytes) |
 | 2 | PREFETCH | control to tile | layer, expert (2) |
-| 3 | CONFIG | control to tile | precision `b` (1: value 2, 4 or 8) |
+| 3 | CONFIG | control to tile | reserved, 0 (1 byte; until 2026-11-26 the precision `b`: see 4.3, A) |
 | 4 | RES | tile to control | layer, expert, 16 x int8 `y` (18) |
 | 5 | EMBED | control to tile 0 | token id (1) |
 | 6 | ROW | tile 0 to control | token id, 16 x int8 (17) |
@@ -404,7 +407,7 @@ Module `moe_ctrl` (no parameters), one clock, synchronous active-low reset, Veri
 |---|---|---|
 | clock | `clk`, `rst_n` | `rst_n` low at an edge: state machine to its start state, link engines idle, no prediction; the router memory and the vector registers have no reset |
 | router memory | `cfg_we`, `cfg_addr[7:0]`, `cfg_data[7:0]` | one word per edge where `cfg_we` is 1; 256 words, layer `l` uses words `128 l .. 128 l + 127` (b = 8 layout, R = 8, G = 2); write it before `start` |
-| run control | `prec[1:0]`, `pf_en`, `start` | `start` is a pulse, taken only while `idle` is 1; it samples `prec` (0: 2 bits, 1: 4, 2 and 3: 8) and `pf_en` (1: prefetch on), forgets the predictions and sends CONFIG(b) to tiles 0 to 3; the die takes a token only after the four ACK. A `start` while a token runs is ignored |
+| run control | `pf_en`, `start` | `start` is a pulse, taken only while `idle` is 1; it samples `pf_en` (1: prefetch on), forgets the predictions and sends CONFIG(0) to tiles 0 to 3 (the `prec` input was removed on 2026-11-26, A: the die does not know the precision of any expert); the die takes a token only after the four ACK. A `start` while a token runs is ignored |
 | token | `tok_valid`, `tok_ready`, `tok_id[3:0]` | one token is taken at the edge where `tok_valid` and `tok_ready` are both 1; `tok_ready` is high only after the four ACK and between tokens |
 | result | `out_valid`, `out_data[7:0]`, `out_last` | 16 bytes of the final `x` per token (element 0 first), one per cycle, registered outputs, always ready; `out_last` on the 16th. `tok_ready` is already high in the cycle of the last byte |
 | status | `idle`, `err` | `idle`: waiting for `start` or for a token. `err`: sticky until reset, set when a tile sent a packet that matches nothing the die waits for (unknown type, wrong length or `l`, RES whose tag, layer and expert match no outstanding ACT, ROW or a RES nobody asked for); such a packet is thrown away and the die then waits for the answer that never comes |
