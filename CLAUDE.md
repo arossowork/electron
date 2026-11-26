@@ -55,3 +55,20 @@ uv run python scripts/layout_corpus.py summary --jobs 6   # route the layout cor
 `HWFLOW_FLOW=legacy` runs the old annealing-only placement. It is a temporary escape hatch, not a tuning knob.
 
 `build/REPORT.md` is the short feedback after each run. `build/status.json` holds the full data and the `score` card that the evaluations use.
+
+## Chip flow (`icflow`)
+
+`chip/` (package `icflow`, uv workspace member) is the digital chip sibling of hwflow: RTL to a checked GDSII on `sky130A` or `gf180mcuD`, with the tools in one pinned Docker image. It imports hwflow; hwflow never imports it. Reference: `docs/chip-yaml.md`, flow: `docs/chip-flow.md`. Examples: `chip/examples/`.
+
+```
+uv run icflow doctor                       # docker and the pinned image (docker pull command if missing)
+uv run icflow check <proj> [--pdk p]       # static checks, no tool
+uv run icflow build <proj> [--until stage] [--pdk p]   # check sim synth pnr sta signoff gds; exit 0 only on PASS
+uv run icflow trace <proj> [--pdk p]       # requirement verification matrix
+uv run icflow report <proj> [--pdk p]      # rewrite build/<pdk>/REPORT.md
+uv run pytest -q chip/tests -m "not slow"  # fast tier; `-m slow` runs real builds (about 15 min, needs docker)
+```
+
+`target: {profile: tinytapeout, tiles: ...}` in `chip.yaml` builds to the Tiny Tapeout format (no `die:`; `docs/chip-flow.md`, "Target profile tinytapeout"); a pass means "meets the format and icflow's re-implemented precheck items", not "accepted by Tiny Tapeout". Examples: `chip/examples/tt_counter`, `tt_uart`. A larger standalone block with riscv-tests: `chip/examples/rv32i_core` (a from-scratch RV32I core, README inside).
+
+You edit `chip.yaml`, `requirements.yaml`, the RTL and the testbenches. You never edit `build/`: `icflow` regenerates it. A requirement is done only when `icflow trace` shows it verified and `icflow build` gives PASS. `sta` blocks on setup, hold, max-slew and max-capacitance in every analysed corner (max-fanout is a warning); a test with `timing: sdf` simulates the routed netlist with the post-extraction SDF (`docs/chip-flow.md`, "What blocks the verdict" and "Timing simulation").

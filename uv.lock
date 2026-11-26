@@ -12,6 +12,7 @@ members = [
     "hwflow",
     "hwharness",
     "hwplatform",
+    "icflow",
 ]
 
 [[package]]
@@ -854,6 +855,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "hwharness" },
+    { name = "icflow" },
     { name = "import-linter" },
     { name = "jsonschema" },
     { name = "pytest" },
@@ -874,6 +876,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "hwharness", editable = "harness" },
+    { name = "icflow", editable = "chip" },
     { name = "import-linter", specifier = ">=2.15" },
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "pytest", specifier = ">=8" },
@@ -967,6 +970,21 @@ provides-extras = ["agent", "evals"]
 dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
+name = "icflow"
+version = "0.1.0"
+source = { editable = "chip" }
+dependencies = [
+    { name = "hwflow" },
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "hwflow", editable = "." },
+    { name = "pyyaml", specifier = ">=6" },
 ]
 
 [[package]]

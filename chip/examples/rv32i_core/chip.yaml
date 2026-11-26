@@ -1,0 +1,46 @@
+name: rv32i_core
+description: Small multi-cycle RV32I core (base integer ISA, no M, C, CSR or interrupts) with one valid/ready memory bus, hardened as a standalone block.
+top: rv32i_core
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 30}      # TRIAL (re-measuring after the repair change)
+die:
+  utilization: 0.5
+tests:
+  # One bench, three bus modes (always ready, random ready, random latency), ISA tests then directed tests.
+  - name: rv32i_rtl
+    bench: tb/tb_rv32i_core.v
+    level: rtl
+    plusargs: ["hexdir={project}/fw/hex"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt, fw/hex/sdf_tests.txt]
+    verifies: [R1, R2, R3, R4]
+  - name: rv32i_gate
+    bench: tb/tb_rv32i_core.v
+    level: gate
+    plusargs: ["hexdir={project}/fw/hex"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt, fw/hex/sdf_tests.txt]
+    timeout_s: 3000
+    verifies: [R7]
+  # Timing simulation of the routed netlist, in the slowest and the fastest corner the flow analysed. A subset of the ISA tests
+  # (fw/hex/sdf_tests.txt: ALU, upper immediate, shift, compare, branch, jump, load, store) in the always-ready bus mode,
+  # without the directed tests: the SDF simulation is several times slower than the zero-delay one (README, "Timing simulation").
+  - name: rv32i_sdf
+    bench: tb/tb_rv32i_core.v
+    level: gate
+    timing: sdf
+    plusargs: ["hexdir={project}/fw/hex", "list=sdf_tests.txt", "modes=1", "directed=0"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt, fw/hex/sdf_tests.txt]
+    timeout_s: 7200
+    verifies: [R9]
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R5]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R5]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R6]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R6]}
+  - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R6]}
+  - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R6]}
+  - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R8]}
+  - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R8]}

@@ -1,0 +1,43 @@
+(DELAYFILE
+ (SDFVERSION "3.0")
+ (DESIGN "uart_tx")
+ (DATE "Thu Nov 26 10:27:53 2026")
+ (VENDOR "Parallax")
+ (PROGRAM "STA")
+ (VERSION "3.1.0")
+ (DIVIDER .)
+ (TIMESCALE 1ns)
+
+
+ (CELL
+  (CELLTYPE "gf180mcu_fd_sc_mcu7t5v0__xor2_1")
+  (INSTANCE _200_)
+  (DELAY
+   (ABSOLUTE
+    (IOPATH A1 Z (0.970:0.970:0.970) (1.038:1.038:1.038))
+    (IOPATH A1 Z (0.675:0.675:0.675) (0.428:0.428:0.428))
+    (IOPATH A2 Z (0.879:0.879:0.878) (1.009:1.056:1.102))
+    (IOPATH A2 Z (0.697:0.740:0.783) (0.367:0.367:0.367))
+   )
+  )
+ )
+
+ (CELL
+  (CELLTYPE "gf180mcu_fd_sc_mcu7t5v0__dffq_1")
+  (INSTANCE _361_)
+  (DELAY
+   (ABSOLUTE
+    (IOPATH CLK Q (1.514:1.514:1.514) (1.313:1.313:1.313))
+   )
+  )
+  (TIMINGCHECK
+    (SETUP (posedge D) (posedge CLK) (0.501:0.516:0.531))
+    (SETUP (negedge D) (posedge CLK) (0.477:0.590:0.703))
+    (HOLD (posedge D) (posedge CLK) (0.054:0.054:0.053))
+    (HOLD (negedge D) (posedge CLK) (0.127:0.025:-0.078))
+    (WIDTH (posedge CLK) (0.960:0.960:0.960))
+    (WIDTH (negedge CLK) (0.708:0.708:0.708))
+    (PERIOD CLK (1.985:1.985:1.985))
+  )
+ )
+ )

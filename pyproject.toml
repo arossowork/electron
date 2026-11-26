@@ -17,16 +17,19 @@ dependencies = [
 hwflow = "hwflow.cli:main"
 
 [tool.uv.workspace]
-# harness/ is the eval/run harness; services/platform is the hosted platform (epic #21).
+# harness/ is the eval/run harness; services/platform is the hosted platform (epic #21); chip/ is icflow, the digital chip flow
+# (imports hwflow, never the other way round).
 # `uv run hwflow` and `uv run pytest` stay engine-only.
-members = ["harness", "services/platform"]
+members = ["harness", "services/platform", "chip"]
 
 [tool.uv.sources]
 hwharness = { workspace = true }
+icflow = { workspace = true }
 
 [dependency-groups]
 dev = [
     "hwharness",
+    "icflow",
     "import-linter>=2.15",
     "jsonschema>=4.26.0",
     "pytest>=8",
@@ -38,7 +41,7 @@ requires = ["uv_build>=0.11.15,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "harness/tests"]
+testpaths = ["tests", "harness/tests", "chip/tests"]
 markers = ["slow: end-to-end builds and router or DRC runs over 15 s (`pytest -m \"not slow\"` skips them)"]
 
 [tool.ruff]
