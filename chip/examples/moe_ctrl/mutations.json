@@ -1,0 +1,229 @@
+[
+  {
+    "id": "tie_rule_a",
+    "file": "rtl/moe_ctrl.v",
+    "find": "wire              gt1   = v9 > best1_q;",
+    "replace": "wire              gt1   = v9 >= best1_q;",
+    "description": "top-2: a tie for the largest logit goes to the higher index (>= instead of >)"
+  },
+  {
+    "id": "tie_rule_bb",
+    "file": "rtl/moe_ctrl.v",
+    "find": "wire              gt2   = v9 > best2_q;",
+    "replace": "wire              gt2   = v9 >= best2_q;",
+    "description": "top-2: a tie for the second largest logit goes to the higher index"
+  },
+  {
+    "id": "top2_same_expert_twice",
+    "file": "rtl/moe_ctrl.v",
+    "find": "best2_q <= best1_q; bb_q <= a_q; best1_q <= v9; a_q <= ti_q;",
+    "replace": "best2_q <= best1_q; best1_q <= v9; a_q <= ti_q;",
+    "description": "top-2: a new maximum does not move the old one to second place (bb keeps a stale index, often a itself)"
+  },
+  {
+    "id": "scan_misses_expert_7",
+    "file": "rtl/moe_ctrl.v",
+    "find": "if (ti_q == 3'd7) st_q <= S_GATE;",
+    "replace": "if (ti_q == 3'd6) st_q <= S_GATE;",
+    "description": "top-2 scan stops after 7 logits"
+  },
+  {
+    "id": "q_off_by_one",
+    "file": "rtl/moe_ctrl.v",
+    "find": "if (|m_q[14:6]) begin",
+    "replace": "if (|m_q[14:7]) begin",
+    "description": "normalization: shifts the mean square down while it is 128 or more instead of 64 (q and m6 off by one at n = 7, 9, ...)"
+  },
+  {
+    "id": "norm_step_shift_1",
+    "file": "rtl/moe_ctrl.v",
+    "find": "m_q <= m_q >> 2;",
+    "replace": "m_q <= m_q >> 1;",
+    "description": "normalization: the mean square is shifted down by 1 per step instead of 2"
+  },
+  {
+    "id": "dot_keeps_old_acc",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_DOT: begin cmd_v = 1'b1; c_op = OP_DOT; c_a = 3'd0; c_b = 3'd0; c_n = 4'd15; c_keep = 1'b0; end",
+    "replace": "S_DOT: begin cmd_v = 1'b1; c_op = OP_DOT; c_a = 3'd0; c_b = 3'd0; c_n = 4'd15; c_keep = 1'b1; end",
+    "description": "DOT(x, x) adds to the ACC left by the earlier MATVEC and SCALE (keep = 1)"
+  },
+  {
+    "id": "ss_shift_5",
+    "file": "rtl/moe_ctrl.v",
+    "find": "acc[18:4] == 15'd0) ? 15'd1 : acc[18:4]",
+    "replace": "acc[19:5] == 15'd0) ? 15'd1 : acc[19:5]",
+    "description": "normalization: ms = ss >> 5 instead of ss >> 4"
+  },
+  {
+    "id": "scale_shift_ignores_q",
+    "file": "rtl/moe_ctrl.v",
+    "find": "c_sh = 5'd3 + {2'b00, q_q}; c_imm = {2'b00, r_q};",
+    "replace": "c_sh = 5'd3; c_imm = {2'b00, r_q};",
+    "description": "xn = SCALE(x, r, 3) without the + q"
+  },
+  {
+    "id": "rsq_table_not_selected",
+    "file": "rtl/moe_ctrl.v",
+    "find": "c_op = OP_LUT; c_a = 3'd7; c_d = 3'd7; c_n = 4'd0; c_imm = 10'd2;",
+    "replace": "c_op = OP_LUT; c_a = 3'd7; c_d = 3'd7; c_n = 4'd0; c_imm = 10'd0;",
+    "description": "r is looked up in the SILU table instead of RSQ"
+  },
+  {
+    "id": "router_base_ignores_layer",
+    "file": "rtl/moe_ctrl.v",
+    "find": "c_imm = layer_q ? 10'd128 : 10'd0;",
+    "replace": "c_imm = 10'd0;",
+    "description": "layer 1 routes with the router words of layer 0"
+  },
+  {
+    "id": "dlt_not_clamped",
+    "file": "rtl/moe_ctrl.v",
+    "find": "wire [4:0]        sidx  = (|dlt[9:5]) ? 5'd31 : dlt[4:0];",
+    "replace": "wire [4:0]        sidx  = dlt[4:0];",
+    "description": "gate: SIG index is dlt mod 32 instead of min(dlt, 31)"
+  },
+  {
+    "id": "gate_gb_wrong",
+    "file": "rtl/moe_ctrl.v",
+    "find": "c_imm = 10'd256 - {1'b0, ga};",
+    "replace": "c_imm = 10'd255 - {1'b0, ga};",
+    "description": "gate: gb = 255 - ga instead of 256 - ga"
+  },
+  {
+    "id": "gate_ga_gb_swapped",
+    "file": "rtl/moe_ctrl.v",
+    "find": "c_a = 3'd3; c_d = 3'd3; c_n = 4'd15; c_sh = 5'd8; c_imm = {1'b0, ga};",
+    "replace": "c_a = 3'd3; c_d = 3'd3; c_n = 4'd15; c_sh = 5'd8; c_imm = 10'd256 - {1'b0, ga};",
+    "description": "ya is weighted with gb instead of ga"
+  },
+  {
+    "id": "residual_adds_tb",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_VX: begin cmd_v = 1'b1; c_op = OP_VADD; c_a = 3'd0; c_b = 3'd3;",
+    "replace": "S_VX: begin cmd_v = 1'b1; c_op = OP_VADD; c_a = 3'd0; c_b = 3'd4;",
+    "description": "x = VADD(x, tb) instead of x = VADD(x, o)"
+  },
+  {
+    "id": "act_to_wrong_tile",
+    "file": "rtl/moe_ctrl.v",
+    "find": "iss_tile = a_q[1:0]; iss_type = T_ACT;",
+    "replace": "iss_tile = a_q[2:1]; iss_type = T_ACT;",
+    "description": "ACT(a) goes to tile a >> 1 instead of a mod 4"
+  },
+  {
+    "id": "embed_to_tile_1",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_EMB: begin iss_go = 1'b1; iss_tile = 2'd0;",
+    "replace": "S_EMB: begin iss_go = 1'b1; iss_tile = 2'd1;",
+    "description": "EMBED goes to tile 1 instead of tile 0"
+  },
+  {
+    "id": "prefetch_wrong_layer",
+    "file": "rtl/moe_ctrl.v",
+    "find": "iss_arg = {~layer_q, la_n};",
+    "replace": "iss_arg = {layer_q, la_n};",
+    "description": "PREFETCH names the layer just dispatched instead of the next one"
+  },
+  {
+    "id": "prefetch_order_swapped",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_PF1: begin iss_go = 1'b1; iss_tile = la_n[1:0]; iss_type = T_PF; iss_arg = {~layer_q, la_n}; end\n            S_PF2: begin iss_go = 1'b1; iss_tile = lb_n[1:0]; iss_type = T_PF; iss_arg = {~layer_q, lb_n}; end",
+    "replace": "S_PF1: begin iss_go = 1'b1; iss_tile = lb_n[1:0]; iss_type = T_PF; iss_arg = {~layer_q, lb_n}; end\n            S_PF2: begin iss_go = 1'b1; iss_tile = la_n[1:0]; iss_type = T_PF; iss_arg = {~layer_q, la_n}; end",
+    "description": "PREFETCH of the second remembered expert is sent before the first"
+  },
+  {
+    "id": "prefetch_ignores_pf_en",
+    "file": "rtl/moe_ctrl.v",
+    "find": "st_q <= (pf_q & lv_n) ? S_PF1 : S_COL;",
+    "replace": "st_q <= lv_n ? S_PF1 : S_COL;",
+    "description": "PREFETCH is sent although pf_en = 0"
+  },
+  {
+    "id": "last_of_layer_1_not_updated",
+    "file": "rtl/moe_ctrl.v",
+    "find": "lv_q[1] <= 1'b1;",
+    "replace": "lv_q[1] <= 1'b0;",
+    "description": "last[1] is never marked valid: no PREFETCH of layer 1 (nothing is remembered for layer 1)"
+  },
+  {
+    "id": "last_a_not_updated",
+    "file": "rtl/moe_ctrl.v",
+    "find": "begin la0_q <= a_q; lb0_q <= bb_q; lv_q[0] <= 1'b1; end",
+    "replace": "begin lb0_q <= bb_q; lv_q[0] <= 1'b1; end",
+    "description": "last[0].a is not updated: PREFETCH(0) names an old expert"
+  },
+  {
+    "id": "start_keeps_predictions",
+    "file": "rtl/moe_ctrl.v",
+    "find": "prec_q <= prec; pf_q <= pf_en; lv_q <= 2'd0;",
+    "replace": "prec_q <= prec; pf_q <= pf_en;",
+    "description": "start does not clear last[] (a restart sends PREFETCH for layer 1 of the first token)",
+    "count": 2
+  },
+  {
+    "id": "config_precision_wrong",
+    "file": "rtl/moe_ctrl.v",
+    "find": "wire [1:0] pcode = (prec_q == 2'd0) ? 2'd0 : ((prec_q == 2'd1) ? 2'd1 : 2'd2);",
+    "replace": "wire [1:0] pcode = (prec_q == 2'd0) ? 2'd0 : 2'd2;",
+    "description": "CONFIG sends 8 for prec = 1 (4 bits)"
+  },
+  {
+    "id": "tokens_before_all_ack",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_ACK: if (&ack_q) st_q <= S_TOK;",
+    "replace": "S_ACK: if (|ack_q) st_q <= S_TOK;",
+    "description": "the die takes a token after the first ACK instead of the fourth"
+  },
+  {
+    "id": "out_last_early",
+    "file": "rtl/moe_ctrl.v",
+    "find": "ol_q <= (st_q == S_OUT) & (oi_q == 4'd15);",
+    "replace": "ol_q <= (st_q == S_OUT) & (oi_q == 4'd14);",
+    "description": "out_last on the 15th byte"
+  },
+  {
+    "id": "res_matched_by_arrival",
+    "file": "rtl/moe_ctrl_rx.v",
+    "find": "wire a_match   = ma_valid & (tag_q == ma_tag) & (b1_q == {7'd0, ma_layer}) & (d == {5'd0, ma_exp});\n    wire b_match   = mb_valid & (tag_q == mb_tag) & (b1_q == {7'd0, mb_layer}) & (d == {5'd0, mb_exp});",
+    "replace": "wire a_match   = ma_valid;\n    wire b_match   = mb_valid & ~ma_valid;",
+    "description": "RES is stored by arrival order (first to ya, second to yb) instead of by tag, layer and expert (wrong when bb's tile answers first)"
+  },
+  {
+    "id": "res_destinations_swapped",
+    "file": "rtl/moe_ctrl_rx.v",
+    "find": "dstb_q <= ~a_match;",
+    "replace": "dstb_q <= a_match;",
+    "description": "the RES of a is stored in yb and the other in ya"
+  },
+  {
+    "id": "tag_not_matched",
+    "file": "rtl/moe_ctrl_rx.v",
+    "find": "\\(tag_q == m([ab])_tag\\) & ",
+    "replace": "",
+    "description": "RES is matched on layer and expert only, the tag is ignored (a RES with a wrong tag is used)",
+    "regex": true,
+    "count": 2
+  },
+  {
+    "id": "rx_ready_ignores_write_port",
+    "file": "rtl/moe_ctrl_rx.v",
+    "find": "assign r       = pay_q ? wr_grant : 1'b1;",
+    "replace": "assign r       = 1'b1;",
+    "description": "a receive engine takes payload bytes without waiting for the write port (bytes lost when two RES overlap)"
+  },
+  {
+    "id": "tx_byte_not_held",
+    "file": "rtl/moe_ctrl_tx.v",
+    "find": "end else if (v_q & r) begin",
+    "replace": "end else if (v_q) begin",
+    "description": "transmit: valid drops after one cycle although the tile was not ready (byte lost)"
+  },
+  {
+    "id": "tx_l_one_early",
+    "file": "rtl/moe_ctrl_tx.v",
+    "find": "l_q   <= last;",
+    "replace": "l_q   <= (cnt_q == len_m1 - 5'd1);",
+    "description": "transmit: l on the second to last byte"
+  }
+]
