@@ -155,7 +155,7 @@ Each tile has 2 slots, each with a valid bit and a tag `n` (local record index).
 - PREFETCH(l, e): the same lookup and load, no compute, no reply. A prefetch of a resident record only marks it most recently used.
 - Least recently used with two slots: one bit `mru` (the slot used last).
 - CONFIG(b): sets the precision of the tile, clears both valid bits, resets `mru` to 0.
-- Control die prediction: it remembers, for each layer, the experts picked the last time that layer ran (`last[l]` = `a`, `bb`; empty at start). After step 7 of layer `l`, for the next layer `l' = (l+1) mod L`, for each remembered expert `e` of `l'` whose tile is not one of the two tiles just given an ACT, it sends PREFETCH(l', e). Order: `last[l'].a` first, then `last[l'].bb`. A layer's `last` is updated when its router has decided (step 5 of that layer).
+- Control die prediction: it remembers, for each layer, the experts picked the last time that layer ran (`last[l]` = `a`, `bb`; empty at start). After step 7 of layer `l`, for the next layer `l' = (l+1) mod L`, for each remembered expert `e` of `l'`, it sends PREFETCH(l', e) to the tile that owns `e`, also when that tile has just been given an ACT (the tile handles its messages in order, so the prefetch runs after the ACT and overlaps the control die's own work of the next layer). Order: `last[l'].a` first, then `last[l'].bb`. The host input `pf_en` (section 9) turns all prefetch off. *Decision of 2026-11-26:* a first version skipped the tiles that had just received an ACT; the golden model showed that then no PREFETCH ever loads (the remembered record is always still resident, see 2.1), so the mechanism could not be tested or measured. Sending to every owner makes prefetch load; its measured cost and gain are reported in section 11. A layer's `last` is updated when its router has decided (step 5 of that layer).
 - Counters the golden model reports and the testbench checks: per tile `act_hit`, `act_miss`, `pf_load` (PREFETCH that loaded), `pf_hit`, `evictions` (loads into a valid slot).
 
 ### 4.5 Why a table and a shift for the reciprocal square root
@@ -232,7 +232,7 @@ Largest packet 19 bytes; at 1 byte per cycle an ACT takes 19 cycles, a RES 19.
 
 ## 9. Host interface of the control die (fixed)
 
-`clk`, `rst_n`; configuration write port (`cfg_we`, `cfg_addr[7:0]` word index into the 256 router words, `cfg_data[7:0]`); `prec[1:0]` (0: 2 bits, 1: 4 bits, 2: 8 bits; sampled when `start` is pulsed); `start` (pulse: send CONFIG to the four tiles, wait for four ACKs); token input (`tok_valid`, `tok_ready`, `tok_id[3:0]`); output (`out_valid`, `out_data[7:0]`, `out_last`, 16 bytes per token, always ready); per-tile links (`T` = 4, buses concatenated). Exact names **to be recorded** by the control-die author.
+`clk`, `rst_n`; configuration write port (`cfg_we`, `cfg_addr[7:0]` word index into the 256 router words, `cfg_data[7:0]`); `prec[1:0]` (0: 2 bits, 1: 4 bits, 2: 8 bits) and `pf_en` (1: prefetch on), both sampled when `start` is pulsed; `start` (pulse: send CONFIG to the four tiles, wait for four ACKs); token input (`tok_valid`, `tok_ready`, `tok_id[3:0]`); output (`out_valid`, `out_data[7:0]`, `out_last`, 16 bytes per token, always ready); per-tile links (`T` = 4, buses concatenated). Exact names **to be recorded** by the control-die author.
 
 ## 10. Verification plan (summary)
 
