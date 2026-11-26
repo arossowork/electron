@@ -1,0 +1,286 @@
+"""Control-die message sequence and per-tile cache simulator of the moe-tile golden model (docs/moe-tile.md 4.3, 4.4, 8, 7).
+
+`Control` produces the messages the control die sends, in its send order, from the routing decisions alone (the
+messages do not depend on any data value). `CacheSim` consumes messages and applies the policy of note 4.4 per tile.
+Both work on the real model (moe_model.Model.run) and on a synthetic routing trace (`synthetic_routes`). Floats are
+used only in `synthetic_routes`.
+"""
+
+from typing import NamedTuple
+
+from moe_ops import D, L, N, S, T, record_words, tag_of
+from moe_rng import Rng
+
+# Packet types (note 8.2) and lengths: header byte + payload.
+TYPE = {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
+NBYTES = {"ACT": 1 + 2 + D, "PREFETCH": 1 + 2, "CONFIG": 1 + 1, "RES": 1 + 2 + D, "EMBED": 1 + 1, "ROW": 1 + 1 + D, "ACK": 1}
+EMBED_BASE = 0x1000                 # note 4.3: word address of the embedding table in tile 0
+SM_ADDR_BITS = 24                   # note 7: 25 + 8n cycles for n words
+
+
+class Msg(NamedTuple):
+    """One packet from the control die to a tile. `arg` is the precision of a CONFIG, the token id of an EMBED, and
+    None otherwise; `layer` and `expert` are None for CONFIG and EMBED. `nbytes` includes the header byte."""
+    kind: str
+    tile: int
+    layer: int | None
+    expert: int | None
+    arg: int | None
+    nbytes: int
+
+    def as_dict(self):
+        return {"kind": self.kind, "type": TYPE[self.kind], "tile": self.tile, "layer": self.layer,
+                "expert": self.expert, "arg": self.arg, "bytes": self.nbytes}
+
+
+def msg(kind, tile, layer=None, expert=None, arg=None):
+    return Msg(kind, tile, layer, expert, arg, NBYTES[kind])
+
+
+class Control:
+    """The control die's message generation: CONFIG at start, EMBED per token, per layer the two ACTs (a first) and
+    the PREFETCH requests of note 4.4. `last[l]` is (a, bb) of the previous time layer l ran, empty at start."""
+
+    def __init__(self, layers=L, experts=N, tiles=T, prefetch=True, skip_busy=True):
+        # skip_busy=False (not the note's rule) also prefetches to the two tiles that just got an ACT: exploration only
+        self.layers, self.experts, self.tiles, self.prefetch, self.skip_busy = layers, experts, tiles, prefetch, skip_busy
+        self.last = [None] * layers
+
+    def start(self, bits):
+        """`start`: CONFIG(b) to every tile, in tile order; the prediction memory is cleared."""
+        self.last = [None] * self.layers
+        return [msg("CONFIG", t, arg=bits) for t in range(self.tiles)]
+
+    def embed(self, token):
+        return [msg("EMBED", 0, arg=token)]
+
+    def route(self, layer, a, bb):
+        """Steps 5 (update of `last[layer]`), 7 (dispatch) and 8 (prefetch) of the layer algorithm."""
+        self.last[layer] = (a, bb)
+        out = [msg("ACT", a % self.tiles, layer, a), msg("ACT", bb % self.tiles, layer, bb)]
+        if self.prefetch:
+            busy = {a % self.tiles, bb % self.tiles} if self.skip_busy else set()
+            nxt = (layer + 1) % self.layers
+            for e in self.last[nxt] or ():
+                if e % self.tiles not in busy:
+                    out.append(msg("PREFETCH", e % self.tiles, nxt, e))
+        return out
+
+
+class TileCache:
+    """One tile's fast memory as a cache of `slots` records (note 4.4). With 2 slots this is the note's policy
+    exactly: valid bits, tags, one `mru` bit (the slot used last); `slots` > 2 uses true least-recently-used."""
+
+    def __init__(self, slots=S):
+        self.slots = slots
+        self.config()
+
+    def config(self):
+        """CONFIG: clear all valid bits and reset the recency (mru = 0)."""
+        self.tag = [None] * self.slots
+        self.age = list(range(self.slots))      # slot order, least recently used first (tie-free: stamps)
+
+    def _touch(self, slot):
+        self.age.remove(slot)
+        self.age.append(slot)
+
+    def lookup(self, n):
+        """The lookup shared by ACT and PREFETCH. Returns (hit, slot, evicted_tag): on a miss the victim is the
+        lowest-numbered invalid slot, else the least recently used valid slot; the record is loaded into it (the
+        caller counts the load), the tag is set and the victim becomes the most recently used."""
+        for s in range(self.slots):
+            if self.tag[s] == n:
+                self._touch(s)
+                return True, s, None
+        invalid = [s for s in range(self.slots) if self.tag[s] is None]
+        victim = invalid[0] if invalid else self.age[0]
+        evicted = self.tag[victim]
+        self.tag[victim] = n
+        self._touch(victim)
+        return False, victim, evicted
+
+
+def _counters():
+    return {"act_hit": 0, "act_miss": 0, "pf_load": 0, "pf_hit": 0, "evictions": 0, "acts": 0, "configs": 0,
+            "embeds": 0, "rx_msgs": {}, "rx_bytes": 0, "tx_msgs": {}, "tx_bytes": 0, "sm_words": 0,
+            "sm_transactions": 0, "sm_cycles": 0}
+
+
+class CacheSim:
+    """Per-tile cache, counters and ordered trace for a sequence of control-to-tile messages."""
+
+    def __init__(self, tiles=T, slots=S, layers=L, experts=N):
+        self.tiles, self.slots, self.layers, self.experts = tiles, slots, layers, experts
+        self.cache = [TileCache(slots) for _ in range(tiles)]
+        self.bits = [8] * tiles
+        self.counters = [_counters() for _ in range(tiles)]
+        self.trace = [[] for _ in range(tiles)]
+        self.seq = 0
+
+    def _reply(self, t, kind, layer=None, expert=None):
+        c = self.counters[t]
+        c["tx_msgs"][kind] = c["tx_msgs"].get(kind, 0) + 1
+        c["tx_bytes"] += NBYTES[kind]
+        self.trace[t].append({"dir": "tx", "kind": kind, "layer": layer, "expert": expert, "bytes": NBYTES[kind]})
+
+    def _sm_read(self, t, words):
+        c = self.counters[t]
+        c["sm_words"] += words
+        c["sm_transactions"] += 1
+        c["sm_cycles"] += SM_ADDR_BITS + 1 + 8 * words      # note 7: 25 + 8n cycles
+
+    def process(self, m):
+        """Apply one message in arrival order; returns the trace entry of the received packet."""
+        t = m.tile
+        c = self.counters[t]
+        c["rx_msgs"][m.kind] = c["rx_msgs"].get(m.kind, 0) + 1
+        c["rx_bytes"] += m.nbytes
+        entry = {"seq": self.seq, "dir": "rx", "kind": m.kind, "layer": m.layer, "expert": m.expert, "arg": m.arg,
+                 "bytes": m.nbytes}
+        self.seq += 1
+        if m.kind == "CONFIG":
+            self.bits[t] = m.arg
+            self.cache[t].config()
+            c["configs"] += 1
+            self.trace[t].append(entry)
+            self._reply(t, "ACK")
+        elif m.kind == "EMBED":
+            c["embeds"] += 1
+            self._sm_read(t, D)
+            entry.update(sm_addr=EMBED_BASE + D * m.arg, sm_words=D)
+            self.trace[t].append(entry)
+            self._reply(t, "ROW")
+        elif m.kind in ("ACT", "PREFETCH"):
+            n = tag_of(m.layer, m.expert, self.experts, self.tiles)
+            hit, slot, evicted = self.cache[t].lookup(n)
+            if m.kind == "ACT":
+                c["acts"] += 1
+                result = "act_hit" if hit else "act_miss"
+            else:
+                result = "pf_hit" if hit else "pf_load"
+            c[result] += 1
+            entry.update(n=n, result=result, slot=slot, evicted=evicted)
+            if not hit:
+                words = record_words(self.bits[t])
+                if evicted is not None:
+                    c["evictions"] += 1
+                self._sm_read(t, words)
+                entry.update(sm_addr=n * words, sm_words=words)
+            self.trace[t].append(entry)
+            if m.kind == "ACT":
+                self._reply(t, "RES", m.layer, m.expert)
+        else:
+            raise ValueError(f"message {m.kind} is not sent by the control die")
+        return entry
+
+    def run(self, messages):
+        for m in messages:
+            self.process(m)
+        return self
+
+    def totals(self):
+        keys = ("act_hit", "act_miss", "pf_load", "pf_hit", "evictions", "acts", "sm_words", "sm_cycles")
+        tot = {k: sum(c[k] for c in self.counters) for k in keys}
+        tot["act_hit_rate"] = tot["act_hit"] / tot["acts"] if tot["acts"] else None
+        return tot
+
+    def summary(self):
+        """Counters per tile plus the derived columns: hit rate, load (ACT count), slow-memory bytes."""
+        out = []
+        for c in self.counters:
+            d = {k: v for k, v in c.items()}
+            d["act_hit_rate"] = round(c["act_hit"] / c["acts"], 4) if c["acts"] else None
+            d["sm_bytes"] = c["sm_words"]               # one byte per word (note 7)
+            out.append(d)
+        return out
+
+
+def simulate(messages, slots=S, tiles=T, layers=L, experts=N):
+    return CacheSim(tiles, slots, layers, experts).run(messages)
+
+
+# ---- synthetic routing traces -------------------------------------------------------------------------------------
+def parse_dist(dist):
+    """'uniform', 'zipf:1.2' or ('zipf', 1.2) -> exponent s (0.0 for uniform)."""
+    if isinstance(dist, (tuple, list)):
+        name, s = dist
+        return 0.0 if name == "uniform" else float(s)
+    if dist == "uniform":
+        return 0.0
+    name, _, s = dist.partition(":")
+    if name != "zipf" or not s:
+        raise ValueError(f"distribution {dist!r}: expected 'uniform' or 'zipf:<s>'")
+    return float(s)
+
+
+def synthetic_routes(ntokens, dist="uniform", seed=1, layers=L, experts=N):
+    """routes[token][layer] = (a, bb): two distinct experts per layer and token, `a` first.
+
+    `uniform`: a uniform over the experts, bb uniform over the other ones (integers only). `zipf:s`: expert `i` has
+    weight 1 / (i+1)^s (rank = expert number, so the hot experts of a layer sit on tiles 0, 1, 2, ... in turn); a is
+    drawn from these weights and bb from the same weights without a (sampling without replacement). Floats are used
+    here and nowhere else; the stream is the integer PRNG, so the trace is reproducible."""
+    s = parse_dist(dist)
+    rng = Rng(seed, "synthetic", layers, experts)
+    weights = [1.0 / (i + 1) ** s for i in range(experts)]
+    routes = []
+    for _ in range(ntokens):
+        row = []
+        for _ in range(layers):
+            if s == 0.0:
+                a = rng.below(experts)
+                bb = rng.below(experts - 1)
+                bb += bb >= a
+            else:
+                a = _draw(rng, weights, None)
+                bb = _draw(rng, weights, a)
+            row.append((a, bb))
+        routes.append(row)
+    return routes
+
+
+def _draw(rng, weights, skip):
+    total = sum(w for i, w in enumerate(weights) if i != skip)
+    x = rng.unit() * total
+    acc = 0.0
+    last = None
+    for i, w in enumerate(weights):
+        if i == skip:
+            continue
+        last = i
+        acc += w
+        if x < acc:
+            return i
+    return last
+
+
+def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, experts=N, tiles=T, skip_busy=True):
+    """The control die's message sequence for a routing trace (CONFIG, then per token EMBED and per layer ACT, ACT and
+    PREFETCH...). `tokens` gives the token ids of the EMBED messages (default: i mod 16)."""
+    ctl = Control(layers, experts, tiles, prefetch, skip_busy)
+    out = ctl.start(bits)
+    for i, row in enumerate(routes):
+        out += ctl.embed(i % 16 if tokens is None else tokens[i])
+        for layer, (a, bb) in enumerate(row):
+            out += ctl.route(layer, a, bb)
+    return out
+
+
+def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=True):
+    return simulate(protocol_messages(routes, bits, prefetch, tokens, layers, experts, tiles, skip_busy), slots, tiles,
+                    layers, experts)
+
+
+def hit_rate_table(skews=(0.0, 0.5, 1.0, 1.5, 2.0, 3.0), slots_list=(2, 3, 4), ntokens=2000, seed=1, bits=8):
+    """Rows of the hit rate versus skew table: for each zipf exponent (0 = uniform) and slot count, the ACT hit rate
+    without and with prefetch, and the slow-memory words read in both cases."""
+    rows = []
+    for s in skews:
+        routes = synthetic_routes(ntokens, "uniform" if s == 0.0 else f"zipf:{s}", seed)
+        for slots in slots_list:
+            r0 = simulate_routes(routes, bits, False, slots).totals()
+            r1 = simulate_routes(routes, bits, True, slots).totals()
+            rows.append({"zipf_s": s, "slots": slots, "hit_no_prefetch": r0["act_hit_rate"],
+                         "hit_prefetch": r1["act_hit_rate"], "sm_words_no_prefetch": r0["sm_words"],
+                         "sm_words_prefetch": r1["sm_words"]})
+    return rows
