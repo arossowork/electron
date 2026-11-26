@@ -18,7 +18,7 @@ uv run icflow doctor                                      # docker and the pinne
 name: counter8                  # required, [A-Za-z_][A-Za-z0-9_.-]*
 description: free text
 top: counter8                   # required: the top module; must be defined in `sources`
-sources: [rtl/*.v]              # required: paths or globs, relative to the project, inside it
+sources: [rtl/*.v]              # required: paths or globs, relative to the project; `../other/rtl/*.v` reaches a sibling folder
 pdk: {name: sky130A, cell_library: sky130_fd_sc_hd}   # name required, cell_library optional
 clocks:                         # exactly one for now
   - {port: clk, period_ns: 20}  # port must be an input of `top`; period_ns > 0
@@ -32,6 +32,7 @@ target:                         # optional: a profile (see "Target profile tinyt
 tests:
   - {name: t_rtl, kind: sim, bench: tb/tb.v, level: rtl, verifies: [R1]}
   - {name: t_prog, bench: tb/tb_prog.v, plusargs: ["datadir={project}/fw"], data: [fw/*.hex], timeout_s: 1800}
+  - {name: t_sys, bench: tb/tb_sys.v, extra_sources: ["../other/rtl/*.v"]}   # a bench that instantiates other folders' blocks
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
 ```
@@ -44,10 +45,20 @@ Unknown keys are errors, with a "did you mean" hint.
 | `clocks` | Keep the list form. Zero or several clocks fail `check` ("not supported yet"). `port` is the clock input, `period_ns` the target. |
 | `die` | Required, unless the target profile fixes the die (`tinytapeout`): then it must be absent. `utilization` (a fraction) lets the flow size the die: it becomes `FP_SIZING: relative` and `FP_CORE_UTIL` (percent) in LibreLane. `width_um` and `height_um` fix it: `FP_SIZING: absolute` and `DIE_AREA: [0, 0, width, height]`. The core is smaller than the die by the flow's margins, and repair buffers raise the final utilization above the set value. |
 | `target` | A profile is a named set of extra checks, configuration, signoff checks and outputs, given as data and hooks (`icflow.core.profiles`). The profile must exist (`tinytapeout` is registered). Its keys are listed in "Target profile tinytapeout" below; unknown keys are errors. |
-| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). |
+| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project or in a sibling folder (`../other/tb/tb.v`); its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container and `{workspace}` by the workspace folder (both read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs (project or sibling folders): each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `extra_sources`, a list of paths or globs with the same rules as `sources`: Verilog files compiled together with the project sources and the bench, for a bench that instantiates blocks of other folders. Only with `level: rtl` (`check` refuses it at `level: gate`: the gate-level netlist is the project's own, and the cell models come with it). A file that is also in `sources` is compiled once. They count for the project hash. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). |
 | `limits` | `metric` is `<stage>.<key>[.<key>...]`, a dotted path into the metrics of that stage (stage is one of `check sim synth pnr sta signoff gds`). `min`, `max` or both, inclusive. A limit with no metric value in the build is not evaluated, so its requirement stays unverified. |
 
 Test outcomes come from `metrics.tests.<name>.passed` of the stage that runs the level: `sim` for `rtl`, `signoff` for `gate` (`icflow.pipeline.limits.TEST_STAGE`).
+
+### Workspace folder and shared files
+
+The workspace folder is the parent of the project folder. One workspace holds several project folders, and a project may read files of its siblings: `sources`, `tests[].bench`, `tests[].data` and `tests[].extra_sources` accept `../other/rtl/*.v`. Everything inside the workspace folder is allowed, everything that leaves it (`../../x.v`, an absolute path, a link that points out of it) is a `bad-path` error. The files are checked like the project's own (suffix warning, `top` defined in the sources, bench exists). The workspace folder is only read: the build output of a project goes to its own `build/<pdk>/`.
+
+The tool containers see the project folder at `/project` (as always) and, only when the project uses a file of a sibling, the workspace folder at `/workspace`, both read-only. `../other/rtl/a.v` is `/workspace/other/rtl/a.v` there; a file inside the project stays at `/project/...`. A bench that reads a shared file uses the plusarg entry `{workspace}/other/fw` (`docs/chip-flow.md`, "How a tool call runs").
+
+Include files: a bench or an RTL source may `` `include "x.vh" ``. A name is looked up in the folder of the bench, the project folder and the folders of the sources and of the test's `extra_sources`, in this order. The simulator gets them as `-I`; Icarus does not search next to an included file in another folder, so a nested include must be in one of these folders too. LibreLane gets the project and source folders as `VERILOG_INCLUDE_DIRS` when a source has an include line. Included files, also through other includes, count for the project hash. Limit: only literal `` `include "name" `` lines are followed (not a name built by a macro), and an include the flow cannot find is a warning (`include-not-found`), not an error, because the tool decides in the end.
+
+A project that is only a simulation works with `icflow build <proj> --until sim`: `chip.yaml` still needs `top` (a module with the clock input), a clock and a `die`, the verdict is never PASS because the other stages did not run, and `icflow trace` shows the requirements the tests verified.
 
 ### Testbench verdict
 
@@ -84,7 +95,7 @@ requirements:
 
 ## Checks (`icflow check`)
 
-Schema and unknown keys; `sources` match files; `top` is defined in them (comments are ignored); every clock port is an input of `top`; every bench exists; every `verifies` id exists; test and limit names and requirement ids are unique; every `must` requirement has a test, a limit or a manual method with evidence (a `should` or `could` without one is a warning); `verification: simulation` has a test and `verification: limit` has a limit; the target profile exists and its rules pass.
+Schema and unknown keys; `sources` match files (inside the project or the workspace folder); every `extra_sources` entry matches a file and its test has `level: rtl`; an `include` that is not found is a warning; `top` is defined in them (comments are ignored); every clock port is an input of `top`; every bench exists; every `verifies` id exists; test and limit names and requirement ids are unique; every `must` requirement has a test, a limit or a manual method with evidence (a `should` or `could` without one is a warning); `verification: simulation` has a test and `verification: limit` has a limit; the target profile exists and its rules pass.
 
 ## Target profile tinytapeout
 
@@ -115,7 +126,7 @@ Metrics: `synth.profile_violations` (the port contract) and `signoff.profile_vio
 
 `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`, in this order. A stage returns `pass`, `fail` (the tool ran and the design violates something), `error` (the tool crashed, timed out or left an expected output out) or `skipped`, a metrics dict, artifacts and messages. `--until <stage>` stops after that stage. A stage that does not pass stops the run. `build/<pdk>/status.json` holds every stage, the requirement summary and the verdict; `build/<pdk>/REPORT.md` is the short report. Both hold the whole seconds each stage took (`wall_s`); apart from those they are byte-identical for the same input (no timestamps).
 
-The verdict is PASS only when every stage ran and passed and every `must` requirement is verified (no failing requirement of any priority). A run with `--until` before `gds` is therefore not a PASS. Results are tied to a hash of the parsed yaml files and the source and bench files; `trace` and `report` ignore results of an older project.
+The verdict is PASS only when every stage ran and passed and every `must` requirement is verified (no failing requirement of any priority). A run with `--until` before `gds` is therefore not a PASS. Results are tied to a hash of the parsed yaml files and the source, bench, data, extra source and included files (also those of sibling folders: a changed shared file makes older results stale); `trace` and `report` ignore results of an older project.
 
 ## Tools
 
