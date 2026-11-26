@@ -8,8 +8,8 @@
 //
 // Packets (note 8.2): header {1'b0, type, tag}; ACT and PREFETCH: layer, expert (arg[3] = layer, arg[2:0] = expert);
 // ACT then 16 payload bytes, which the sequencer reads from the vector register of xn: the engine asks for byte i with
-// `px_want`/`px_idx` and gets it in the same cycle it is granted (`px_grant`, `px_data`); CONFIG: the precision value
-// (arg[1:0]: 0 -> 2, 1 -> 4, otherwise 8); EMBED: the token id (arg).
+// `px_want`/`px_idx` and gets it in the same cycle it is granted (`px_grant`, `px_data`); CONFIG: one reserved byte, 0
+// (the precision belongs to the expert record, note 4.3 decision A); EMBED: the token id (arg).
 module moe_ctrl_tx (
     input  wire       clk,
     input  wire       rst_n,
@@ -61,7 +61,7 @@ module moe_ctrl_tx (
         case (cnt_q)
             5'd0: byte_n = {1'b0, wt_q, wtag_q};
             5'd1: begin
-                if (wt_q == T_CFG)      byte_n = (warg_q[1:0] == 2'd0) ? 8'd2 : ((warg_q[1:0] == 2'd1) ? 8'd4 : 8'd8);
+                if (wt_q == T_CFG)      byte_n = 8'd0;
                 else if (wt_q == T_PF || act) byte_n = {7'd0, warg_q[3]};
                 else                    byte_n = {4'd0, warg_q};
             end

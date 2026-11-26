@@ -24,7 +24,6 @@ module moe_ctrl (
     input  wire [7:0]  cfg_data,
 
     // host
-    input  wire [1:0]  prec,                 // 0: 2 bits, 1: 4 bits, 2 (and 3): 8 bits; sampled with start
     input  wire        pf_en,                // 1: prefetch on; sampled with start
     input  wire        start,                // pulse, only in `idle`: CONFIG to the four tiles, then wait for four ACK
     input  wire        tok_valid,
@@ -59,7 +58,6 @@ module moe_ctrl (
     reg [4:0]  st_q;
     reg        layer_q;
     reg [3:0]  tok_q;
-    reg [1:0]  prec_q;
     reg        pf_q;
     reg [1:0]  lv_q;                         // last[l] holds a prediction
     reg [2:0]  la0_q, lb0_q, la1_q, lb1_q;   // last[l] = (a, bb)
@@ -187,7 +185,6 @@ module moe_ctrl (
     wire [2:0] la_n = layer_q ? la0_q : la1_q;      // last[next layer], a
     wire [2:0] lb_n = layer_q ? lb0_q : lb1_q;
     wire       lv_n = layer_q ? lv_q[0] : lv_q[1];
-    wire [1:0] pcode = (prec_q == 2'd0) ? 2'd0 : ((prec_q == 2'd1) ? 2'd1 : 2'd2);
     wire       start_ok = start & ((st_q == S_INIT) | (st_q == S_TOK));
 
     always @* begin
@@ -196,7 +193,7 @@ module moe_ctrl (
         fsm_vw = 1'b0; fsm_rd = 1'b0; fsm_rd_reg = 3'd0; fsm_rd_idx = 4'd0;
         iss_go = 1'b0; iss_tile = 2'd0; iss_type = 3'd0; iss_arg = 4'd0;
         case (st_q)
-            S_CFG: begin iss_go = 1'b1; iss_tile = cfg_i_q; iss_type = T_CFG; iss_arg = {2'b00, pcode}; end
+            S_CFG: begin iss_go = 1'b1; iss_tile = cfg_i_q; iss_type = T_CFG; iss_arg = 4'd0; end
             S_EMB: begin iss_go = 1'b1; iss_tile = 2'd0; iss_type = T_EMB; iss_arg = tok_q; end
             S_DOT: begin cmd_v = 1'b1; c_op = OP_DOT; c_a = 3'd0; c_b = 3'd0; c_n = 4'd15; c_keep = 1'b0; end
             S_LUT: begin
@@ -252,7 +249,7 @@ module moe_ctrl (
             // Everything below needs no reset for the function (it is written before it is read), but a register that
             // starts as X makes zero-delay gate-level simulation of the netlist X in places where the RTL is not
             // (logic that merges states), so the data registers of the sequencer are reset too.
-            layer_q <= 1'b0; tok_q <= 4'd0; prec_q <= 2'd0; pf_q <= 1'b0;
+            layer_q <= 1'b0; tok_q <= 4'd0; pf_q <= 1'b0;
             la0_q <= 3'd0; lb0_q <= 3'd0; la1_q <= 3'd0; lb1_q <= 3'd0;
             tag_a_q <= 4'd0; tag_b_q <= 4'd0; tag_e_q <= 4'd0; ea_q <= 3'd0; eb_q <= 3'd0;
             m_q <= 15'd0; q_q <= 3'd0; r_q <= 8'd0; ti_q <= 3'd0; best1_q <= 9'sd0; best2_q <= 9'sd0;
@@ -263,7 +260,7 @@ module moe_ctrl (
             if (iss_take) seq_q <= seq_q + 4'd1;
             case (st_q)
                 S_INIT: if (start) begin
-                    prec_q <= prec; pf_q <= pf_en; lv_q <= 2'd0; cfg_i_q <= 2'd0; st_q <= S_CFG;
+                    pf_q <= pf_en; lv_q <= 2'd0; cfg_i_q <= 2'd0; st_q <= S_CFG;
                 end
                 S_CFG: if (iss_take) begin
                     cfg_i_q <= cfg_i_q + 2'd1;
@@ -272,7 +269,7 @@ module moe_ctrl (
                 S_ACK: if (&ack_q) st_q <= S_TOK;
                 S_TOK: begin
                     if (start) begin
-                        prec_q <= prec; pf_q <= pf_en; lv_q <= 2'd0; cfg_i_q <= 2'd0; st_q <= S_CFG;
+                        pf_q <= pf_en; lv_q <= 2'd0; cfg_i_q <= 2'd0; st_q <= S_CFG;
                     end else if (tok_valid) begin
                         tok_q <= tok_id; row_q <= 1'b0; st_q <= S_EMB;
                     end
