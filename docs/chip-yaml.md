@@ -112,6 +112,21 @@ Pin constraints come from the project and are never guessed. Give `pins` or `con
 
 Metrics: `luts` (nextpnr `TRELLIS_COMB` after packing: logic, carry and pass-through LUT4 slices), `ffs`, `bram` (`DP16KD`), `dsp` (`MULT18X18D`, `ALU54B`), `io`, `fits` (1 or 0), `fmax_mhz` (lowest clock of the design), `target_mhz`, `timing_met`, `bitstream_bytes`, and `synth_luts`, `synth_ffs`, `synth_bram` (Yosys numbers, before placement). The stage fails when the design does not fit, a pin or the package is invalid, or a clock is below its target.
 
+### `formal`
+
+```yaml
+formal:
+  equiv:                          # the RTL against the netlists (stage `equiv`)
+    netlists: [synth, final]      # default: both. synth: after synthesis. final: after place and route.
+    verifies: [R21]
+```
+
+`equiv: true` is the same as `equiv: {}`. The stage `equiv` runs after `signoff` (it needs the final netlist). It passes only when every listed netlist is proved equal to the RTL. A netlist that differs, or that the check cannot decide, fails the stage; the verdict says `equiv failed` for the first and `equiv inconclusive` for the second. A requirement linked to `equiv` is verified only by a proof: a difference makes it FAIL, an inconclusive result leaves it UNVERIFIED. What the check proves and what it does not: `docs/chip-flow.md`, "Equivalence check".
+
+Metrics: `netlists.<synth|final>.{status, passed, detail, points, unproven}` (`status` is `proved`, `failed`, `unverified` or `error`; `passed` is true, false or null), `netlists_compared`, `mismatches`, `unverified`.
+
+`icflow equiv-selftest <proj> [--pdk p] [--per-kind n]` proves the check on your own netlists: it makes mutants (inverted gate, stuck signal, swapped flip-flop inputs) and exits 0 only when the true netlists are proved and no mutant is.
+
 ## requirements.yaml
 
 Same shape as hwflow's:

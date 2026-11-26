@@ -98,6 +98,51 @@ Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip
 
 Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
 
+## Optional stage: equivalence check (`equiv`)
+
+A project with `formal.equiv` (`docs/chip-yaml.md`) gets a stage that proves the netlists equal to the RTL with Yosys. It runs after `signoff`, because it needs the netlist after place and route. It checks two netlists: the one Yosys wrote (`synth`) and the final one from OpenROAD (`final`). For `final`, two proofs are chained: RTL equals `synth`, and `synth` equals `final`. Equal in both means equal end to end. (After place and route the net names change, but the instance names of the flip-flops stay, so the second proof can pair them. The RTL has no instance names, so the first proof pairs by register name.)
+
+### Method
+
+Both sides are reduced to single-bit flip-flops and simple gates (`proc`, `flatten`, `splitnets`, `dffunmap`, `async2sync`, `techmap`). The netlist side reads the Liberty file of the cell library (`read_liberty ... -setattr liberty_cell`) so every standard cell has its function. Tap, fill, decap and other physical-only cells have no function and no connection and are removed first.
+
+1. The check pairs the flip-flops one to one by the name of the net they drive. Ports that differ in name or width, or a flip-flop that is not clocked directly by the clock port, give `failed` at once. Flip-flops that cannot be paired (a re-encoded state machine, a merged or duplicated register) give `unverified`.
+2. Method A: Yosys `equiv_make`, `equiv_simple -seq 5`, `equiv_induct -seq 5`, `equiv_status`.
+3. Method B, the cut miter: every paired flip-flop is cut out of both designs (its Q net becomes an input, its D net an output), a miter compares all outputs and all D nets, and a SAT solver proves the miter cannot differ. With every state bit cut, the proof is about the combinational logic only, and the pairing of step 1 is what makes that enough: equal next-state logic on equal state, plus equal outputs, means equal sequential behaviour from the same reset state.
+
+The verdict is `proved` only when both methods agree that the designs are equal. If method B finds a counterexample the result is `failed`. If either method does not finish, or they disagree, it is `unverified`. The stage fails on `failed` and on `unverified` (the message says which; the verdict says `equiv inconclusive` when nothing differs but something is not proved). A requirement linked to the stage is never verified by an inconclusive result.
+
+Why two methods: an earlier trial with `eqy` gave a false PASS on a mutant, and the same happened here with method A alone. `equiv_make` drops a pair of wires when the gate side becomes a constant, so a netlist with a gate output stuck at 1 was reported equal (`uart_tx`, `gf180mcuD`, final netlist, found by an independent SAT run). The cut miter has no such blind spot: it compares every state input and output directly.
+
+### What it does not prove
+
+- The clock network. Clock buffers and the clock tree are not logic; the check demands that every flip-flop is clocked directly by the clock port (after flattening) and says so otherwise. A fault inside the clock tree is not found.
+- Initial state and reset. The proof is the same next-state logic on the same state; it does not show that two designs reach the same state from power-up.
+- Re-encoded or retimed registers. With no one-to-one pairing there is no verdict (`unverified`). The check never guesses a pairing.
+- Falling-edge flip-flops, latches and multiple clocks: reported as not supported.
+- Timing, power, and the physical correctness of the layout (`sta` and `signoff` do those).
+
+### The method is only accepted with mutants
+
+`icflow equiv-selftest <proj>` takes a true netlist and makes mutants of it (text edits of the structural Verilog, on logic cells only, never on clock or filler cells): `inverted` (a gate output inverted), `stuck` (a gate output tied to 0 or to 1), `swapped` (the D inputs of two flip-flops exchanged). It runs the same check on each mutant and on the true netlist. It exits 0 only when the true netlist is proved and no mutant is proved. A check that passes one mutant is not accepted; the result is `NOT ACCEPTED` and the file `build/<pdk>/equiv/selftest.json` lists the mutant.
+
+Measured with 4 mutants per kind (12 per netlist, deterministic: the same netlist always gives the same mutants), real tools, both netlists of each project:
+
+| project | PDK | netlist | true netlist | mutants not proved | difference found (`failed`) |
+|---|---|---|---|---|---|
+| `counter8` | sky130A | synth | proved | 12 of 12 | 12 |
+| `counter8` | sky130A | final | proved | 12 of 12 | 12 |
+| `counter8` | gf180mcuD | synth | proved | 12 of 12 | 12 |
+| `counter8` | gf180mcuD | final | proved | 12 of 12 | 12 |
+| `uart_tx` | sky130A | synth | proved | 12 of 12 | 12 |
+| `uart_tx` | sky130A | final | proved | 12 of 12 | 12 |
+| `uart_tx` | gf180mcuD | synth | proved | 12 of 12 | 11 (1 `unverified`) |
+| `uart_tx` | gf180mcuD | final | proved | 12 of 12 | 12 |
+
+"Not proved" is what the requirement needs (the stage fails on it). "Difference found" means the check also proved that the netlist differs. On `uart_tx` for `gf180mcuD` one mutant of the synthesized netlist was left `unverified` because the flip-flop pairing failed after the fault removed a net name: the result is a stage FAIL, never a pass. A selftest of both netlists (about 50 checks) took 60 to 130 s per project and PDK on a loaded machine, so one check takes a few seconds for these two designs. `rv32i_core` (1058 flip-flops) has no `formal.equiv` key in its example: its netlist equivalence was not measured in this version, because that needs a synthesized netlist and its full flow was out of budget.
+
+Output in `build/<pdk>/equiv/<netlist>/`: `prepare.ys`, `equiv.ys` and their logs, `gold.json`, `gate.json`, the RTLIL of both sides (`*_x.il` with the flip-flops named by pair, `*_c.il` cut). `equiv/selftest.json` and `equiv/mutants/` come from `equiv-selftest`.
+
 ## Outputs
 
 All under `build/<pdk>/`:

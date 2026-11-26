@@ -55,6 +55,30 @@ def cmd_build(a) -> int:
     return 0 if v["ok"] else 1
 
 
+def cmd_equiv_selftest(a) -> int:
+    """Prove the equivalence check on this project: the true netlists must be proved and every mutant must not."""
+    from .pipeline.stages import equiv as equiv_stage
+    project = _load(a.project, a.pdk)
+    if project is None:
+        return 1
+    try:
+        rep = equiv_stage.selftest(a.runner or DockerRunner(), project, per_kind=a.per_kind)
+    except Exception as e:  # tool container problems surface as one clear line
+        print(f"icflow: equiv-selftest could not run: {e}", file=sys.stderr)
+        return 2
+    if not rep["netlists"]:
+        print("icflow: no netlist to test; run `icflow build --until pnr` first", file=sys.stderr)
+        return 2
+    for label, e in rep["netlists"].items():
+        print(f"{label}: true netlist {e['true']['status']}; mutants not proved {e['caught']} of {len(e['mutants'])} "
+              f"(difference found {e['differs']})")
+        for n, r in e["mutants"].items():
+            if r["status"] == "proved":
+                print(f"    NOT CAUGHT: {n} ({r['what']})")
+    print("equiv-selftest: " + ("ACCEPTED" if rep["accepted"] else "NOT ACCEPTED (the method does not catch every mutant)"))
+    return 0 if rep["accepted"] else 1
+
+
 def cmd_doctor(a) -> int:
     problems = doctor_mod.diagnose(a.runner or HostRunner())
     for p in problems:
@@ -98,6 +122,11 @@ def main(argv=None, runner=None) -> int:
         if name == "build":
             p.add_argument("--until", choices=ALL_STAGE_NAMES, default=STAGE_NAMES[-1])
         p.set_defaults(fn=fn)
+    p = sub.add_parser("equiv-selftest", help="mutants of the netlists: the equivalence check must fail every one")
+    p.add_argument("project")
+    p.add_argument("--pdk")
+    p.add_argument("--per-kind", type=int, default=3, help="mutants per kind (inverted, stuck, swapped), default 3")
+    p.set_defaults(fn=cmd_equiv_selftest)
     sub.add_parser("doctor", help="docker and the pinned tool image are usable").set_defaults(fn=cmd_doctor)
     a = ap.parse_args(argv)
     a.runner = runner

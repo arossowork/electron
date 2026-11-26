@@ -11,7 +11,7 @@ from ..core.model import ALL_STAGE_NAMES, STAGE_NAMES, Project, active_stages
 from ..tools.runner import ToolRunner
 from . import report as report_mod
 from . import status as status_mod
-from .result import ERROR, PASS, SKIPPED, StageResult, skipped
+from .result import ERROR, FAIL, PASS, SKIPPED, StageResult, skipped
 from .stages import Stage, StageContext, default_stages
 from .trace import summary, trace
 
@@ -26,7 +26,11 @@ def verdict(stages: dict[str, dict], t: dict | None, names: tuple[str, ...] = ST
     for n in names:
         st = stages.get(n, {}).get("status", SKIPPED)
         if st not in (PASS, SKIPPED):
-            reasons.append(f"{n} {'error' if st == ERROR else 'failed'}")
+            m = stages.get(n, {}).get("metrics", {})
+            word = "error" if st == ERROR else "failed"
+            if st == FAIL and not (m.get("mismatches") or m.get("tasks_failed")) and (m.get("unverified") or m.get("tasks_unverified")):
+                word = "inconclusive"            # a proof that did not finish is neither a pass nor a found fault
+            reasons.append(f"{n} {word}")
     if not_run:
         reasons.append(f"stages not run: {', '.join(not_run)}")
     if t is None:

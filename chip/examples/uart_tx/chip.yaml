@@ -39,3 +39,7 @@ fpga:
     data[7]: A12
     tx: A13
     busy: A14
+
+# Optional stage: the RTL against the synthesized and the placed netlist (docs/chip-flow.md, "Equivalence check").
+formal:
+  equiv: {netlists: [synth, final], verifies: [R21]}

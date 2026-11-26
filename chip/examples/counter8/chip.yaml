@@ -37,3 +37,7 @@ fpga:
     count[5]: A10
     count[6]: A11
     count[7]: A12
+
+# Optional stage: the RTL against the synthesized and the placed netlist (docs/chip-flow.md, "Equivalence check").
+formal:
+  equiv: {netlists: [synth, final], verifies: [R21]}
