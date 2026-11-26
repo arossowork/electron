@@ -1,0 +1,29 @@
+product: Compute unit of the moe-tile demonstrator (docs/moe-tile.md section 3), standalone block - the same block is copied into every tile (NV = 4) and into the control die (NV = 8)
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "MATVEC computes, bit-exactly as the golden model (docs/moe-tile.md 3.2 and 3.3), Dst[r] = SAT8(RS(sum over g, lane of w[r][g*8+lane] * A[g*8+lane], sh)) for R = 1..16 rows, G = 1 or 2 groups, weights of b = 2, 4 or 8 bits read as bit-plane words from the word-addressed weight memory with a combinational read (word address base + (r*G + g)*b + j), and sh = 0..31; rows beyond R and the second half of A at G = 1 are not touched",
+     acceptance: "the testbench compares every output element of 610 MATVEC cases with the golden values: the real shapes (R=8, G=2 and R=16, G=1) and 11 other shapes at 2, 4 and 8 bits; weights all minimum, all maximum, alternating, all -1, zero and random; activations extreme and random; shifts 0 to 31; exact rounding halves of both signs and the saturation edges at both ends; base addresses including a wrap past 1023"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "DOT computes ACC = (keep ? ACC : 0) + sum of A[i]*B[i] for len = 1..16 exactly, in a 24-bit signed accumulator that is visible on the acc output while the unit is not busy; chains of DOT with keep reach 256 elements (2^22) without loss; VADD and LUT leave ACC alone",
+     acceptance: "the testbench compares ACC after every DOT: all lengths 1 to 16 with extreme (-128 * -128, -128 * 127) and random operands, every pair of registers including A = B, keep chains of 16 DOT of 16 elements and 12 chains of random length, and a keep after VADD and LUT commands"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "SCALE (Dst[i] = SAT8(RS(A[i]*s, sh)), s signed 10 bits), VADD (Dst[i] = SAT8(A[i] + B[i])) and LUT (the SILU, EXP and RSQ tables of docs/moe-tile.md 3.4) give the golden result for len = 1..16 elements, the destination may be a source register, and elements beyond len are not touched",
+     acceptance: "the testbench compares: SCALE with s in {-512, -1, 0, 1, 255, 256, 511, ...} and sh from 0 to 31 on extreme and random vectors; VADD on the full grid of 11 edge values (saturation both ways) and every length; LUT SILU and EXP on all 256 input values, RSQ on all inputs 0..63, every sel at several lengths and in place"}
+  - {id: R4, priority: must, verification: simulation,
+     text: "Command protocol: a command is taken at the clock edge where cmd_valid is high and busy is low and busy then stays high for exactly the documented number of cycles (MATVEC R*G*b+1, DOT len, SCALE len+1, VADD len, LUT len); a command presented while busy is not taken (not at that edge, and not later if cmd_valid was dropped), a command held until busy falls is taken in the first free cycle (back to back), reserved op codes 5 to 7 are never taken, and the command fields need not be held after the edge",
+     acceptance: "the testbench checks the busy cycles of every command, runs a 60-command random program of all five operations back to back at four register sets, an expert forward pass (MATVEC, LUT, MATVEC), random commands on the command port while busy, and the reserved op codes"}
+  - {id: R5, priority: must, verification: simulation,
+     text: "Vector registers: the outside writes and reads one byte per cycle through the vector port while busy is low (a write in the cycle a command is taken is seen by that command); a vector write while busy is ignored; with NV = 8 the registers 4 to 7 work like 0 to 3 and neither set disturbs the other",
+     acceptance: "NV = 4 bench: random writes on the vector port while busy change nothing, and a write in the accept cycle is used; NV = 8 bench: every tape runs once on registers 4..7 with marker bytes in 0..3, and once on 0..3 with markers in 4..7, and the markers are unchanged"}
+  - {id: R6, priority: must, verification: simulation,
+     text: "The synchronous active-low reset clears busy and ACC and stops the operation in progress: nothing is written to the vector registers after the reset edge, and the unit executes the next command correctly",
+     acceptance: "the testbench resets in the middle of MATVEC (after 1, 5, 100 and 256 cycles), SCALE, DOT, VADD and LUT, checks busy = 0 and ACC = 0 after the edge, that no register changes in the next 300 cycles, and then runs commands that match the golden values"}
+  - {id: R7, priority: must, verification: simulation,
+     text: "The routed gate-level netlist behaves like the RTL under the same testbench (all tapes)",
+     acceptance: "the gate-level run of the testbench prints PASS"}
+  - {id: R8, priority: must, verification: limit,
+     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 40 ns is a placeholder, not a product target and not a measured closing point",
+     acceptance: "static timing analysis of the routed design, worst over all corners"}
+  - {id: R9, priority: must, verification: limit,
+     text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
+     acceptance: "zero violations in the signoff stage"}
