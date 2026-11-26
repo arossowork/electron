@@ -1,0 +1,163 @@
+
+/tmp/tmp.KHUB81SeWp/fw.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	40000437          	lui	s0,0x40000
+   4:	fff00493          	addi	s1,zero,-1
+   8:	fff00913          	addi	s2,zero,-1
+   c:	00000993          	addi	s3,zero,0
+  10:	00800513          	addi	a0,zero,8
+  14:	0ec000ef          	jal	ra,100 <cfg>
+
+00000018 <main>:
+  18:	00042283          	lw	t0,0(s0) # 40000000 <C_W2+0x3fffe178>
+  1c:	00442503          	lw	a0,4(s0)
+  20:	00842583          	lw	a1,8(s0)
+  24:	0025de13          	srli	t3,a1,0x2
+  28:	00151e93          	slli	t4,a0,0x1
+  2c:	01de0633          	add	a2,t3,t4
+  30:	0042d293          	srli	t0,t0,0x4
+  34:	00100313          	addi	t1,zero,1
+  38:	02628263          	beq	t0,t1,5c <do_act>
+  3c:	00200313          	addi	t1,zero,2
+  40:	08628c63          	beq	t0,t1,d8 <do_pf>
+  44:	00300313          	addi	t1,zero,3
+  48:	0a628463          	beq	t0,t1,f0 <do_config>
+  4c:	00500313          	addi	t1,zero,5
+  50:	0e628463          	beq	t0,t1,138 <do_embed>
+
+00000054 <done>:
+  54:	00042823          	sw	zero,16(s0)
+  58:	fc1ff06f          	jal	zero,18 <main>
+
+0000005c <do_act>:
+  5c:	104000ef          	jal	ra,160 <lookup>
+  60:	00100e13          	addi	t3,zero,1
+  64:	00071463          	bne	a4,zero,6c <act_ev>
+  68:	00200e13          	addi	t3,zero,2
+
+0000006c <act_ev>:
+  6c:	03c42223          	sw	t3,36(s0)
+  70:	02042003          	lw	zero,32(s0)
+  74:	00369e13          	slli	t3,a3,0x3
+  78:	008e0e33          	add	t3,t3,s0
+  7c:	040e2e83          	lw	t4,64(t3)
+  80:	044e2f03          	lw	t5,68(t3)
+  84:	00869f93          	slli	t6,a3,0x8
+  88:	00169e13          	slli	t3,a3,0x1
+  8c:	01cf8fb3          	add	t6,t6,t3
+  90:	002f8f93          	addi	t6,t6,2
+  94:	00de9e93          	slli	t4,t4,0xd
+  98:	012f9e13          	slli	t3,t6,0x12
+  9c:	01ceeeb3          	or	t4,t4,t3
+  a0:	015eeeb3          	or	t4,t4,s5
+  a4:	01d42c23          	sw	t4,24(s0)
+  a8:	00001e37          	lui	t3,0x1
+  ac:	e4ce0e13          	addi	t3,t3,-436 # e4c <C_LUT>
+  b0:	01c42c23          	sw	t3,24(s0)
+  b4:	017f8fb3          	add	t6,t6,s7
+  b8:	00df1f13          	slli	t5,t5,0xd
+  bc:	012f9f93          	slli	t6,t6,0x12
+  c0:	01ff6f33          	or	t5,t5,t6
+  c4:	016f6f33          	or	t5,t5,s6
+  c8:	01e42c23          	sw	t5,24(s0)
+  cc:	00400e13          	addi	t3,zero,4
+  d0:	01c42a23          	sw	t3,20(s0)
+  d4:	f81ff06f          	jal	zero,54 <done>
+
+000000d8 <do_pf>:
+  d8:	088000ef          	jal	ra,160 <lookup>
+  dc:	f6071ce3          	bne	a4,zero,54 <done>
+  e0:	00400e13          	addi	t3,zero,4
+  e4:	03c42223          	sw	t3,36(s0)
+  e8:	02042003          	lw	zero,32(s0)
+  ec:	f69ff06f          	jal	zero,54 <done>
+
+000000f0 <do_config>:
+  f0:	010000ef          	jal	ra,100 <cfg>
+  f4:	00700e13          	addi	t3,zero,7
+  f8:	01c42a23          	sw	t3,20(s0)
+  fc:	f59ff06f          	jal	zero,54 <done>
+
+00000100 <cfg>:
+ 100:	00255a13          	srli	s4,a0,0x2
+ 104:	fff00493          	addi	s1,zero,-1
+ 108:	fff00913          	addi	s2,zero,-1
+ 10c:	00000993          	addi	s3,zero,0
+ 110:	01ca1e13          	slli	t3,s4,0x1c
+ 114:	40001eb7          	lui	t4,0x40001
+ 118:	e40e8e93          	addi	t4,t4,-448 # 40000e40 <C_W1>
+ 11c:	01de6ab3          	or	s5,t3,t4
+ 120:	00002eb7          	lui	t4,0x2
+ 124:	e88e8e93          	addi	t4,t4,-376 # 1e88 <C_W2>
+ 128:	01de6b33          	or	s6,t3,t4
+ 12c:	02000b93          	addi	s7,zero,32
+ 130:	014b9bb3          	sll	s7,s7,s4
+ 134:	00008067          	jalr	zero,0(ra)
+
+00000138 <do_embed>:
+ 138:	00451e13          	slli	t3,a0,0x4
+ 13c:	00001eb7          	lui	t4,0x1
+ 140:	01de0e33          	add	t3,t3,t4
+ 144:	04100eb7          	lui	t4,0x4100
+ 148:	01de6e33          	or	t3,t3,t4
+ 14c:	01c42e23          	sw	t3,28(s0)
+ 150:	02042003          	lw	zero,32(s0)
+ 154:	00600e13          	addi	t3,zero,6
+ 158:	01c42a23          	sw	t3,20(s0)
+ 15c:	ef9ff06f          	jal	zero,54 <done>
+
+00000160 <lookup>:
+ 160:	06960863          	beq	a2,s1,1d0 <lk_hit0>
+ 164:	07260e63          	beq	a2,s2,1e0 <lk_hit1>
+ 168:	0004c863          	blt	s1,zero,178 <lk_v0>
+ 16c:	00094a63          	blt	s2,zero,180 <lk_v1>
+ 170:	0019c693          	xori	a3,s3,1
+ 174:	0100006f          	jal	zero,184 <lk_set>
+
+00000178 <lk_v0>:
+ 178:	00000693          	addi	a3,zero,0
+ 17c:	0080006f          	jal	zero,184 <lk_set>
+
+00000180 <lk_v1>:
+ 180:	00100693          	addi	a3,zero,1
+
+00000184 <lk_set>:
+ 184:	00068993          	addi	s3,a3,0
+ 188:	00069663          	bne	a3,zero,194 <lk_t1>
+ 18c:	00060493          	addi	s1,a2,0
+ 190:	0080006f          	jal	zero,198 <lk_load>
+
+00000194 <lk_t1>:
+ 194:	00060913          	addi	s2,a2,0
+
+00000198 <lk_load>:
+ 198:	00161e13          	slli	t3,a2,0x1
+ 19c:	006a0e93          	addi	t4,s4,6
+ 1a0:	01d61eb3          	sll	t4,a2,t4
+ 1a4:	01de0e33          	add	t3,t3,t4
+ 1a8:	04000e93          	addi	t4,zero,64
+ 1ac:	014e9eb3          	sll	t4,t4,s4
+ 1b0:	002e8e93          	addi	t4,t4,2 # 4100002 <C_W2+0x40fe17a>
+ 1b4:	010e9e93          	slli	t4,t4,0x10
+ 1b8:	01de6e33          	or	t3,t3,t4
+ 1bc:	01969e93          	slli	t4,a3,0x19
+ 1c0:	01de6e33          	or	t3,t3,t4
+ 1c4:	01c42e23          	sw	t3,28(s0)
+ 1c8:	00000713          	addi	a4,zero,0
+ 1cc:	00008067          	jalr	zero,0(ra)
+
+000001d0 <lk_hit0>:
+ 1d0:	00000693          	addi	a3,zero,0
+ 1d4:	00000993          	addi	s3,zero,0
+ 1d8:	00100713          	addi	a4,zero,1
+ 1dc:	00008067          	jalr	zero,0(ra)
+
+000001e0 <lk_hit1>:
+ 1e0:	00100693          	addi	a3,zero,1
+ 1e4:	00100993          	addi	s3,zero,1
+ 1e8:	00100713          	addi	a4,zero,1
+ 1ec:	00008067          	jalr	zero,0(ra)
