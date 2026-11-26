@@ -41,11 +41,25 @@ def check_i8(vec, name="vector"):
             raise ValueError(f"{name}[{i}] = {v} is not an int8")
 
 
-def check_acc(acc):
-    """The accumulator is 24 bits signed (note 3.3); the largest magnitude of the model is 2^22."""
-    if not -(1 << 23) <= acc < (1 << 23):
+def check_acc(acc, acc_bits=24):
+    """The accumulator is 24 bits signed (note 3.3); the largest magnitude of the model is 2^22. A wider compute unit
+    (vector length VL above 128) has `acc_width(VL)` bits."""
+    if not -(1 << (acc_bits - 1)) <= acc < (1 << (acc_bits - 1)):
         raise OverflowError(f"accumulator overflow: {acc}")
     return acc
+
+
+def clog2(n):
+    """Ceiling of log2 for n >= 1 (the same function as the RTL's)."""
+    return (n - 1).bit_length()
+
+
+def acc_width(vl=D):
+    """Accumulator width of a compute unit with vector length `vl` (note 3.3): 15 + clog2(max(2*VL, 256) + 1), which is
+    24 for every VL up to 128. One product is at most 2^14 (-128 * -128); a sum of C of them needs 15 + clog2(C + 1)
+    bits signed; C = 256 is the longest DOT chain of the model, and 2*VL leaves room for the rounding constant
+    2^(sh-1) of a MATVEC row of VL products."""
+    return 15 + clog2(max(2 * vl, 256) + 1)
 
 
 # ---- weight layout (note 3.2) -------------------------------------------------------------------------------------
@@ -58,18 +72,20 @@ def wrange(b):
     return -(1 << (b - 1)), (1 << (b - 1)) - 1
 
 
-def pack_matrix(W, R, G, b):
-    """Bit-plane words of a matrix W[r][c], c = g*8 + lane, R rows, G groups of 8 lanes.
+def pack_matrix(W, R, G, b, lanes=P):
+    """Bit-plane words of a matrix W[r][c], c = g*lanes + lane, R rows, G groups of `lanes` lanes (8 in the tile).
 
-    Word (r*G+g)*b + j has bit `lane` = bit j of the b-bit two's complement weight W[r][g*8+lane]."""
+    Word (r*G+g)*b + j has bit `lane` = bit j of the b-bit two's complement weight W[r][g*lanes+lane]. A column
+    past the end of a row (the last group of a vector that is not a multiple of `lanes` long) counts as 0."""
     lo, hi = wrange(b)
     words = [0] * (R * G * b)
     for r in range(R):
         for g in range(G):
             for j in range(b):
                 w = 0
-                for lane in range(P):
-                    v = W[r][g * P + lane]
+                for lane in range(lanes):
+                    c = g * lanes + lane
+                    v = W[r][c] if c < len(W[r]) else 0
                     if not lo <= v <= hi:
                         raise ValueError(f"weight {v} does not fit {b} bits")
                     w |= (((v & ((1 << b) - 1)) >> j) & 1) << lane
@@ -77,24 +93,26 @@ def pack_matrix(W, R, G, b):
     return words
 
 
-def unpack_matrix(words, R, G, b, base=0):
+def unpack_matrix(words, R, G, b, base=0, lanes=P):
     """Inverse of pack_matrix: W[r][c] as signed integers (-2^(b-1) w_(b-1) + sum 2^j w_j)."""
-    W = [[0] * (G * P) for _ in range(R)]
+    W = [[0] * (G * lanes) for _ in range(R)]
     for r in range(R):
         for g in range(G):
-            for lane in range(P):
+            for lane in range(lanes):
                 v = 0
                 for j in range(b):
                     bit = (words[word_addr(base, r, g, j, G, b)] >> lane) & 1
                     v += -(bit << j) if j == b - 1 else bit << j
-                W[r][g * P + lane] = v
+                W[r][g * lanes + lane] = v
     return W
 
 
 # ---- operations (note 3.3) ----------------------------------------------------------------------------------------
-def matvec_planes(words, base, R, G, b, sh, A):
+def matvec_planes(words, base, R, G, b, sh, A, lanes=P, acc_bits=24):
     """MATVEC exactly as the hardware does it: one weight word per cycle; a cycle adds the activations of the lanes
-    whose bit is set, shifts the sum by j and adds it to the accumulator (subtracts it for j = b-1)."""
+    whose bit is set, shifts the sum by j and adds it to the accumulator (subtracts it for j = b-1). `lanes` is the
+    width of a weight word (8 in the tile); an element past the end of A (the last group of a vector that is not a
+    multiple of `lanes` long, or lanes beyond the vector length) counts as 0."""
     check_i8(A, "A")
     out = []
     for r in range(R):
@@ -102,9 +120,9 @@ def matvec_planes(words, base, R, G, b, sh, A):
         for g in range(G):
             for j in range(b):
                 w = words[word_addr(base, r, g, j, G, b)]
-                s = sum(A[g * P + lane] for lane in range(P) if (w >> lane) & 1)
+                s = sum(A[g * lanes + lane] for lane in range(lanes) if (w >> lane) & 1 and g * lanes + lane < len(A))
                 acc += -(s << j) if j == b - 1 else s << j
-        out.append(requant(check_acc(acc), sh))
+        out.append(requant(check_acc(acc, acc_bits), sh))
     return out
 
 
@@ -114,11 +132,11 @@ def matvec_direct(W, sh, A):
     return [requant(check_acc(sum(w * a for w, a in zip(row, A))), sh) for row in W]
 
 
-def dot(A, B, length, acc=0, keep=False):
+def dot(A, B, length, acc=0, keep=False, acc_bits=24):
     """DOT(A, B, len, keep): ACC = (keep ? ACC : 0) + sum_i A[i]*B[i]; returns the new ACC (24 bits signed)."""
     check_i8(A[:length], "A")
     check_i8(B[:length], "B")
-    return check_acc((acc if keep else 0) + sum(A[i] * B[i] for i in range(length)))
+    return check_acc((acc if keep else 0) + sum(A[i] * B[i] for i in range(length)), acc_bits)
 
 
 def scale(A, s, sh, length=None):

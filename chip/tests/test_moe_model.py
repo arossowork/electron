@@ -742,3 +742,66 @@ def test_expected_outputs_match_model_run():
                 assert x["act_hit"] + x["act_miss"] == x["acts"]
                 assert x["pf_load"] + x["pf_hit"] == x["rx_msgs"].get("PREFETCH", 0)
                 assert x["evictions"] <= x["act_miss"] + x["pf_load"]
+
+
+# ---- width of the compute unit (note 3.5): P lanes, G = ceil(VL / P) groups per row, layout unchanged ----
+
+@pytest.mark.parametrize("lanes", (8, 16, 32, 128))
+@pytest.mark.parametrize("G", (1, 2, 3))
+@pytest.mark.parametrize("b", ops.BITS)
+def test_planes_equal_direct_product_for_any_lane_count(lanes, G, b):
+    rng = random.Random(lanes * 100 + G * 10 + b)
+    lo, hi = ops.wrange(b)
+    vl = min(G * lanes, 128)                         # the vector length the unit serves; the last group may be partial
+    for R in (1, 3):
+        for _ in range(4):
+            W = [[rng.randint(lo, hi) for _ in range(vl)] for _ in range(R)]
+            A = rand_i8(rng, vl)
+            words = ops.pack_matrix(W, R, G, b, lanes=lanes)
+            assert len(words) == R * G * b
+            for sh in (0, 5, 12):
+                assert ops.matvec_planes(words, 0, R, G, b, sh, A, lanes=lanes) == ops.matvec_direct(W, sh, A)
+            full = ops.unpack_matrix(words, R, G, b, lanes=lanes)
+            assert [row[:vl] for row in full] == W and all(not any(row[vl:]) for row in full)
+
+
+@pytest.mark.parametrize("lanes", (8, 32, 128))
+def test_extreme_weights_at_any_lane_count(lanes):
+    b = 8
+    vl = min(2 * lanes, 128)
+    G = -(-vl // lanes)
+    for w in (-128, 127):
+        for a in (-128, 127):
+            W = [[w] * vl]
+            words = ops.pack_matrix(W, 1, G, b, lanes=lanes)
+            assert ops.matvec_planes(words, 0, 1, G, b, 0, [a] * vl, lanes=lanes) == [ops.sat8(vl * w * a)]
+
+
+@pytest.mark.parametrize("lanes", (8, 16, 32, 128))
+def test_layout_index_formula_at_any_lane_count(lanes):
+    for b in ops.BITS:
+        for R, G in ((4, 1), (4, 3)):
+            W = [[0] * (G * lanes) for _ in range(R)]
+            r, g, lane, j = R - 1, G - 1, lanes - 3, b - 1
+            W[r][g * lanes + lane] = -(1 << (b - 1))                 # only the sign bit is set
+            words = ops.pack_matrix(W, R, G, b, lanes=lanes)
+            nonzero = [i for i, w in enumerate(words) if w]
+            assert nonzero == [(r * G + g) * b + j] == [ops.word_addr(0, r, g, j, G, b)]
+            assert words[nonzero[0]] == 1 << lane
+
+
+def test_default_lane_count_is_unchanged():
+    rng = random.Random(3)
+    W = [[rng.randint(-8, 7) for _ in range(16)] for _ in range(4)]
+    assert ops.pack_matrix(W, 4, 2, 4) == ops.pack_matrix(W, 4, 2, 4, lanes=8)
+    assert ops.unpack_matrix(ops.pack_matrix(W, 4, 2, 4), 4, 2, 4) == W
+
+
+def test_accumulator_width_formula():
+    assert [ops.acc_width(v) for v in (1, 16, 64, 128)] == [24] * 4
+    assert ops.acc_width(129) == 24 and ops.acc_width(255) == 24 and ops.acc_width(256) == 25
+    for vl in (16, 128, 256, 1024):
+        w = ops.acc_width(vl)
+        top = max(256, 2 * vl) * (1 << 14)           # the longest chain of -128 * -128, or a row of VL products plus rounding
+        assert top < (1 << (w - 1))                  # fits in w bits signed
+        assert top >= (1 << (w - 2))                 # and one bit less would not
