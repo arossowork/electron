@@ -78,6 +78,8 @@ module moe_ctrl_tx (
             wb_q <= 1'b0;
             pv_q <= 1'b0;
             v_q  <= 1'b0;
+            wt_q <= 3'd0; wtag_q <= 4'd0; warg_q <= 4'd0; cnt_q <= 5'd0;       // reset only so that the netlist has no X
+            pt_q <= 3'd0; ptag_q <= 4'd0; parg_q <= 4'd0; d_q <= 8'd0; l_q <= 1'b0;
         end else begin
             if (load) begin
                 d_q   <= byte_n;

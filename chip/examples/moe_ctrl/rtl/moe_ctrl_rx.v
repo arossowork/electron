@@ -88,6 +88,7 @@ module moe_ctrl_rx (
             cnt_q  <= 2'd0;
             pay_q  <= 1'b0;
             disc_q <= 1'b0;
+            typ_q  <= 3'd0; tag_q <= 4'd0; b1_q <= 8'd0; pidx_q <= 4'd0; dstb_q <= 1'b0;   // only so that the netlist has no X
         end else if (take) begin
             if (pay_q) begin
                 pidx_q <= pidx_q + 4'd1;

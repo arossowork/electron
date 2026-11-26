@@ -16,6 +16,9 @@ Tape kinds (the bench splits the tape by kind before the run; the order of lines
     0x02 XOUT                   expected output byte (16 per token, in order)
     0x10+t EXP of tile t        byte the control die must send to tile t, in send order, packets one after the other
     0x14+t EXP_PF of tile t     the same, bytes of PREFETCH packets only: the bench skips them when pf_en = 0
+    0x40+t, 0x48+t MARK         no byte: `byte` = k says that the EXP (0x40+t) or the REP (0x48+t) stream of tile t has, at this
+                                point, everything of CONFIG (k = 0) or of the first k tokens; the bench cuts the run to the first
+                                k tokens with +tokens=k (the gate-level runs are short)
     0x20+t REP of tile t        byte the behavioral tile t answers, in the order it receives the messages (ACK for CONFIG,
                                 ROW for EMBED, RES for ACT); the bench puts the tag of the message into the low nibble of
                                 every header byte (header bytes of the tape carry tag 0, and so do the EXP headers: the
@@ -54,7 +57,7 @@ from moe_rng import Rng  # noqa: E402
 SEED = 1
 NTOKENS = 8
 DATA = HERE / "data"
-END, TOK, XOUT, EXP, EXP_PF, REP = 0x00, 0x01, 0x02, 0x10, 0x14, 0x20
+END, TOK, XOUT, EXP, EXP_PF, REP, MARK_E, MARK_R = 0x00, 0x01, 0x02, 0x10, 0x14, 0x20, 0x40, 0x48
 TYPE = {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
 CONFIGS = [(b, p) for p in ("uniform", "skewed") for b in ops.BITS] + [(2, "edge"), (8, "edge")]
 EDGE_AMPS = [0, 1, 3, 5, 6, 8, 12, 16, 24, 32, 48, 64, 80, 100, 127, 128]
@@ -113,13 +116,18 @@ def tape(b, pattern):
     words = [(TOK, t) for t in tokens]
     for r in run["tokens"]:
         words += [(XOUT, v & 0xFF) for v in r["x"]]
-    exp = [[] for _ in range(ops.T)]      # (is_prefetch, byte)
+    exp = [[] for _ in range(ops.T)]      # (kind base, byte)
     rep = [[] for _ in range(ops.T)]
 
     def message(msg, payload, reply):
-        exp[msg.tile] += [(msg.kind == "PREFETCH", v) for v in [hdr(msg.kind)] + payload]
+        exp[msg.tile] += [(EXP_PF if msg.kind == "PREFETCH" else EXP, v) for v in [hdr(msg.kind)] + payload]
         if reply is not None:
-            rep[msg.tile] += reply
+            rep[msg.tile] += [(REP, v) for v in reply]
+
+    def mark(k):
+        for t in range(ops.T):
+            exp[t].append((MARK_E, k))
+            rep[t].append((MARK_R, k))
 
     msgs, pos = run["messages"], 0
 
@@ -132,7 +140,8 @@ def tape(b, pattern):
         msg = take()
         assert msg.kind == "CONFIG" and msg.arg == b
         message(msg, [msg.arg], [hdr("ACK")])
-    for r in run["tokens"]:
+    mark(0)
+    for k, r in enumerate(run["tokens"], 1):
         msg = take()
         assert msg.kind == "EMBED" and msg.arg == r["token"] and msg.tile == 0
         message(msg, [msg.arg], [hdr("ROW"), msg.arg] + u8(r["embed"]))
@@ -146,11 +155,12 @@ def tape(b, pattern):
                 nxt = take()
                 assert nxt.tile == nxt.expert % ops.T
                 message(nxt, [nxt.layer, nxt.expert], None)
+        mark(k)
     assert pos == len(msgs)
     for t in range(ops.T):
-        words += [((EXP_PF if pf else EXP) + t, v) for pf, v in exp[t]]
+        words += [(base + t, v) for base, v in exp[t]]
     for t in range(ops.T):
-        words += [(REP + t, v) for v in rep[t]]
+        words += [(base + t, v) for base, v in rep[t]]
     words.append((END, 0))
     return words, len(tokens)
 

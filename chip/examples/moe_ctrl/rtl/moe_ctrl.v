@@ -82,7 +82,7 @@ module moe_ctrl (
     // ------------------------------------------------------------------ the unit and the router memory
     wire        busy;
     // verilator lint_off UNUSEDSIGNAL
-    wire signed [23:0] acc;                  // only bits 18:4 are used (ss <= 2^18)
+    wire [23:0] acc;                         // only bits 18:4 are used (ss <= 2^18)
     wire [9:0]  wm_addr;                     // the router memory has 256 words
     // verilator lint_on UNUSEDSIGNAL
     wire [7:0]  vr_data;
@@ -249,6 +249,14 @@ module moe_ctrl (
             cfg_i_q <= 2'd0;
             ov_q    <= 1'b0;
             ol_q    <= 1'b0;
+            // Everything below needs no reset for the function (it is written before it is read), but a register that
+            // starts as X makes zero-delay gate-level simulation of the netlist X in places where the RTL is not
+            // (logic that merges states), so the data registers of the sequencer are reset too.
+            layer_q <= 1'b0; tok_q <= 4'd0; prec_q <= 2'd0; pf_q <= 1'b0;
+            la0_q <= 3'd0; lb0_q <= 3'd0; la1_q <= 3'd0; lb1_q <= 3'd0;
+            tag_a_q <= 4'd0; tag_b_q <= 4'd0; tag_e_q <= 4'd0; ea_q <= 3'd0; eb_q <= 3'd0;
+            m_q <= 15'd0; q_q <= 3'd0; r_q <= 8'd0; ti_q <= 3'd0; best1_q <= 9'sd0; best2_q <= 9'sd0;
+            a_q <= 3'd0; bb_q <= 3'd0; oi_q <= 4'd0;
         end else begin
             ov_q <= (st_q == S_OUT);
             ol_q <= (st_q == S_OUT) & (oi_q == 4'd15);
@@ -342,7 +350,7 @@ module moe_ctrl (
         end
     end
 
-    always @(posedge clk) od_q <= vr_data;
+    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;
 
     assign tok_ready = (st_q == S_TOK);
     assign idle      = (st_q == S_INIT) | (st_q == S_TOK);
