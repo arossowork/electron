@@ -30,6 +30,7 @@ purpose, so a change in one place never moves the others):
 """
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -49,8 +50,11 @@ SKEW_BIAS = 22             # added to every weight of the router row of a hot ex
 CAL_N = 128                # number of calibration input vectors
 SAT_LIMIT_PERCENT = 2      # calibration: fewer than this percentage of outputs may saturate
 PATTERNS = ("uniform", "skewed")
-SLOW_LEN = {0: 0x1100, 1: 0x408, 2: 0x408, 3: 0x408}     # lines of the slow-memory image per tile (see gen)
-EMBED_BASE = 0x1000
+SLOW_LEN = {0: 0x1100, 1: 0x1000, 2: 0x1000, 3: 0x1000}  # lines of the slow-memory image per tile (see gen)
+EMBED_BASE = ops.EMBED_BASE
+ALLOCS = ("b2", "b4", "b8", "mixed")                      # the allocations of the generated data
+MIXED_BITS = (2, 4, 8, 4)                                 # preset `mixed`: precision of local record n = l*2 + (e >> 2)
+USAGE_TOKENS = 256                                        # tokens of the calibration run of the `usage_*` allocations
 
 
 # ---- generators ---------------------------------------------------------------------------------------------------
@@ -142,29 +146,96 @@ class Expert(NamedTuple):
     W2: list
     sh1: int
     sh2: int
-    words: list                 # the packed record, 2 + 32b words
+    words: list                 # the packed record, 2 + 32b words, word 0 = sh1 | pc << 5
+    bits: int = 8
+
+
+@functools.lru_cache(maxsize=None)
+def _calibration(seed):
+    return calibration_inputs(seed)
+
+
+@functools.lru_cache(maxsize=None)
+def make_record(seed, b, layer, e):
+    """The expert (layer, e) at b bits. Its weights come from the PRNG stream (seed, "expert", b, layer, e) whatever
+    the other experts' precisions are, so an allocation is a per-expert pick from the uniform models."""
+    W1, W2, sh1, sh2 = make_expert(seed, b, layer, e, _calibration(seed))
+    return Expert(W1, W2, sh1, sh2, ops.pack_expert(W1, W2, sh1, sh2, b), b)
+
+
+def usage_calibration_tokens(seed):
+    """The tokens of the calibration run of the `usage_*` allocations: stream (seed, "usage"), USAGE_TOKENS ids."""
+    rng = Rng(seed, "usage")
+    return [rng.below(V) for _ in range(USAGE_TOKENS)]
+
+
+def alloc_from_usage(hist):
+    """Allocation from usage histograms hist[layer][expert]: per layer the experts are ranked by picks, most first, a tie
+    going to the lower expert number; the first N/4 get 8 bits, the last N/4 get 2 bits, the rest 4 bits."""
+    grid = []
+    for l in range(L):
+        order = sorted(range(N), key=lambda e: (-hist[l][e], e))
+        row = [4] * N
+        for e in order[:N // 4]:
+            row[e] = 8
+        for e in order[N - N // 4:]:
+            row[e] = 2
+        grid.append(tuple(row))
+    return tuple(grid)
+
+
+@functools.lru_cache(maxsize=None)
+def usage_alloc(seed, pattern):
+    """Data-driven allocation: run the uniform 8-bit model of `pattern` on the calibration tokens, count the picks (as a or
+    bb) of every expert per layer, and give the allocation of alloc_from_usage."""
+    return alloc_from_usage(usage_histogram(Model(seed, 8, pattern), usage_calibration_tokens(seed)))
+
+
+def resolve_alloc(seed, alloc, pattern="uniform"):
+    """(name, grid) of an allocation: an int 2, 4, 8 or the names b2, b4, b8 (every record at that precision), `mixed`
+    (precision MIXED_BITS[n] for local record n = l*2 + (e >> 2): every tile has records of 2, 4 and 8 bits),
+    `usage_uniform` / `usage_skewed` / `usage` (= the model's own pattern), or an explicit grid alloc[layer][expert]."""
+    if isinstance(alloc, int):
+        alloc = f"b{alloc}"
+    if isinstance(alloc, str):
+        if alloc in ("b2", "b4", "b8"):
+            grid = [[int(alloc[1:])] * N for _ in range(L)]
+        elif alloc == "mixed":
+            grid = [[MIXED_BITS[ops.tag_of(l, e)] for e in range(N)] for l in range(L)]
+        elif alloc == "usage" or alloc.startswith("usage_"):
+            pat = pattern if alloc == "usage" else alloc[len("usage_"):]
+            if pat not in PATTERNS:
+                raise ValueError(f"allocation {alloc!r}: unknown pattern {pat!r}")
+            grid = [list(r) for r in usage_alloc(seed, pat)]
+            alloc = f"usage_{pat}"
+        else:
+            raise ValueError(f"allocation {alloc!r}: expected b2, b4, b8, mixed, usage_<pattern> or a grid")
+        return alloc, grid
+    grid = [list(r) for r in alloc]
+    if len(grid) != L or any(len(r) != N or any(b not in ops.BITS for b in r) for r in grid):
+        raise ValueError(f"an explicit allocation is {L} lists of {N} precisions from {ops.BITS}")
+    return "custom", grid
 
 
 class Model:
-    """The tiny model at `bits` bits with router `pattern`. `run_token` follows note 4.2 step by step."""
+    """The tiny model with a precision per expert record (`alloc`, see resolve_alloc) and router `pattern`.
+    `run_token` follows note 4.2 step by step. `bits` is the common precision of a uniform allocation (None if mixed)."""
 
-    def __init__(self, seed, bits, pattern="uniform", prefetch=True):
+    def __init__(self, seed, alloc=8, pattern="uniform", prefetch=True):
         self.prefetch = prefetch                  # default of run(): the host input pf_en (note 9)
-        if bits not in ops.BITS:
-            raise ValueError(f"bits {bits}: expected one of {ops.BITS}")
-        self.seed, self.bits, self.pattern = seed, bits, pattern
+        self.seed, self.pattern = seed, pattern
+        self.alloc_name, self.alloc = resolve_alloc(seed, alloc, pattern)
+        flat = {b for row in self.alloc for b in row}
+        self.bits = flat.pop() if len(flat) == 1 else None
         self.embed = gen_embed(seed)
-        cal = calibration_inputs(seed)
-        self.experts = []
-        for layer in range(L):
-            row = []
-            for e in range(N):
-                W1, W2, sh1, sh2 = make_expert(seed, bits, layer, e, cal)
-                row.append(Expert(W1, W2, sh1, sh2, ops.pack_expert(W1, W2, sh1, sh2, bits)))
-            self.experts.append(row)
+        self.experts = [[make_record(seed, self.alloc[l][e], l, e) for e in range(N)] for l in range(L)]
         self.router_rows = [gen_router(seed, pattern, layer) for layer in range(L)]
         self.router_words = [ops.pack_router(rows) for rows in self.router_rows]
         self.start()
+
+    def avg_bits(self):
+        """Average precision per expert record."""
+        return sum(b for row in self.alloc for b in row) / (L * N)
 
     # -- images --
     def router_image(self):
@@ -174,15 +245,25 @@ class Model:
     def record(self, layer, e):
         return self.experts[layer][e].words
 
+    def tile_bits(self, tile):
+        """Precision of the local records n = 0..3 of a tile."""
+        return [self.alloc[l][e] for l, e in (ops.expert_of(tile, n) for n in range(L * N // T))]
+
+    def index_words(self, tile):
+        """The four index words of a tile (word addresses 0x0FFC + n): the precision code of record n."""
+        return [ops.PC[b] for b in self.tile_bits(tile)]
+
     def slow_image(self, tile):
-        """Slow-memory image of a tile (note 4.3): the record n = l*2 + (e >> 2) at n * (2 + 32b); tile 0 also holds
-        the embedding table at 0x1000 (16 words per row). All other words are 0. Length SLOW_LEN[tile] words."""
+        """Slow-memory image of a tile (note 4.3, decision A): the four records packed back to back from word 0 (record
+        n at the sum of the lengths of the records before it), the index table at 0x0FFC + n, tile 0 also the embedding
+        table at 0x1000 (16 words per row, int8 as a byte). All other words are 0. Length SLOW_LEN[tile] words."""
         img = [0] * SLOW_LEN[tile]
-        rw = ops.record_words(self.bits)
-        for layer in range(L):
-            for e in range(tile, N, T):
-                n = ops.tag_of(layer, e)
-                img[n * rw:(n + 1) * rw] = self.record(layer, e)
+        bits = self.tile_bits(tile)
+        for n, off in enumerate(ops.record_offsets(bits)):
+            l, e = ops.expert_of(tile, n)
+            rec = self.record(l, e)
+            img[off:off + len(rec)] = rec
+        img[ops.INDEX_BASE:ops.INDEX_BASE + ops.INDEX_WORDS] = self.index_words(tile)
         if tile == 0:
             for v, row in enumerate(self.embed):
                 img[EMBED_BASE + D * v:EMBED_BASE + D * (v + 1)] = [x & 0xFF for x in row]
@@ -190,9 +271,9 @@ class Model:
 
     # -- running --
     def start(self, prefetch=None):
-        """Start of a run (the `start` pulse): clears the prediction memory; returns the CONFIG messages."""
+        """Start of a run (the `start` pulse): clears the prediction memory; returns the CONFIG(0) messages."""
         self.ctl = Control(prefetch=self.prefetch if prefetch is None else prefetch)
-        return self.ctl.start(self.bits)
+        return self.ctl.start()
 
     def run_token(self, token_id):
         """One token (note 4.2). Returns a dict: token, embed, layers (one record per layer with every intermediate
@@ -211,8 +292,8 @@ class Model:
             ga, gb = ops.gate(dlt)                                                  # step 6
             rec.update(logits=logits, a=a, bb=bb, dlt=dlt, ga=ga, gb=gb)
             messages += self.ctl.route(l, a, bb)                                    # steps 7 and 8 (and last[l])
-            ha, sa, ya = ops.expert_forward(self.record(l, a), self.bits, xn)       # step 9, expert a
-            hb, sb, yb = ops.expert_forward(self.record(l, bb), self.bits, xn)
+            ha, sa, ya = ops.expert_forward(self.record(l, a), self.alloc[l][a], xn)       # step 9, expert a
+            hb, sb, yb = ops.expert_forward(self.record(l, bb), self.alloc[l][bb], xn)
             ta = ops.scale(ya, ga, 8)                                               # step 10
             tb = ops.scale(yb, gb, 8)
             o = ops.vadd(ta, tb)
@@ -231,7 +312,7 @@ class Model:
             r = self.run_token(t)
             results.append(r)
             messages += r["messages"]
-        return {"tokens": results, "messages": messages, "cache": simulate(messages, slots, policy=policy)}
+        return {"tokens": results, "messages": messages, "cache": simulate(messages, slots, policy=policy, alloc=self.alloc)}
 
 
 # ---- measurements -------------------------------------------------------------------------------------------------
@@ -310,42 +391,60 @@ def table_files():
     return files
 
 
-def generate(seed=1, ntokens=8, prefetch=(0, 1)):
-    """All testbench files as {name: text}. Deterministic in (seed, ntokens, prefetch). The expected outputs do not
-    depend on prefetch; the cache counters (`cache_*`) and the message and per-tile traces (`trace_*`) are written
-    for every value of `prefetch` (the host input pf_en), as ..._pf0.json and ..._pf1.json."""
+def generate(seed=1, ntokens=8, prefetch=(0, 1), allocs=ALLOCS):
+    """All testbench files as {name: text}. Deterministic in (seed, ntokens, prefetch, allocs). Names, with <a> an
+    allocation (b2, b4, b8, mixed), <p> a router pattern (uniform, skewed), <t> a tile, <pf> the host input pf_en:
+
+    slow_<a>_t<t>.hex          slow-memory image of tile t (depends on the allocation only)
+    router_<p>.hex             256 router words
+    tokens.hex                 token ids
+    expect_<a>_<p>.hex         final x of every token, 16 bytes per token, one byte per line (independent of pf_en)
+    layers_<a>_<p>.json        every intermediate vector (debugging)
+    cache_<a>_<p>_pf<pf>.json  per-tile counters and totals
+    trace_<a>_<p>_pf<pf>.json  control-die message sequence and per-tile ordered traces
+    tables.json, rom_*.hex     the tables; meta.json: tokens, allocations, shifts, offsets, usage histograms."""
     files = dict(table_files())
     tokens = gen_tokens(seed, ntokens)
     files["tokens.hex"] = hex_lines(tokens)
-    meta = {"seed": seed, "tokens": tokens, "ntokens": ntokens, "slots": S,
+    meta = {"seed": seed, "tokens": tokens, "ntokens": ntokens, "slots": S, "policy": "lru",
             "embed_mean": EMBED_MEAN, "skew_bias": SKEW_BIAS, "calibration_inputs": CAL_N,
-            "hot_experts": {str(l): list(hot_experts(seed, l)) for l in range(L)}, "shifts": {}, "usage": {}}
+            "hot_experts": {str(l): list(hot_experts(seed, l)) for l in range(L)}, "alloc": {}, "usage": {}}
     for pattern in PATTERNS:
         files[f"router_{pattern}.hex"] = hex_lines(Model(seed, 8, pattern).router_image())
-    for b in ops.BITS:
+    for a in allocs:
+        m0 = Model(seed, a, PATTERNS[0])
+        for t in range(T):
+            files[f"slow_{a}_t{t}.hex"] = hex_lines(m0.slow_image(t))
+        meta["alloc"][a] = {
+            "bits": m0.alloc, "avg_bits": m0.avg_bits(),
+            "tile_bits": [m0.tile_bits(t) for t in range(T)],
+            "index_words": [m0.index_words(t) for t in range(T)],
+            "record_offsets": [ops.record_offsets(m0.tile_bits(t)) for t in range(T)],
+            "shifts": [[[ex.sh1, ex.sh2] for ex in row] for row in m0.experts]}
         for pattern in PATTERNS:
-            m = Model(seed, b, pattern)
-            if pattern == PATTERNS[0]:
-                for t in range(T):
-                    files[f"slow_b{b}_t{t}.hex"] = hex_lines(m.slow_image(t))
-                meta["shifts"][str(b)] = [[[ex.sh1, ex.sh2] for ex in row] for row in m.experts]
+            m = Model(seed, a, pattern)
+            assert m.slow_image(0) == m0.slow_image(0)
+            prev = None
             for pf in prefetch:
                 run = m.run(tokens, prefetch=bool(pf))
-                if pf == prefetch[0]:
-                    files[f"expect_b{b}_{pattern}.hex"] = hex_lines([v for r in run["tokens"] for v in r["x"]])
-                    files[f"layers_b{b}_{pattern}.json"] = dump_json({
-                        "seed": seed, "bits": b, "pattern": pattern,
+                if prev is None:
+                    files[f"expect_{a}_{pattern}.hex"] = hex_lines([v for r in run["tokens"] for v in r["x"]])
+                    files[f"layers_{a}_{pattern}.json"] = dump_json({
+                        "seed": seed, "alloc": a, "pattern": pattern,
                         "tokens": [{k: r[k] for k in ("token", "embed", "layers", "x")} for r in run["tokens"]]}) + "\n"
                 else:
                     assert [r["x"] for r in run["tokens"]] == [r["x"] for r in prev["tokens"]]
                 prev = run
                 cache = run["cache"]
-                head = {"seed": seed, "bits": b, "pattern": pattern, "pf_en": pf, "slots": S}
-                files[f"cache_b{b}_{pattern}_pf{pf}.json"] = dump_json(
+                head = {"seed": seed, "alloc": a, "pattern": pattern, "pf_en": pf, "slots": S}
+                files[f"cache_{a}_{pattern}_pf{pf}.json"] = dump_json(
                     {**head, "totals": cache.totals(), "tiles": cache.summary()}) + "\n"
-                files[f"trace_b{b}_{pattern}_pf{pf}.json"] = dump_json(
+                files[f"trace_{a}_{pattern}_pf{pf}.json"] = dump_json(
                     {**head, "messages": [mm.as_dict() for mm in run["messages"]], "tiles": cache.trace}) + "\n"
-            meta["usage"][f"b{b}_{pattern}"] = usage_histogram(m, tokens)
+            meta["usage"][f"{a}_{pattern}"] = usage_histogram(m, tokens)
+    for pattern in PATTERNS:
+        meta["alloc"][f"usage_{pattern}"] = {"bits": [list(r) for r in usage_alloc(seed, pattern)],
+                                             "note": "not generated as files; see MIXED_RESULTS.md"}
     files["meta.json"] = dump_json(meta) + "\n"
     return files
 
@@ -393,23 +492,29 @@ def _stats(vals):
     return sum(vals) / len(vals), min(vals), max(vals)
 
 
-def verdict(cells, key, metric, higher_is_better):
-    """Compare policy `key[-1]` with lru in the same cell group. "better" only if the mean beats the lru mean by more than
-    the larger of the two half-ranges ((max - min) / 2 over the seeds) AND it wins on a strict majority of the seeds
-    (paired by seed); "worse" is the mirror image; otherwise "=" (a difference inside the spread)."""
-    me, base = cells[key], cells[key[:-1] + ("lru",)]
+def verdict_lists(me, base, higher_is_better):
+    """Compare two lists of per-seed values. "better" only if the mean beats the base mean by more than the larger of the
+    two half-ranges ((max - min) / 2 over the seeds) AND it wins on a strict majority of the seeds (paired by seed);
+    "worse" is the mirror image; otherwise "=" (a difference inside the spread). For lower-is-better metrics "better"
+    is reported as "less" and "worse" as "more" by mixed_report."""
     sign = 1 if higher_is_better else -1
-    mean_p, lo_p, hi_p = _stats([x[metric] for x in me])
-    mean_b, lo_b, hi_b = _stats([x[metric] for x in base])
+    mean_p, lo_p, hi_p = _stats(me)
+    mean_b, lo_b, hi_b = _stats(base)
     spread = max(hi_p - lo_p, hi_b - lo_b) / 2
     d = sign * (mean_p - mean_b)
-    wins = sum(1 for x, y in zip(me, base) if sign * (x[metric] - y[metric]) > 0)
-    losses = sum(1 for x, y in zip(me, base) if sign * (x[metric] - y[metric]) < 0)
+    wins = sum(1 for x, y in zip(me, base) if sign * (x - y) > 0)
+    losses = sum(1 for x, y in zip(me, base) if sign * (x - y) < 0)
     if d > spread and wins * 2 > len(me):
-        return "better"
+        return "better" if higher_is_better else "less"
     if d < -spread and losses * 2 > len(me):
-        return "worse"
+        return "worse" if higher_is_better else "more"
     return "="
+
+
+def verdict(cells, key, metric, higher_is_better):
+    """Compare policy `key[-1]` with lru in the same cell group (see verdict_lists)."""
+    v = verdict_lists([x[metric] for x in cells[key]], [x[metric] for x in cells[key[:-1] + ("lru",)]], higher_is_better)
+    return {"less": "better", "more": "worse"}.get(v, v)
 
 
 def _signs(runs, base):
@@ -474,6 +579,85 @@ def policy_report(seeds, ntokens):
     return "\n".join(out)
 
 
+# ---- mixed precision measurement (note 4.3, decision A) -----------------------------------------------------------
+def mixed_cells(seeds, ntokens, slots=2):
+    """{(router, alloc, pf): [metrics per seed]} for b2, b4, b8, mixed and usage_<router>. Words per token are the
+    words read from the slow memory over the whole run minus the CONFIG index words (16 in all), divided by the tokens:
+    records loaded (misses and prefetch loads) plus the 16 words of the embedding row."""
+    cells = {}
+    for seed in seeds:
+        tokens = gen_tokens(seed, ntokens)
+        for pattern in PATTERNS:
+            for a in ("b2", "b4", "b8", "mixed", f"usage_{pattern}"):
+                m = Model(seed, a, pattern)
+                routes = route_trace(m, tokens)
+                picks = [m.alloc[l][e] for row in routes for l, (x, y) in enumerate(row) for e in (x, y)]
+                for pf in (0, 1):
+                    t = simulate_routes(routes, m.alloc, bool(pf), slots, tokens).totals()
+                    cells.setdefault((pattern, a, pf), []).append({
+                        "seed": seed, "hit": t["act_hit_rate"], "avg_bits": m.avg_bits(),
+                        "pick_bits": sum(picks) / len(picks),
+                        "words": (t["words_read"] - t["words_index"]) / ntokens, "records": t["words_records"] / ntokens,
+                        "evictions": t["evictions"], "pf_load": t["pf_load"]})
+    return cells
+
+
+def mixed_report(seeds, ntokens):
+    """The markdown of MIXED_RESULTS.md."""
+    seeds = list(seeds)
+    n = len(seeds)
+    cells = mixed_cells(seeds, ntokens)
+    out = ["# Mixed precision per expert record: results (generated, do not edit)", "",
+           f"Generated by `uv run python chip/examples/moe_tile/model/moe_model.py mixed-report --seeds {n} --tokens {ntokens}`; "
+           "reproducible. What a precision per record changes against uniform 4 and uniform 8 bits (docs/moe-tile.md 4.3, "
+           "decision A).", "",
+           "- Allocations: `b2`, `b4`, `b8` (every record at that precision); `mixed` (local record n = l*2 + (e >> 2) has "
+           "2, 4, 8, 4 bits: every tile has records of all three precisions); `usage_<router>` (data-driven: the uniform "
+           "8-bit model of the router is run on 256 calibration tokens, per layer the 2 most picked experts get 8 bits, the "
+           "2 least picked 2 bits, the other 4 bits, ties to the lower expert number).",
+           f"- Seeds 1..{n} (a different model instance each), {ntokens} tokens, policy `lru`, 2 slots, 4 tiles. `bits/expert` "
+           "is the average precision over the 16 expert records; `bits/pick` the average precision of the experts that were "
+           "actually picked (an allocation that gives the often used experts more bits raises it). `words/token` = words read "
+           "from the slow memory per token in steady state: records loaded (misses and prefetch loads) plus the 16-word "
+           "embedding row; the 4 index words per tile at CONFIG (16 per run) are left out. `records` is the same without the "
+           "embedding row. Cells show mean (min..max over seeds).",
+           "- `words vs b4` and `words vs b8`: the ratio of the mean words per token to that of uniform 4 / 8 bits, with the "
+           "verdict of POLICY_RESULTS.md (the mean differs by more than the larger half-range over seeds AND the allocation "
+           "is lower on a strict majority of seeds, paired by seed): `less`, `more` or `=`.",
+           "- **Limit, stated plainly:** a tile owns only 4 records and the routing of the tiny model depends only on the token "
+           "id, so this shows the mechanism and its order of magnitude, not a real model. The hit rate depends on the "
+           "allocation only through the routing (weights change layer 1's input); a slot is 258 words whatever the precision, "
+           "so the cache holds as many records at 2 bits as at 8.", ""]
+
+    def mean(c, k):
+        return sum(x[k] for x in c) / len(c)
+
+    def rng(c, k, f):
+        v = [x[k] for x in c]
+        return f"{sum(v) / len(v):{f}} ({min(v):{f}}..{max(v):{f}})"
+
+    def cmp(me, base):
+        return verdict_lists([x["words"] for x in me], [x["words"] for x in base], False)
+
+    for pattern in PATTERNS:
+        out += [f"## router {pattern}", "",
+                "| alloc | pf | bits/expert | bits/pick | hit | words/token | records | evictions | words vs b4 | words vs b8 |",
+                "|---|---|---|---|---|---|---|---|---|---|"]
+        for a in ("b2", "b4", "b8", "mixed", f"usage_{pattern}"):
+            for pf in (0, 1):
+                c = cells[(pattern, a, pf)]
+                vs = []
+                for ref in ("b4", "b8"):
+                    base = cells[(pattern, ref, pf)]
+                    word = {"less": "less", "more": "more", "=": "="}[cmp(c, base)] if a != ref else "-"
+                    vs.append("-" if a == ref else f"{mean(c, 'words') / mean(base, 'words'):.2f} ({word})")
+                out.append(f"| {a} | {'on' if pf else 'off'} | {mean(c, 'avg_bits'):.2f} | {mean(c, 'pick_bits'):.2f} | "
+                           f"{rng(c, 'hit', '.3f')} | {rng(c, 'words', '.0f')} | {mean(c, 'records'):.0f} | "
+                           f"{mean(c, 'evictions'):.0f} | {vs[0]} | {vs[1]} |")
+        out.append("")
+    return "\n".join(out)
+
+
 # ---- command line -------------------------------------------------------------------------------------------------
 def report(seed, ntokens, policy="lru"):
     """Measured numbers: usage histograms of both patterns over `ntokens` tokens, cache counters of the real model with
@@ -516,6 +700,10 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--tokens", type=int, default=256)
     p.add_argument("--policy", choices=POLICIES, default="lru")
+    x = sub.add_parser("mixed-report", help="measure the precision allocations over seeds, write MIXED_RESULTS.md")
+    x.add_argument("--seeds", type=int, default=8, help="seeds 1..N")
+    x.add_argument("--tokens", type=int, default=256)
+    x.add_argument("--out", default=str(HERE / "MIXED_RESULTS.md"))
     q = sub.add_parser("policy-report", help="measure the replacement policies over seeds, write POLICY_RESULTS.md")
     q.add_argument("--seeds", type=int, default=8, help="seeds 1..N")
     q.add_argument("--tokens", type=int, default=256)
@@ -530,6 +718,9 @@ def main(argv=None):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(rom_verilog())
         print(f"wrote {out}")
+    elif a.cmd == "mixed-report":
+        Path(a.out).write_text(mixed_report(range(1, a.seeds + 1), a.tokens))
+        print(f"wrote {a.out}")
     elif a.cmd == "policy-report":
         Path(a.out).write_text(policy_report(range(1, a.seeds + 1), a.tokens))
         print(f"wrote {a.out}")

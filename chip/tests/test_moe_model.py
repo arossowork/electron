@@ -184,10 +184,11 @@ def test_record_layout():
         W1 = [[rng.randint(lo, hi) for _ in range(16)] for _ in range(8)]
         W2 = [[rng.randint(lo, hi) for _ in range(8)] for _ in range(16)]
         rec = ops.pack_expert(W1, W2, 7, 31, b)
-        assert len(rec) == n and rec[:2] == [7, 31]
+        pc = {2: 0, 4: 1, 8: 2}[b]
+        assert len(rec) == n and rec[:2] == [7 | pc << 5, 31]
         assert rec[2:2 + 16 * b] == ops.pack_matrix(W1, 8, 2, b)
         assert rec[2 + 16 * b:] == ops.pack_matrix(W2, 16, 1, b)
-        assert ops.unpack_expert(rec, b) == (W1, W2, 7, 31)
+        assert ops.unpack_expert(rec, b) == ops.unpack_expert(rec) == (W1, W2, 7, 31)
     with pytest.raises(ValueError):
         ops.pack_expert(W1, W2, 32, 0, 8)
     with pytest.raises(ValueError):
@@ -341,10 +342,10 @@ def test_cache_hand_trace_eviction_order_and_flush():
     c = sim.counters[0]
     assert (c["act_hit"], c["act_miss"], c["pf_load"], c["pf_hit"], c["evictions"], c["acts"]) == (1, 4, 0, 1, 2, 5)
     # CONFIG clears: next load goes to the lowest invalid slot, no eviction; mru reset
-    sim.process(mc.msg("CONFIG", 0, arg=4))
+    sim.process(mc.msg("CONFIG", 0, arg=0))
     r = sim.process(tile0("ACT", 1, 4))
     assert (r["result"], r["slot"], r.get("evicted")) == ("act_miss", 0, None)
-    assert sim.bits[0] == 4 and sim.counters[0]["configs"] == 1
+    assert sim.counters[0]["configs"] == 1
     r = sim.process(tile0("PREFETCH", 0, 4))
     assert (r["result"], r["slot"], r.get("evicted")) == ("pf_load", 1, None)      # PREFETCH loads into the invalid slot
     r = sim.process(tile0("PREFETCH", 0, 0))                                    # both valid: LRU is slot 0 (n=3)
@@ -353,13 +354,16 @@ def test_cache_hand_trace_eviction_order_and_flush():
 
 
 def test_cache_slow_memory_accounting():
-    sim = mc.CacheSim()
-    sim.process(mc.msg("CONFIG", 0, arg=4))
+    sim = mc.CacheSim(alloc=4)
+    sim.process(mc.msg("CONFIG", 0, arg=0))
     sim.process(mc.msg("EMBED", 0, arg=3))
     r = sim.process(tile0("ACT", 1, 4))
     c = sim.counters[0]
     assert r["sm_addr"] == 3 * 130 and r["sm_words"] == 130
-    assert c["sm_words"] == 16 + 130 and c["sm_transactions"] == 2 and c["sm_cycles"] == (25 + 8 * 16) + (25 + 8 * 130)
+    assert sim.trace[0][0]["sm_addr"] == 0x0FFC and sim.trace[0][0]["sm_words"] == 4
+    assert c["words_read"] == c["sm_words"] == 4 + 16 + 130
+    assert (c["words_index"], c["words_embed"], c["words_records"]) == (4, 16, 130)
+    assert c["sm_transactions"] == 3 and c["sm_cycles"] == (25 + 8 * 4) + (25 + 8 * 16) + (25 + 8 * 130)
     assert sim.trace[0][1]["sm_addr"] == 0x1000 + 16 * 3
     assert c["rx_bytes"] == 2 + 2 + 19 and c["tx_bytes"] == 1 + 18 + 19
     assert c["rx_msgs"] == {"CONFIG": 1, "EMBED": 1, "ACT": 1}
@@ -618,7 +622,7 @@ def test_calibrated_shifts_are_minimal_and_below_two_percent(bits):
     for l in range(2):
         for e in range(8):
             ex = m.experts[l][e]
-            assert ex.words[:2] == [ex.sh1, ex.sh2] and ex.sh1 < 32 and ex.sh2 < 32
+            assert ex.words[:2] == [ex.sh1 | {2: 0, 4: 1, 8: 2}[bits] << 5, ex.sh2] and ex.sh1 < 32 and ex.sh2 < 32
             acc1 = [sum(w * x for w, x in zip(row, xv)) for xv in cal for row in ex.W1]
             sat = lambda accs, sh: sum(1 for a in accs if not -128 <= ops.rs(a, sh) <= 127)
             assert sat(acc1, ex.sh1) * 50 < len(acc1)
@@ -664,11 +668,12 @@ def test_slow_images():
         rw = ops.record_words(b)
         for t in range(4):
             img = m.slow_image(t)
-            assert len(img) == (0x1100 if t == 0 else 0x408) and all(0 <= v < 256 for v in img)
+            assert len(img) == (0x1100 if t == 0 else 0x1000) and all(0 <= v < 256 for v in img)
             for n in range(4):
                 l, e = n // 2, t + 4 * (n % 2)
                 assert img[n * rw:(n + 1) * rw] == m.record(l, e) and ops.tag_of(l, e) == n
-            assert not any(img[4 * rw:0x1000 if t == 0 else len(img)])
+            assert not any(img[4 * rw:0x0FFC])
+            assert img[0x0FFC:0x1000] == [{2: 0, 4: 1, 8: 2}[b]] * 4
         t0 = m.slow_image(0)
         for v in range(16):
             assert [(x + 128) % 256 - 128 for x in t0[0x1000 + 16 * v:0x1010 + 16 * v]] == m.embed[v]
@@ -679,7 +684,7 @@ def test_generated_files_equal_committed():
     assert {p.name for p in DATA.iterdir()} == set(files), "run: uv run python chip/examples/moe_tile/model/moe_model.py gen --seed 1 --out chip/examples/moe_tile/data"
     for name, text in files.items():
         assert (DATA / name).read_text() == text, name
-    assert sum(len(t) for t in files.values()) < 400_000
+    assert sum(len(t) for t in files.values()) < 600_000
 
 
 def test_generated_rom_equals_committed():
@@ -709,7 +714,7 @@ def test_data_file_formats():
         assert lines[-1] == "" and all(re.fullmatch(r"[0-9a-f]{2,3}", ln) for ln in lines[:-1]), p.name
     for b in ops.BITS:
         assert len((DATA / f"slow_b{b}_t0.hex").read_text().split()) == 0x1100
-        assert len((DATA / f"slow_b{b}_t1.hex").read_text().split()) == 0x408
+        assert len((DATA / f"slow_b{b}_t1.hex").read_text().split()) == 0x1000
         for pat in mm.PATTERNS:
             assert len((DATA / f"expect_b{b}_{pat}.hex").read_text().split()) == 16 * 8
     assert len((DATA / "router_uniform.hex").read_text().split()) == 256

@@ -223,28 +223,48 @@ def lut(sel, A, length=None):
 
 
 # ---- expert record and router layout (note 3.2, 4.3, 4.6) ---------------------------------------------------------
+PC = {2: 0, 4: 1, 8: 2}              # precision code of header word 0 bits [6:5] (note 3.2)
+BITS_OF_PC = {v: k for k, v in PC.items()}
+
+
 def pack_expert(W1, W2, sh1, sh2, b):
-    """Expert record of 2 + 32b words: sh1, sh2 (low 5 bits), W1 (R=8, G=2), W2 (R=16, G=1)."""
+    """Expert record of 2 + 32b words: word 0 = sh1 | pc << 5 (pc: 0, 1, 2 for 2, 4, 8 bits), word 1 = sh2, W1
+    (R=8, G=2), W2 (R=16, G=1)."""
     if not (0 <= sh1 <= 31 and 0 <= sh2 <= 31):
         raise ValueError("shifts are 5-bit values")
-    return [sh1, sh2] + pack_matrix(W1, F, 2, b) + pack_matrix(W2, D, 1, b)
+    return [sh1 | PC[b] << 5, sh2] + pack_matrix(W1, F, 2, b) + pack_matrix(W2, D, 1, b)
 
 
-def unpack_expert(words, b):
-    """Inverse of pack_expert: (W1, W2, sh1, sh2)."""
+def record_bits(words):
+    """The precision b of a record, from the precision code in header word 0 (a reserved code 3 is an error)."""
+    pc = (words[0] >> 5) & 3
+    if pc not in BITS_OF_PC or words[0] >> 7:
+        raise ValueError(f"header word 0 = {words[0]:#04x}: reserved precision code or bit 7 set")
+    return BITS_OF_PC[pc]
+
+
+def unpack_expert(words, b=None):
+    """Inverse of pack_expert: (W1, W2, sh1, sh2); b is taken from the header when not given."""
+    rb = record_bits(words)
+    if b is not None and b != rb:
+        raise ValueError(f"record header says {rb} bits, expected {b}")
+    b = rb
     if len(words) != record_words(b):
         raise ValueError(f"a {b}-bit record has {record_words(b)} words, got {len(words)}")
-    if words[0] >> 5 or words[1] >> 5:
-        raise ValueError("header words use only the low 5 bits")
+    if words[1] >> 5:
+        raise ValueError("header word 1 uses only the low 5 bits")
     W1 = unpack_matrix(words, F, 2, b, base=2)
     W2 = unpack_matrix(words, D, 1, b, base=2 + 16 * b)
-    return W1, W2, words[0], words[1]
+    return W1, W2, words[0] & 31, words[1]
 
 
 def expert_forward(words, b, xn):
     """One expert on a packed record, plane by plane as the tile does: MATVEC W1 (sh1), LUT silu, MATVEC W2 (sh2).
-    Returns (h, s, y): the W1 output, the silu output and the expert output (int8 x 16)."""
-    sh1, sh2 = words[0], words[1]
+    `b` is the precision of the record (None: read it from the header). Returns (h, s, y): the W1 output, the silu
+    output and the expert output (int8 x 16)."""
+    if b is None:
+        b = record_bits(words)
+    sh1, sh2 = words[0] & 31, words[1]
     h = matvec_planes(words, 2, F, 2, b, sh1, xn)
     s = lut(SILU, h)
     y = matvec_planes(words, 2 + 16 * b, D, 1, b, sh2, s)
@@ -304,3 +324,25 @@ def tile_of(e, tiles=T):
 def tag_of(layer, e, experts=N, tiles=T):
     """Local record index n = l*2 + (e >> 2), generalized to l*(N/T) + e // T."""
     return layer * (experts // tiles) + e // tiles
+
+
+def expert_of(tile, n, experts=N, tiles=T):
+    """Inverse of tag_of on a tile: the (layer, expert) of local record n."""
+    per = experts // tiles
+    return n // per, tile + tiles * (n % per)
+
+
+# ---- slow-memory layout of a tile (note 4.3, decision A) ----------------------------------------------------------
+INDEX_BASE = 0x0FFC                 # word address of index word n = precision code of local record n
+EMBED_BASE = 0x1000                 # embedding table of tile 0, row v at EMBED_BASE + 16 v
+INDEX_WORDS = 4
+
+
+def record_offsets(bits_list):
+    """Word address of every record of a tile: packed back to back from word 0, record n at the sum of the lengths of
+    the records before it."""
+    offs, a = [], 0
+    for b in bits_list:
+        offs.append(a)
+        a += record_words(b)
+    return offs

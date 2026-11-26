@@ -8,13 +8,12 @@ used only in `synthetic_routes`.
 
 from typing import NamedTuple
 
-from moe_ops import D, L, N, S, T, record_words, tag_of
+from moe_ops import D, EMBED_BASE, INDEX_BASE, INDEX_WORDS, L, N, S, T, expert_of, record_offsets, record_words, tag_of
 from moe_rng import Rng
 
 # Packet types (note 8.2) and lengths: header byte + payload.
 TYPE = {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
 NBYTES = {"ACT": 1 + 2 + D, "PREFETCH": 1 + 2, "CONFIG": 1 + 1, "RES": 1 + 2 + D, "EMBED": 1 + 1, "ROW": 1 + 1 + D, "ACK": 1}
-EMBED_BASE = 0x1000                 # note 4.3: word address of the embedding table in tile 0
 SM_ADDR_BITS = 24                   # note 7: 25 + 8n cycles for n words
 
 
@@ -48,10 +47,11 @@ class Control:
         self.layers, self.experts, self.tiles, self.prefetch, self.skip_busy = layers, experts, tiles, prefetch, skip_busy
         self.last = [None] * layers
 
-    def start(self, bits):
-        """`start`: CONFIG(b) to every tile, in tile order; the prediction memory is cleared."""
+    def start(self, bits=None):
+        """`start`: CONFIG(0) to every tile, in tile order (the payload byte is reserved and 0: the precision is a
+        property of each record, note 4.3 decision A; `bits` is accepted and ignored); the prediction memory is cleared."""
         self.last = [None] * self.layers
-        return [msg("CONFIG", t, arg=bits) for t in range(self.tiles)]
+        return [msg("CONFIG", t, arg=0) for t in range(self.tiles)]
 
     def embed(self, token):
         return [msg("EMBED", 0, arg=token)]
@@ -143,17 +143,30 @@ class TileCache:
 
 def _counters():
     return {"act_hit": 0, "act_miss": 0, "pf_load": 0, "pf_hit": 0, "evictions": 0, "acts": 0, "configs": 0,
-            "embeds": 0, "rx_msgs": {}, "rx_bytes": 0, "tx_msgs": {}, "tx_bytes": 0, "sm_words": 0,
-            "sm_transactions": 0, "sm_cycles": 0}
+            "embeds": 0, "rx_msgs": {}, "rx_bytes": 0, "tx_msgs": {}, "tx_bytes": 0, "words_read": 0,
+            "words_index": 0, "words_records": 0, "words_embed": 0, "sm_words": 0, "sm_transactions": 0, "sm_cycles": 0}
+
+
+def uniform_alloc(b, layers=L, experts=N):
+    return [[b] * experts for _ in range(layers)]
 
 
 class CacheSim:
-    """Per-tile cache, counters and ordered trace for a sequence of control-to-tile messages."""
+    """Per-tile cache, counters and ordered trace for a sequence of control-to-tile messages.
 
-    def __init__(self, tiles=T, slots=S, layers=L, experts=N, policy="lru"):
+    `alloc` is the precision of every record: an int (all records of that precision) or a grid alloc[layer][expert]
+    (default: 8 bits). A miss reads the 2 + 32 b words of that record from its packed address; CONFIG reads the four
+    index words (note 4.3, decision A). `words_read` counts every word read from the slow memory (records, index,
+    embedding rows); `sm_words` is the same number under its older name."""
+
+    def __init__(self, tiles=T, slots=S, layers=L, experts=N, policy="lru", alloc=8):
         self.tiles, self.slots, self.layers, self.experts, self.policy = tiles, slots, layers, experts, policy
         self.cache = [TileCache(slots, policy, layers, experts // tiles) for _ in range(tiles)]
-        self.bits = [8] * tiles
+        self.alloc = uniform_alloc(alloc, layers, experts) if isinstance(alloc, int) else alloc
+        per = experts // tiles
+        self.rec_bits = [[self.alloc[expert_of(t, n, experts, tiles)[0]][expert_of(t, n, experts, tiles)[1]]
+                          for n in range(layers * per)] for t in range(tiles)]
+        self.rec_offset = [record_offsets(b) for b in self.rec_bits]
         self.counters = [_counters() for _ in range(tiles)]
         self.trace = [[] for _ in range(tiles)]
         self.seq = 0
@@ -167,6 +180,7 @@ class CacheSim:
     def _sm_read(self, t, words):
         c = self.counters[t]
         c["sm_words"] += words
+        c["words_read"] += words
         c["sm_transactions"] += 1
         c["sm_cycles"] += SM_ADDR_BITS + 1 + 8 * words      # note 7: 25 + 8n cycles
 
@@ -180,14 +194,17 @@ class CacheSim:
         entry.update({k: v for k, v in (("layer", m.layer), ("expert", m.expert), ("arg", m.arg)) if v is not None})
         self.seq += 1
         if m.kind == "CONFIG":
-            self.bits[t] = m.arg
             self.cache[t].config()
             c["configs"] += 1
+            self._sm_read(t, INDEX_WORDS)                   # the four index words (note 4.3, decision A)
+            c["words_index"] += INDEX_WORDS
+            entry.update(sm_addr=INDEX_BASE, sm_words=INDEX_WORDS)
             self.trace[t].append(entry)
             self._reply(t, "ACK")
         elif m.kind == "EMBED":
             c["embeds"] += 1
             self._sm_read(t, D)
+            c["words_embed"] += D
             entry.update(sm_addr=EMBED_BASE + D * m.arg, sm_words=D)
             self.trace[t].append(entry)
             self._reply(t, "ROW")
@@ -204,11 +221,12 @@ class CacheSim:
             if evicted is not None:
                 entry["evicted"] = evicted
             if not hit:
-                words = record_words(self.bits[t])
+                words = record_words(self.rec_bits[t][n])
                 if evicted is not None:
                     c["evictions"] += 1
                 self._sm_read(t, words)
-                entry.update(sm_addr=n * words, sm_words=words)
+                c["words_records"] += words
+                entry.update(sm_addr=self.rec_offset[t][n], sm_words=words, bits=self.rec_bits[t][n])
             self.trace[t].append(entry)
             if m.kind == "ACT":
                 self._reply(t, "RES")
@@ -222,7 +240,8 @@ class CacheSim:
         return self
 
     def totals(self):
-        keys = ("act_hit", "act_miss", "pf_load", "pf_hit", "evictions", "acts", "sm_words", "sm_cycles")
+        keys = ("act_hit", "act_miss", "pf_load", "pf_hit", "evictions", "acts", "sm_words", "words_read", "words_index",
+                "words_records", "words_embed", "sm_cycles")
         tot = {k: sum(c[k] for c in self.counters) for k in keys}
         tot["act_hit_rate"] = tot["act_hit"] / tot["acts"] if tot["acts"] else None
         return tot
@@ -238,8 +257,8 @@ class CacheSim:
         return out
 
 
-def simulate(messages, slots=S, tiles=T, layers=L, experts=N, policy="lru"):
-    return CacheSim(tiles, slots, layers, experts, policy).run(messages)
+def simulate(messages, slots=S, tiles=T, layers=L, experts=N, policy="lru", alloc=8):
+    return CacheSim(tiles, slots, layers, experts, policy, alloc).run(messages)
 
 
 # ---- synthetic routing traces -------------------------------------------------------------------------------------
@@ -311,8 +330,9 @@ def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, expe
 
 def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=False,
                     policy="lru"):
+    """`bits` is the allocation: an int (uniform precision) or a grid alloc[layer][expert]."""
     return simulate(protocol_messages(routes, bits, prefetch, tokens, layers, experts, tiles, skip_busy), slots, tiles,
-                    layers, experts, policy)
+                    layers, experts, policy, bits)
 
 
 def hit_rate_table(skews=(0.0, 0.5, 1.0, 1.5, 2.0, 3.0), slots_list=(2, 3, 4), ntokens=2000, seed=1, bits=8):
