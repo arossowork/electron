@@ -236,24 +236,37 @@ the watchdog).
 
 ## Clock
 
-`period_ns` in `chip.yaml` is a placeholder (the rv32i_core closes at 30 ns on sky130A and 50 ns on gf180mcuD), not a measured
-closing point and not a product target. The orchestrator measures it.
+`period_ns: 54` in `chip.yaml` is the measured closing point of this unit on the slower PDK, a value that passes on both PDKs
+(slack worst over all corners). It is not a product target and carries no margin on gf180mcuD. Searches were run with
+`icflow build ... --until sta` on the unmodified design, one build per period; the records are in
+`chip/examples/moe_tile/measurements/moe_unit_<pdk>.json`.
+
+| PDK | periods tried (ns), setup slack (ns) | shortest passing |
+|---|---|---|
+| sky130A | 20: -5.02, 26: -4.85, 34: -2.11, 38: +1.09, 42: +4.32 (the full build at 54: +13.79) | 38 ns (34 fails) |
+| gf180mcuD | 64: +8.64, 54: +0.64, 52: -0.96 | 54 ns (52 fails) |
+
+The slack does not move one for one with the period: the worst path is not the arithmetic. At 38 ns (sky130A) and at 54 ns
+(gf180mcuD) the worst setup path of the worst corner starts at the input port `vr_idx[0]` (the combinational read port of
+the vector registers; the bench or the tile drives it) and ends in a register of the unit; on sky130A it contains 17 delay
+cells that the flow inserted to fix a hold violation on that input. So the standalone closing point is partly set by how the
+flow constrains the ports of the block, not only by the logic. In a tile this port is internal. Not tuned.
 
 ## Results
 
 Synthesis numbers are from `icflow build ... --until synth` (Yosys through LibreLane, Verilator lint clean, no latch);
-the rest is filled from the full builds.
+the rest is from the full builds at 54 ns (verdict PASS on both PDKs). The machine was shared with other jobs (load average up to 40), so wall times are upper bounds. The `sta` stage also reports max-slew and max-cap violations, which `icflow` does not gate on: sky130A 1822 slew / 2 cap, gf180mcuD 275 slew / 10 cap (not zero; not tuned).
 
 | | sky130A | gf180mcuD |
 |---|---|---|
-| shortest passing period / fmax from it | TBD | TBD |
+| shortest passing period tried / fmax from it | 38 ns / 26 MHz (chip.yaml: 54 ns, slack +13.8) | 54 ns / 18.5 MHz (slack +0.64) |
 | cells after synthesis | 4708 | 6032 |
 | flip-flops | 582 (547 with enable, 35 without) | 582 |
 | cell area after synthesis | 44235 um2 | 146751 um2 |
-| die area / final utilization | TBD | TBD |
-| total power as reported | TBD | TBD |
-| DRC / LVS / antenna / XOR | TBD | TBD |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | TBD | TBD |
+| die area / final utilization (at 54 ns) | 98467 um2 / 0.605 | 318196 um2 / 0.602 |
+| total power as reported (at 54 ns) | 2.74 mW | 75.52 mW |
+| DRC / LVS / antenna / XOR | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 355, 18, 914, 16, 263 | 159, 22, 257, 49, 605 |
 
 The first version of the unit (fixed widths) had 4678 cells and 43921 um2 on sky130A and 6209 cells and 154672 um2 on
 gf180mcuD, with the same 582 flip-flops. The parameterized unit at the defaults has +30 cells (+0.6 %) and +314 um2

@@ -12,7 +12,8 @@ A mixture-of-experts (MoE) model has many feed-forward experts per layer; for ea
 - The fast memory holds the hot experts of the tile. It is managed as a cache of the slow memory.
 - One control die routes: router, dispatch of the activation to the tiles that own the picked experts, summation of the results, prefetch requests.
 - Weights are quantized to 2, 4 or 8 bits with one piece of hardware (bit-serial: one weight bit-plane per cycle, so cycles per weight are proportional to the bit width).
-- Real product (context only): fast memory is DRAM, slow memory is flash, bandwidth grows with the number of tiles. In this demonstrator both are modelled with what open PDKs allow: the fast memory is flip-flops, the slow memory is a serial memory model in the testbench.
+- Real product target (decision of the product person, 2026-11-26): a local LLM for one user, on a large MoE model (reference: DeepSeek-V3 class, 671 billion parameters, about 37 billion read per token). **The constraint is cost: 3,500 USD total cost of the finished unit (cost, not selling price). The goal is the highest single-user token/s that fits in that cost.** 300 token/s is a reference point, not a target; multi-user throughput is not a goal. The fast memory tier is HBM (HBM3E or HBM4 stacks next to the tiles in the package), not LPDDR. SRAM only where strictly necessary: small data read on every token (router weights, normalization, lookup tables, hot embeddings); no SRAM level for expert weights. Flash is for capacity and start-up only, out of the per-token fast path.
+- How the demonstrator maps to that product: the tile's fast-memory slots (flip-flops here) stand for the share of the HBM that belongs to that tile; the serial slow memory in the testbench stands for the capacity tier (flash). The cache and its policy, the packets, the formats and the operations are the demonstrator's contract and do not change with the target. What the demonstrator cannot say about the product is listed in section 12.
 
 Out of scope of the tiny model, stated plainly: attention (the compute unit has the operations for it, section 3, and tests them alone, but the tiny model has no attention layer and therefore no KV cache), a language-model head, training. Tokens of the tiny model are independent of each other.
 
@@ -444,7 +445,7 @@ Behaviour that the tile authors rely on:
 | golden model | unit tests for each operation, a token run at 2, 4 and 8 bits, cache simulator | itself, hand-computed cases, properties |
 | compute unit | self-checking bench, each operation, three precisions, random and corner cases | golden operations |
 | tile | link in, expert compute, cache hits, misses, evictions, prefetch, backpressure, three precisions; RTL and gate level | golden tile trace |
-| system | control die plus four real tiles (`chip/examples/moe_ctrl/tb/tb_moe_system.v`, RTL), 8 tokens and a run of 32, allocations b2, b4, b8 and mixed, skewed and uniform routing, pf_en 0 and 1, bytes offered late on all links; 10 system mutations | golden tokens (every output byte), golden per-tile cache counters, slow-memory words and transactions, packets and bytes |
+| system | control die plus four tiles, several tokens, three precisions, skewed and uniform routing | golden tokens, golden cache counters |
 | mutation | at least 8 deliberate bugs, each caught | |
 
 ## 11. Measurements

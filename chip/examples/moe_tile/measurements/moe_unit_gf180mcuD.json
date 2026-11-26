@@ -1,0 +1,106 @@
+{
+ "clock_period_ns": 54.0,
+ "flip_flops": 582,
+ "latches": 0,
+ "note": "period search with --until sta (builds at 64,54,52), final full build at 54",
+ "pdk": "gf180mcuD",
+ "period_search": [
+  {
+   "period_ns": 64.0,
+   "setup_slack_ns": 8.644
+  },
+  {
+   "period_ns": 54.0,
+   "setup_slack_ns": 0.644
+  },
+  {
+   "period_ns": 52.0,
+   "setup_slack_ns": -0.957
+  }
+ ],
+ "project": "moe_unit",
+ "requirements": {
+  "covered": 10,
+  "failing": 0,
+  "total": 10,
+  "unverified": 0,
+  "unverified_must": 0
+ },
+ "stages": {
+  "check": {
+   "metrics": {
+    "errors": 0,
+    "warnings": 0
+   },
+   "status": "pass",
+   "wall_s": 0
+  },
+  "gds": {
+   "metrics": {
+    "gds_bytes": 9830404
+   },
+   "status": "pass",
+   "wall_s": 4
+  },
+  "pnr": {
+   "metrics": {
+    "die_area_um2": 318196.0,
+    "instance_count": 19461,
+    "route_drc_errors": 0,
+    "utilization": 0.601764
+   },
+   "status": "pass",
+   "wall_s": 257
+  },
+  "signoff": {
+   "metrics": {
+    "antenna_violations": 0,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "xor_differences": 0
+   },
+   "status": "pass",
+   "wall_s": 605
+  },
+  "sim": {
+   "metrics": {
+    "tests_failed": 0,
+    "tests_run": 9
+   },
+   "status": "pass",
+   "wall_s": 159
+  },
+  "sta": {
+   "metrics": {
+    "hold_slack_ns": 0.256349948524508,
+    "max_cap_violations": 10,
+    "max_slew_violations": 275,
+    "power_total_w": 0.07552188634872437,
+    "setup_slack_ns": 0.6435492321197744,
+    "setup_tns_ns": 0.0
+   },
+   "status": "pass",
+   "wall_s": 49
+  },
+  "synth": {
+   "metrics": {
+    "area_um2": 146751.3152,
+    "cell_count": 6032
+   },
+   "status": "pass",
+   "wall_s": 22
+  }
+ },
+ "verdict_ok": true,
+ "verdict_reasons": [],
+ "worst_setup_path": {
+  "corner": "max_ss_125C_4v50",
+  "end": "_10913_",
+  "end_kind": "rising edge-triggered flip-flop clocked by clk",
+  "hold_fix_delay_cells": 0,
+  "start": "vr_idx[0]",
+  "start_kind": "input port clocked by clk"
+ }
+}

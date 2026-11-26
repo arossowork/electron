@@ -22,7 +22,7 @@ requirements:
      text: "The routed gate-level netlist behaves like the RTL under the same testbench (all tapes)",
      acceptance: "the gate-level run of the testbench prints PASS"}
   - {id: R8, priority: must, verification: limit,
-     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 40 ns is a placeholder, not a product target and not a measured closing point",
+     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 54 ns is the measured closing point on gf180mcuD (52 ns fails with -0.96 ns setup slack); sky130A closes at 38 ns (34 fails with -2.11 ns). It is not a product target and carries no margin",
      acceptance: "static timing analysis of the routed design, worst over all corners"}
   - {id: R9, priority: must, verification: limit,
      text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
