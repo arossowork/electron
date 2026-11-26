@@ -121,7 +121,33 @@ formal:
     verifies: [R21]
 ```
 
-`equiv: true` is the same as `equiv: {}`. The stage `equiv` runs after `signoff` (it needs the final netlist). It passes only when every listed netlist is proved equal to the RTL. A netlist that differs, or that the check cannot decide, fails the stage; the verdict says `equiv failed` for the first and `equiv inconclusive` for the second. A requirement linked to `equiv` is verified only by a proof: a difference makes it FAIL, an inconclusive result leaves it UNVERIFIED. What the check proves and what it does not: `docs/chip-flow.md`, "Equivalence check".
+```yaml
+formal:
+  tasks:                          # SymbiYosys properties on the RTL (stage `formal`)
+    - name: uart_frame_prove      # unique, [A-Za-z_][A-Za-z0-9_.-]*
+      mode: prove                 # prove (default): bounded check plus induction. bmc: bounded check. cover: reach every cover.
+      depth: 12                   # steps; default 20
+      files: [formal/props.sv]    # more files, read after `sources` (a wrapper with the properties); default none
+      top: uart_tx                # the module to check; default: the chip top
+      parameters: {CLKS_PER_BIT: 5}   # chparam on `top`, integers only
+      timeout_s: 600              # default: the tool timeout of the flow
+      verifies: [R22]
+```
+
+The properties are in the RTL under `` `ifdef FORMAL `` (the stage reads the files with Yosys `-formal`, which defines `FORMAL`; synthesis and simulation never define it) or in a file named in `files`. `equiv: true` is the same as `equiv: {}`.
+
+Status of a task and what it means for a requirement:
+
+| status | when | verifies a requirement |
+|---|---|---|
+| `proved` | `mode: prove` and the induction converged: true for every depth | yes |
+| `bounded` | `mode: bmc` and no violation up to `depth` | yes (the project asked for a bounded claim) |
+| `covered` | `mode: cover` and every cover statement is reachable | yes |
+| `failed` | a counterexample (a `.vcd` trace is in the artifacts), or a cover not reached | FAIL |
+| `unverified` | UNKNOWN or a timeout; a `prove` task whose induction did not converge (it ran a bounded check, which is not the claim) | stays UNVERIFIED |
+| `error` | `sby` broke | stage `error` |
+
+The stage `formal` runs after `sim` and before `fpga`; it needs only the RTL. Metrics: `tasks.<name>.{status, passed, mode, depth, detail}`, `tasks_run`, `tasks_failed`, `tasks_unverified`. The verdict says `formal inconclusive` when no task failed but one is unverified. Every file in `files` counts for the project hash. The engine is `smtbmc yices` (the only SMT solver of the image that sby can use; boolector, z3 and bitwuzla are missing). The stage `equiv` runs after `signoff` (it needs the final netlist). It passes only when every listed netlist is proved equal to the RTL. A netlist that differs, or that the check cannot decide, fails the stage; the verdict says `equiv failed` for the first and `equiv inconclusive` for the second. A requirement linked to `equiv` is verified only by a proof: a difference makes it FAIL, an inconclusive result leaves it UNVERIFIED. What the check proves and what it does not: `docs/chip-flow.md`, "Equivalence check".
 
 Metrics: `netlists.<synth|final>.{status, passed, detail, points, unproven}` (`status` is `proved`, `failed`, `unverified` or `error`; `passed` is true, false or null), `netlists_compared`, `mismatches`, `unverified`.
 

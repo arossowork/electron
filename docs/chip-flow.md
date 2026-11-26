@@ -98,6 +98,55 @@ Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip
 
 Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
 
+## Optional stage: formal properties (`formal`)
+
+A project with `formal.tasks` (`docs/chip-yaml.md`) gets a stage that runs SymbiYosys (`sby -f -d <dir> <task>.sby`) once per task, on the RTL only. For each task the stage writes `build/<pdk>/formal/<task>/<task>.sby` (the `read_verilog -formal -sv` lines, the `chparam` lines and `prep -top`), runs it, and keeps the log and the counterexample traces. The engine is `smtbmc yices`.
+
+The result of a task comes from the exit code of `sby` (PASS 0, FAIL 2, UNKNOWN 4, TIMEOUT 8, ERROR 16) and its log. A zero exit without the PASS line (and, for `prove`, the proof line) in the log is an `error`, not a pass. Three results stay apart:
+
+- `proved`: `mode: prove`, the base case holds to `depth` and the induction step holds. True for every cycle.
+- `bounded`: `mode: bmc`. No violation in the first `depth` steps. A claim about those steps, not a proof, and only asked for when the project names `mode: bmc`.
+- `unverified`: a `prove` task where the base case passed but the induction step failed (sby says UNKNOWN), or a timeout. The stage fails and the message says "bounded to depth N, but the induction did not converge: not a proof". It is never reported as `bounded` or `proved`. A requirement that depends on it is UNVERIFIED.
+
+Cover tasks (`mode: cover`) show that the properties are not vacuous: they must reach a state where the property has something to say (a whole frame sent, the counter at 16).
+
+### The properties of the examples
+
+`uart_tx` (in `rtl/uart_tx.v`, under `` `ifdef FORMAL ``). The frame is specified by what the pins do, with a shadow model that counts cycles from the accepted start pulse and keeps the byte it latched: `busy` is high for exactly `10 * CLKS_PER_BIT` cycles; `tx` is 0 for the start bit, then the 8 data bits least significant first, then 1 for the stop bit; `tx` is 1 when idle; after a reset the transmitter is idle; a start pulse while busy is ignored (the shadow model only latches a byte when it is idle). Relations between the state, the counters and the shift register (the invariants) make the induction go through. Tasks: `uart_frame_prove` (induction at the real `CLKS_PER_BIT` 434, depth 12: converges, about 2 s), `uart_frame_bmc` (`CLKS_PER_BIT` 5, depth 90: two frames, about 15 s) and `uart_frame_cover` (a whole frame is reachable).
+
+`counter8` (in `formal/counter8_props.sv`, a wrapper around the unchanged RTL, so it shows the `files` and `top` keys). After a reset the count is 0 (reset wins over enable); without enable it holds; with enable it counts up by one; from 255 it wraps to 0. Proved by induction at depth 4 in about 1 s. `counter8_reach` covers the count reaching 16.
+
+Evidence that the properties are not vacuous: broken copies of the RTL (the real tools, `chip/tests/test_icflow_formal_slow.py`):
+
+| example | change to the RTL | result |
+|---|---|---|
+| `counter8` | counts by 2 instead of 1 | `counter8_props` failed |
+| `counter8` | enable wins over reset | `counter8_props` failed |
+| `counter8` | counts even without enable | `counter8_props` failed |
+| `uart_tx` | the next data bit comes from `shreg[2]` | `uart_frame_bmc` failed; `uart_frame_prove` unverified (the base case to depth 12 cannot see a fault 40 cycles into the frame, and the induction step fails: not a proof) |
+| `uart_tx` | a frame ends one bit early | same as above |
+| `uart_tx` | a start pulse with data 0x55 is ignored | `uart_frame_prove` and `uart_frame_bmc` failed |
+
+The `uart_tx` rows show why both task kinds are in the example: a deliberately shallow `prove` task is never taken for a pass, and the `bmc` task finds the fault.
+
+### riscv-formal for `rv32i_core`: evaluated, not implemented
+
+[riscv-formal](https://github.com/YosysHQ/riscv-formal) checks a core through the RVFI trace port. I read its documentation and the configurations of its example cores (`nerv`, `picorv32`; the repository was cloned into an empty directory outside the package and nothing from it was run). What it needs, and why it does not fit here:
+
+1. **An RVFI port on the core.** About 25 output signals per retired instruction: `rvfi_valid`, `order`, `insn`, `trap`, `halt`, `intr`, `mode`, `ixl`, `rs1_addr`, `rs2_addr`, `rs1_rdata`, `rs2_rdata`, `rd_addr`, `rd_wdata`, `pc_rdata`, `pc_wdata`, `mem_addr`, `mem_rmask`, `mem_wmask`, `mem_rdata`, `mem_wdata`. `rv32i_core` is multi-cycle (FETCH, EXEC, MEM), so the operands and the memory result must be held until the retire cycle. This is an RTL change under `` `ifdef RISCV_FORMAL `` (an estimate: 100 to 150 lines) plus a wrapper `wrapper.sv` that drives the valid/ready bus with free inputs and the protocol assumptions of `README.md`.
+2. **A `checks.cfg`** (`isa rv32i`, a `[depth]` table, `solver yices`) and the repository script `checks/genchecks.py`, which writes one `.sby` job per check: one `insn_*` check per instruction (37 for RV32I), and `reg`, `pc_fwd`, `pc_bwd`, `causal`, `unique`, `liveness`, `ill` and `cover`. That is on the order of 100 jobs. The depth in the example configs is 10 to 30 steps (`nerv` insn 10, `picorv32` insn 20).
+3. **Deviations to write down.** The core traps and stops (no `mtvec`, no CSRs), `fence` is a no-op, a branch target with bit 1 set traps. riscv-formal's `ill` and trap rules would have to be matched or waived one by one, with a reason.
+4. **A solver.** riscv-formal's default is Boolector. The pinned image has no Boolector, Z3 or Bitwuzla; sby can use `yices` (`smtbmc`) or the `abc bmc3` engine.
+
+Time, measured on one point: a bounded check of `rv32i_core` with a small property set (the trap is sticky, the bus is stable while valid and not ready, `mem_addr` is word aligned), written by hand with free bus inputs, `smtbmc yices`, no riscv-formal, on a machine at load 12 to 30. Step 7 started after 2.5 minutes, step 8 after 6.3 minutes, step 10 after 6.9 minutes, and the solver had not finished step 10 a minute later, when I stopped it (about 9 minutes in). The time per step jumps from seconds to minutes. The core has about 1000 flip-flops, most of them the register file. That is one property set at a depth that is half of what an `insn_*` check needs. riscv-formal needs about 100 such jobs, each at depth 10 to 25, so on this image the run time is hours to days (an extrapolation, not a measurement), against a limit of 40 minutes per command and one container at a time. Boolector is much faster on this kind of bit-vector problem; I did not measure it because it is not in the image.
+
+So it is not implemented. The plan, in order:
+
+1. Add the RVFI port and `wrapper.sv` to the example under `` `ifdef RISCV_FORMAL `` (no change to the synthesized design).
+2. Run one `insn_addi` job and one `reg` job and record the time with `yices` and with `abc bmc3`. If one job needs more than about 20 minutes, stop here.
+3. Add Boolector (or Bitwuzla) to the pinned image, with a new image digest, and repeat step 2. This is a change to the whole flow, so it is a decision for the project, not a part of this task.
+4. Add a key `formal.riscv_formal: {config: formal/checks.cfg, solver: ..., timeout_s: ...}`. The stage runs `genchecks.py` from a pinned, reviewed copy of the repository in the project, runs the jobs one after the other, and records each check as a row of the formal metrics, so that each `insn_*` can be linked to a requirement. All of its results are bounded (BMC to the configured depth): `bounded`, never `proved`, and a timeout is `unverified`.
+
 ## Optional stage: equivalence check (`equiv`)
 
 A project with `formal.equiv` (`docs/chip-yaml.md`) gets a stage that proves the netlists equal to the RTL with Yosys. It runs after `signoff`, because it needs the netlist after place and route. It checks two netlists: the one Yosys wrote (`synth`) and the final one from OpenROAD (`final`). For `final`, two proofs are chained: RTL equals `synth`, and `synth` equals `final`. Equal in both means equal end to end. (After place and route the net names change, but the instance names of the flip-flops stay, so the second proof can pair them. The RTL has no instance names, so the first proof pairs by register name.)

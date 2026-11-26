@@ -22,3 +22,6 @@ requirements:
   - {id: R21, priority: should,
      text: "The synthesized netlist and the netlist after place and route are logically equal to the RTL",
      acceptance: "the equiv stage proves both netlists equal to the RTL (flip-flop correspondence plus a SAT proof of the logic)"}
+  - {id: R22, priority: should,
+     text: "The counter resets to 0 (reset wins over enable), holds without enable, counts up by one with enable and wraps from 255 to 0",
+     acceptance: "the formal task counter8_props proves the four properties by induction"}

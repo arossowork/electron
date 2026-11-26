@@ -71,7 +71,7 @@ def test_example_asks_for_the_stage_and_a_plain_project_does_not(example):
     asked, issues = check_project(example(optional=True))
     assert [i for i in issues if i.severity == "error"] == []
     assert asked.fpga.device == "25k" and asked.fpga.pins["count[3]"] == FpgaPin("A8", "LVCMOS33")
-    assert active_stages(asked).index("fpga") == active_stages(asked).index("sim") + 1
+    assert active_stages(asked).index("sim") < active_stages(asked).index("fpga") < active_stages(asked).index("synth")
 
 
 @pytest.mark.parametrize("edit,where", [
@@ -101,7 +101,7 @@ def test_constraint_file_must_exist_and_counts_for_the_hash(example):
     (p / "fpga").mkdir()
     (p / "fpga/pins.lpf").write_text("LOCATE COMP \"clk\" SITE \"P6\";\n")
     project, issues = check_project(p)
-    assert [i for i in issues if i.severity == "error"] == [] and project.extra_files == ("fpga/pins.lpf",)
+    assert [i for i in issues if i.severity == "error"] == [] and "fpga/pins.lpf" in project.extra_files
     before = project_hash(project)
     (p / "fpga/pins.lpf").write_text("LOCATE COMP \"clk\" SITE \"P7\";\n")
     assert project_hash(check_project(p)[0]) != before

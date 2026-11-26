@@ -43,3 +43,7 @@ fpga:
 # Optional stage: the RTL against the synthesized and the placed netlist (docs/chip-flow.md, "Equivalence check").
 formal:
   equiv: {netlists: [synth, final], verifies: [R21]}
+  tasks:
+    - {name: uart_frame_prove, mode: prove, depth: 12, verifies: [R22]}
+    - {name: uart_frame_bmc, mode: bmc, depth: 90, parameters: {CLKS_PER_BIT: 5}}
+    - {name: uart_frame_cover, mode: cover, depth: 60, parameters: {CLKS_PER_BIT: 4}}

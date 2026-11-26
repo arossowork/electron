@@ -41,3 +41,6 @@ fpga:
 # Optional stage: the RTL against the synthesized and the placed netlist (docs/chip-flow.md, "Equivalence check").
 formal:
   equiv: {netlists: [synth, final], verifies: [R21]}
+  tasks:
+    - {name: counter8_props, mode: prove, depth: 4, files: [formal/counter8_props.sv], top: counter8_props, verifies: [R22]}
+    - {name: counter8_reach, mode: cover, depth: 25, files: [formal/counter8_props.sv], top: counter8_props}

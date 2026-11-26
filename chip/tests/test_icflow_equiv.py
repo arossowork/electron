@@ -321,4 +321,4 @@ def test_a_project_without_formal_has_no_equiv_stage(example):
     project, _ = check_project(example("uart_tx"))
     assert "equiv" not in active_stages(project)
     asked, _ = check_project(example("counter8", optional=True))
-    assert "equiv" in active_stages(asked) and "formal" not in active_stages(asked)
+    assert "equiv" in active_stages(asked)
