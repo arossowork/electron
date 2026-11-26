@@ -54,7 +54,7 @@ module moe_tile (
     wire        io  = (mem_addr[31:28] == 4'h4) & ~mem_instr;
     wire        wr  = |mem_wstrb;
     wire [5:0]  off = mem_addr[7:2];
-    wire        pk  = io & ~wr & (off[5:2] == 4'h4);                         // 0x40..0x4F: peek of the fast memory
+    wire        pk  = io & ~wr & (off[5:3] == 3'b010);                       // 0x40..0x5F: peek of the fast memory
 
     wire        rx_pending, tx_busy, unit_busy, sm_busy;
 
@@ -126,7 +126,7 @@ module moe_tile (
 
     moe_tile_fmem u_fmem (
         .clk(clk), .we(fm_we), .waddr(fm_waddr), .wdata(fm_wdata), .raddr(wm_addr), .rdata(wm_data),
-        .pk_slot(mem_addr[3]), .pk_word(mem_addr[2]), .pk_data(pk_data)
+        .pk_slot(mem_addr[4]), .pk_word(mem_addr[3:2]), .pk_data(pk_data)
     );
 
     // ------------------------------------------------------------------ compute unit

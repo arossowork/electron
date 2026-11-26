@@ -1,9 +1,13 @@
 # Firmware of the moe-tile controller (docs/moe-tile.md section 6). RV32I, no stack, no data memory: state lives in
 # registers, I/O is memory-mapped (the base of the MMIO block is in s0).
 #
+# The precision belongs to the record (note 3.2, 4.3 decision A): CONFIG reads the 4 index words, a miss loads exactly the
+# record n (2 + 32 b words from its own offset), and the unit's precision comes from word 0 of the loaded slot.
 # Registers:   s0 MMIO base          s1 tag of slot 0 (-1: invalid)      s2 tag of slot 1 (-1: invalid)
-#              s3 mru (slot used last)   s4 p = b/4 (0: 2 bits, 1: 4 bits, 2: 8 bits)
-#              s5 MATVEC W1 command word without sh and base   s6 the same for W2   s7 offset of W2 in a record
+#              s3 mru (slot used last)
+#              s4 index summary, field n = bits [8n+7:8n]: [3:0] P_n = sum over the records i < n of (1 << pc_i), [5:4] pc_n
+#                 (the offset of record n is 2 n + 64 P_n, its length is 2 + (64 << pc_n): no multiplier)
+#              s5 MATVEC W1 command word without sh, base and prec   s6 the same for W2
 #              a0 header byte 1, a1 header byte 2, a2 n (local record index), a3 slot, a4 1 on a cache hit
 # Several MMIO accesses wait on purpose (the core is held by the bus): RX_HDR until a message is pending, CMD while the
 # unit is busy, TX_GO until the unit is idle, POP until the reply is sent, SM_GO and SM_WAIT while the loader runs.
@@ -17,7 +21,7 @@
         .equ SM_GO,    0x1c
         .equ SM_WAIT,  0x20
         .equ EVT,      0x24
-        .equ PEEK,     0x40
+        .equ PEEK,     0x40             # word k of slot s: PEEK + 16 s + 4 k, k = 0..3
         # CMD word: op[2:0] a[5:3] d[8:6] n[12:9] sh[17:13] imm[27:18] prec[29:28] g[30]
         .equ C_W1,     (0 | (0 << 3) | (1 << 6) | (7 << 9) | (1 << 30))      # MATVEC a=0 d=1 R=8 G=2
         .equ C_W2,     (0 | (1 << 3) | (2 << 6) | (15 << 9))                 # MATVEC a=1 d=2 R=16 G=1
@@ -30,8 +34,9 @@ _start:
         li    s1, -1                    # both slots invalid, mru = 0 (CONFIG does the same later)
         li    s2, -1
         li    s3, 0
-        li    a0, 8                     # 8 bits until the first CONFIG
-        jal   ra, cfg
+        li    s4, 0                     # empty index until the first CONFIG
+        li    s5, C_W1
+        li    s6, C_W2
 
 main:
         lw    t0, RX_HDR(s0)            # waits until a message is pending
@@ -62,26 +67,34 @@ do_act:
 act_ev:
         sw    t3, EVT(s0)
         lw    zero, SM_WAIT(s0)         # the load of a miss has finished
-        slli  t3, a3, 3
+        slli  t3, a3, 4
         add   t3, t3, s0
-        lw    t4, PEEK(t3)              # sh1 of the slot
-        lw    t5, PEEK+4(t3)            # sh2
+        lw    t4, PEEK(t3)              # word 0 of the slot: sh1 | pc << 5
+        lw    t5, PEEK+4(t3)            # word 1: sh2
+        andi  t0, t4, 31                # sh1
+        srli  t4, t4, 5
+        andi  t4, t4, 3                 # pc of the record that sits in the slot (cmd_prec: 0, 1, 2 = 2, 4, 8 bits)
+        slli  t1, t4, 28                # prec field of the command words
         slli  t6, a3, 8
         slli  t3, a3, 1
         add   t6, t6, t3
         addi  t6, t6, 2                 # base of W1 = slot*258 + 2
-        slli  t4, t4, 13
+        slli  t0, t0, 13
         slli  t3, t6, 18
-        or    t4, t4, t3
-        or    t4, t4, s5
-        sw    t4, CMD(s0)               # MATVEC W1: xn (register 0) -> hidden (register 1)
+        or    t0, t0, t3
+        or    t0, t0, s5
+        or    t0, t0, t1
+        sw    t0, CMD(s0)               # MATVEC W1: xn (register 0) -> hidden (register 1)
         li    t3, C_LUT
         sw    t3, CMD(s0)               # SILU on the 8 hidden elements, in place
-        add   t6, t6, s7                # base of W2 = base of W1 + 16 b
+        li    t2, 32
+        sll   t2, t2, t4                # 16 b = 32 << pc
+        add   t6, t6, t2                # base of W2 = base of W1 + 16 b
         slli  t5, t5, 13
         slli  t6, t6, 18
         or    t5, t5, t6
         or    t5, t5, s6
+        or    t5, t5, t1
         sw    t5, CMD(s0)               # MATVEC W2: hidden -> y (register 2)
         li    t3, 4                     # RES
         sw    t3, TX_GO(s0)
@@ -97,26 +110,39 @@ do_pf:
         j     done
 
 # ------------------------------------------------------------------------------------------------------- CONFIG
-do_config:
-        jal   ra, cfg
+do_config:                              # the payload byte is reserved (0); reads the index table of the slow memory
+        li    t3, 0x40FFC               # 4 words from 0x0FFC into slot 0 (words 0..3), which CONFIG empties anyway
+        sw    t3, SM_GO(s0)
+        li    s1, -1                    # both slots invalid, mru = 0
+        li    s2, -1
+        li    s3, 0
+        lw    zero, SM_WAIT(s0)         # the load has finished
+        lw    t0, PEEK(s0)              # pc of the records 0 .. 3
+        lw    t1, PEEK+4(s0)
+        lw    t2, PEEK+8(s0)
+        lw    t3, PEEK+12(s0)
+        li    t4, 1
+        sll   t5, t4, t0                # P_1 = 1 << pc_0
+        slli  s4, t0, 4                 # field 0 = pc_0 << 4 (P_0 = 0)
+        slli  t6, t1, 4
+        or    t6, t6, t5                # field 1 = P_1 | pc_1 << 4
+        slli  t6, t6, 8
+        or    s4, s4, t6
+        sll   t6, t4, t1
+        add   t5, t5, t6                # P_2 = P_1 + (1 << pc_1)
+        slli  t6, t2, 4
+        or    t6, t6, t5
+        slli  t6, t6, 16
+        or    s4, s4, t6
+        sll   t6, t4, t2
+        add   t5, t5, t6                # P_3 = P_2 + (1 << pc_2)
+        slli  t6, t3, 4
+        or    t6, t6, t5
+        slli  t6, t6, 24
+        or    s4, s4, t6
         li    t3, 7                     # ACK
         sw    t3, TX_GO(s0)
         j     done
-
-# a0 = b (2, 4 or 8): set the precision, clear the valid bits and mru.
-cfg:
-        srli  s4, a0, 2
-        li    s1, -1
-        li    s2, -1
-        li    s3, 0
-        slli  t3, s4, 28
-        li    t4, C_W1
-        or    s5, t3, t4
-        li    t4, C_W2
-        or    s6, t3, t4
-        li    s7, 32
-        sll   s7, s7, s4
-        ret
 
 # ------------------------------------------------------------------------------------------------------- EMBED
 do_embed:                               # a0 = token id: load the 16-byte row at 0x1000 + 16 token into register 3
@@ -149,19 +175,23 @@ lk_set: mv    s3, a3
         mv    s1, a2
         j     lk_load
 lk_t1:  mv    s2, a2
-lk_load:                                # address n*(2+32b) = (n << 1) + (n << (6+p)), words 2 + (64 << p), slot
-        slli  t3, a2, 1
-        addi  t4, s4, 6
-        sll   t4, a2, t4
-        add   t3, t3, t4
-        li    t4, 64
-        sll   t4, t4, s4
-        addi  t4, t4, 2
-        slli  t4, t4, 16
-        or    t3, t3, t4
-        slli  t4, a3, 25
-        or    t3, t3, t4
-        sw    t3, SM_GO(s0)
+lk_load:                                # record n: address 2 n + 64 P_n, length 2 + (64 << pc_n), into slot a3
+        slli  t3, a2, 3
+        srl   t3, s4, t3                # field n of the index summary in bits [7:0]
+        andi  t4, t3, 15                # P_n
+        srli  t3, t3, 4
+        andi  t3, t3, 3                 # pc_n
+        slli  t4, t4, 6
+        slli  t5, a2, 1
+        add   t4, t4, t5                # address
+        li    t5, 64
+        sll   t5, t5, t3
+        addi  t5, t5, 2                 # words
+        slli  t5, t5, 16
+        or    t4, t4, t5
+        slli  t5, a3, 25
+        or    t4, t4, t5
+        sw    t4, SM_GO(s0)
         li    a4, 0
         ret
 lk_hit0: li   a3, 0

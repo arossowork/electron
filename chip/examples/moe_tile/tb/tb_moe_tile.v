@@ -11,14 +11,20 @@
 //     come in order, with the header type, the echoed tag, the right byte count (`l` on the last byte only), the echoed
 //     layer and expert (or token) and the payload of the tape; d, v and l must not change until the byte moved;
 //   - event counters (evt_act_hit, evt_act_miss, evt_pf_load) compared with the tape at every reply and at the end;
+//   - the words read from the slow memory, counted on the wires (index table of CONFIG, records of ACT and PREFETCH, rows
+//     of EMBED, and the number of transactions), compared at the end with the totals line of the tape, which the
+//     generator takes from the golden cache simulator (`words_read` of the golden model, docs/moe-tile.md 4.3);
 //   - a watchdog: no progress for 20000 cycles, or more than 3 million cycles.
-// A CONFIG switches the slow-memory image to the one of its precision (+slow2=, +slow4=, +slow8=; +slow= for all that are
-// not given) after the tile has finished everything before it.
+// The slow-memory image is one of four banks (b2, b4, b8, mixed: the allocation of the records, note 4.3 decision A). A
+// CONFIG line of the tape names the bank served from that CONFIG on (byte 3, not sent: the CONFIG payload is reserved 0);
+// the switch happens after the tile has finished everything before it. Images: +slow_b2=, +slow_b4=, +slow_b8=,
+// +slow_mixed=, and +slow= for every bank that is not given.
 // All inputs change at the falling clock edge and all outputs are sampled there, so the same timing holds in zero-delay
 // gate-level simulation.
 //
 // Plusargs: +tape=<file>  +tapedir=<folder, default tiledata>   the message tape
-//           +slow=<file> +slow2=.. +slow4=.. +slow8=.. +imgdir=<folder, default +datadir=, default data>   slow-memory images of the tile
+//           +slow=<file> +slow_b2=.. +slow_b4=.. +slow_b8=.. +slow_mixed=.. +imgdir=<folder, default +datadir=, default data>
+//                     slow-memory images of the tile
 //           +gaps=1   random idle cycles in v (between bytes and between messages)
 //           +bp=1     random backpressure on tx_r
 //           +seed=<n> seed of the random streams (default 1)
@@ -27,7 +33,8 @@
 `timescale 1ns/1ps
 `define CYC ($time / 10)                           // number of falling edges so far: the cycle count
 module tb_moe_tile;
-    localparam MAXREC  = 128;
+    localparam MAXREC  = 256;
+    localparam NBANK   = 4;
     localparam IMG     = 4608;                  // words per slow-memory image (the largest is 0x1100)
     localparam STALL_LIMIT = 20000;
     localparam CYC_LIMIT   = 3000000;
@@ -56,10 +63,10 @@ module tb_moe_tile;
 
     // ------------------------------------------------------------------ files and options
     reg [351:0] tape [0:MAXREC-1];
-    reg [7:0]   img  [0:3*IMG-1];
-    reg [8*200-1:0] tapedir, tapefile, datadir, imgdir, f_slow, f_slow2, f_slow4, f_slow8, path;
+    reg [7:0]   img  [0:NBANK*IMG-1];
+    reg [8*200-1:0] tapedir, tapefile, datadir, imgdir, f_slow, f_slowb2, f_slowb4, f_slowb8, f_slowmx, path;
     integer nrec, gaps, bp, stat, seed, trace;
-    reg     have_slow, have2, have4, have8;
+    reg     have_slow, haveb2, haveb4, haveb8, havemx;
     integer i, k;
 
     function [7:0] tb;                               // byte k of tape record i
@@ -67,13 +74,6 @@ module tb_moe_tile;
         input integer ki;
         begin
             tb = tape[ri][351 - 8 * ki -: 8];
-        end
-    endfunction
-
-    function integer bank_of;                        // slow-memory image bank of a precision
-        input [7:0] b;
-        begin
-            bank_of = (b == 8'd2) ? 0 : (b == 8'd4) ? 1 : 2;
         end
     endfunction
 
@@ -116,6 +116,9 @@ module tb_moe_tile;
     integer rq_h, rq_t;
     integer sq_addr [0:MAXREC-1];
     integer sq_words [0:MAXREC-1];
+    integer sq_cls [0:MAXREC-1];                     // 0 index table (CONFIG), 1 record (ACT, PREFETCH), 2 embedding row (EMBED)
+    integer w_cls [0:2];                             // words read per class, counted on the wires
+    integer w_tx;                                    // transactions seen
     integer sq_h, sq_t;
     integer k_first [0:MAXREC-1];                    // cycle in which the first byte of message i moved
     integer k_reply [0:MAXREC-1];                    // cycle in which the last byte of its reply moved (-1: none)
@@ -165,6 +168,8 @@ module tb_moe_tile;
                     if (sq_h == sq_t) fail("a slow-memory transaction the tape does not expect");
                     if (sm_a != sq_addr[sq_h]) fail_i("slow-memory address", sm_a, sq_addr[sq_h]);
                     if (sm_n != sq_words[sq_h]) fail_i("slow-memory words", sm_n, sq_words[sq_h]);
+                    w_cls[sq_cls[sq_h]] = w_cls[sq_cls[sq_h]] + sm_n;
+                    w_tx = w_tx + 1;
                     sq_h = sq_h + 1;
                     smc = 0;
                 end
@@ -277,8 +282,8 @@ module tb_moe_tile;
         input integer ri;
         begin
             typ = tb(ri, 0);
-            if (typ == 3) begin                      // CONFIG: the slow-memory image of its precision from now on
-                bk = bank_of(tb(ri, 2));
+            if (typ == 3) begin                      // CONFIG: the slow-memory image named by the tape from now on
+                bk = tb(ri, 3);
                 if (bk != cur_bank) begin
                     wait_idle;
                     cur_bank = bk;
@@ -290,6 +295,7 @@ module tb_moe_tile;
             if (tb(ri, 39) != 0) begin
                 sq_addr[sq_t] = {tb(ri, 40), tb(ri, 41)};
                 sq_words[sq_t] = {tb(ri, 42), tb(ri, 43)};
+                sq_cls[sq_t] = (typ == 3) ? 0 : (typ == 5) ? 2 : 1;
                 sq_t = sq_t + 1;
             end
             nb = (typ == 1) ? 19 : (typ == 2) ? 3 : 2;
@@ -309,10 +315,11 @@ module tb_moe_tile;
     integer last_msg_done;
     initial begin
         last_prog = 0; errors = 0; rq_h = 0; rq_t = 0; sq_h = 0; sq_t = 0;
+        w_cls[0] = 0; w_cls[1] = 0; w_cls[2] = 0; w_tx = 0;
         n_hit = 0; n_miss = 0; n_pf = 0; smc = 0; m_idx = 0; p_v = 0; p_moved = 0; p_d = 0; p_l = 0; cur_bank = 0;
         sm_a = 0; sm_base = 0;
         for (i = 0; i < MAXREC; i = i + 1) tape[i] = 352'd0;
-        for (i = 0; i < 3 * IMG; i = i + 1) img[i] = 8'd0;
+        for (i = 0; i < NBANK * IMG; i = i + 1) img[i] = 8'd0;
         if (!$value$plusargs("tapedir=%s", tapedir)) tapedir = "tiledata";
         if (!$value$plusargs("datadir=%s", datadir)) datadir = "data";
         if (!$value$plusargs("imgdir=%s", imgdir)) imgdir = datadir;
@@ -325,19 +332,22 @@ module tb_moe_tile;
         rnd_gap = 32'h1badc0de ^ seed;
         rnd_bp  = 32'h2545f491 ^ (seed * 7);
         have_slow = $value$plusargs("slow=%s", f_slow);
-        have2 = $value$plusargs("slow2=%s", f_slow2);
-        have4 = $value$plusargs("slow4=%s", f_slow4);
-        have8 = $value$plusargs("slow8=%s", f_slow8);
-        if (!have_slow && !(have2 && have4 && have8)) begin $display("FAIL no +slow=<file>"); $finish; end
-        if (have2 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, have2 ? f_slow2 : f_slow); $readmemh(path, img, 0 * IMG, 1 * IMG - 1); end
-        if (have4 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, have4 ? f_slow4 : f_slow); $readmemh(path, img, 1 * IMG, 2 * IMG - 1); end
-        if (have8 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, have8 ? f_slow8 : f_slow); $readmemh(path, img, 2 * IMG, 3 * IMG - 1); end
+        haveb2 = $value$plusargs("slow_b2=%s", f_slowb2);
+        haveb4 = $value$plusargs("slow_b4=%s", f_slowb4);
+        haveb8 = $value$plusargs("slow_b8=%s", f_slowb8);
+        havemx = $value$plusargs("slow_mixed=%s", f_slowmx);
+        if (!have_slow && !(haveb2 && haveb4 && haveb8 && havemx)) begin $display("FAIL no +slow=<file>"); $finish; end
+        if (haveb2 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, haveb2 ? f_slowb2 : f_slow); $readmemh(path, img, 0 * IMG, 1 * IMG - 1); end
+        if (haveb4 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, haveb4 ? f_slowb4 : f_slow); $readmemh(path, img, 1 * IMG, 2 * IMG - 1); end
+        if (haveb8 || have_slow) begin $sformat(path, "%0s/%0s", imgdir, haveb8 ? f_slowb8 : f_slow); $readmemh(path, img, 2 * IMG, 3 * IMG - 1); end
+        if (havemx || have_slow) begin $sformat(path, "%0s/%0s", imgdir, havemx ? f_slowmx : f_slow); $readmemh(path, img, 3 * IMG, 4 * IMG - 1); end
         $sformat(path, "%0s/%0s", tapedir, tapefile);
         $readmemh(path, tape);
         nrec = 0;
         while (nrec < MAXREC && tb(nrec, 0) != 8'd0) nrec = nrec + 1;
         if (nrec == 0) begin $display("FAIL empty tape"); $finish; end
-        if (tb(0, 0) == 8'd3) cur_bank = bank_of(tb(0, 2));
+        if (nrec == MAXREC) begin $display("FAIL tape without the totals line (type 0) or longer than %0d lines", MAXREC - 1); $finish; end
+        if (tb(0, 0) == 8'd3) cur_bank = tb(0, 3);
 
         rst_n = 1'b0;
         repeat (6) @(negedge clk);
@@ -360,6 +370,11 @@ module tb_moe_tile;
         if (n_hit != tb(nrec - 1, 36)) fail_i("evt_act_hit total", n_hit, tb(nrec - 1, 36));
         if (n_miss != tb(nrec - 1, 37)) fail_i("evt_act_miss total", n_miss, tb(nrec - 1, 37));
         if (n_pf != tb(nrec - 1, 38)) fail_i("evt_pf_load total", n_pf, tb(nrec - 1, 38));
+        // the totals line (type 0) after the last message: words read from the slow memory, per class, golden
+        if (w_cls[0] != {tb(nrec, 4), tb(nrec, 5)}) fail_i("words of the index table read", w_cls[0], {tb(nrec, 4), tb(nrec, 5)});
+        if (w_cls[1] != {tb(nrec, 6), tb(nrec, 7)}) fail_i("words of records read", w_cls[1], {tb(nrec, 6), tb(nrec, 7)});
+        if (w_cls[2] != {tb(nrec, 8), tb(nrec, 9)}) fail_i("words of embedding rows read", w_cls[2], {tb(nrec, 8), tb(nrec, 9)});
+        if (w_tx != {tb(nrec, 10), tb(nrec, 11)}) fail_i("slow-memory transactions", w_tx, {tb(nrec, 10), tb(nrec, 11)});
         if (stat) begin
             for (i = 0; i < nrec; i = i + 1)
                 $display("STAT %0d type %0d hit %0d miss %0d pf %0d words %0d reply_cycles %0d occupancy %0d", i, tb(i, 0),
@@ -367,6 +382,8 @@ module tb_moe_tile;
                          tb(i, 38) - (i ? tb(i - 1, 38) : 0), {tb(i, 42), tb(i, 43)} * tb(i, 39),
                          (k_reply[i] >= 0) ? k_reply[i] - k_first[i] + 1 : -1,
                          (i + 1 < nrec) ? k_first[i + 1] - k_first[i] : -1);
+            $display("STAT words_read %0d index %0d records %0d embed %0d transactions %0d", w_cls[0] + w_cls[1] + w_cls[2], w_cls[0],
+                     w_cls[1], w_cls[2], w_tx);
             $display("STAT cycles %0d", `CYC);
         end
         $display("PASS");

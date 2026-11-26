@@ -17,227 +17,299 @@ tests:
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b2_t0.hex", "imgdir={project}/tiledata", "slow=slow_dir_b2_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
   - name: rtl_dir_b2_t1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b2_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_b2_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
   - name: rtl_dir_b4_t0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b4_t0.hex", "imgdir={project}/tiledata", "slow=slow_dir_b4_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
   - name: rtl_dir_b4_t1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b4_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_b4_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
   - name: rtl_dir_b8_t0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b8_t0.hex", "imgdir={project}/tiledata", "slow=slow_dir_b8_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
   - name: rtl_dir_b8_t1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b8_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_b8_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R3, R4, R5, R6, R7]
-  - name: rtl_dirprec_t0
+  - name: rtl_dir_mixed_t0
     bench: tb/tb_moe_tile.v
     level: rtl
-    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dirprec_t0.hex", "imgdir={project}/tiledata", "slow2=slow_dir_b2_t0.hex", "slow4=slow_dir_b4_t0.hex", "slow8=slow_dir_b8_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
-    verifies: [R1, R2, R4, R5, R6, R7]
-  - name: rtl_dirprec_t1
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_mixed_t0.hex", "imgdir={project}/tiledata", "slow=slow_dir_mixed_t0.hex", "gaps=1", "seed=7"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R3, R4, R5, R6, R7, R11]
+  - name: rtl_dir_mixed_t1
     bench: tb/tb_moe_tile.v
     level: rtl
-    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dirprec_t1.hex", "imgdir={project}/tiledata", "slow2=slow_dir_b2_t1.hex", "slow4=slow_dir_b4_t1.hex", "slow8=slow_dir_b8_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
-    verifies: [R1, R2, R4, R5, R6, R7]
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_mixed_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_mixed_t1.hex", "bp=1", "seed=5"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R3, R4, R5, R6, R7, R11]
+  - name: rtl_dirmix_t0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dirmix_t0.hex", "imgdir={project}/tiledata", "slow=slow_dir_mixed_t0.hex"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R3, R4, R6, R7, R11]
+  - name: rtl_dirmix_t1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dirmix_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_mixed_t1.hex", "gaps=1", "bp=1", "seed=13"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R3, R4, R6, R7, R11]
+  - name: rtl_dircfg_t0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dircfg_t0.hex", "imgdir={project}/tiledata", "slow_b2=slow_dir_b2_t0.hex", "slow_b4=slow_dir_b4_t0.hex", "slow_b8=slow_dir_b8_t0.hex", "slow_mixed=slow_dir_mixed_t0.hex"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R5, R6, R7, R11]
+  - name: rtl_dircfg_t1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dircfg_t1.hex", "imgdir={project}/tiledata", "slow_b2=slow_dir_b2_t1.hex", "slow_b4=slow_dir_b4_t1.hex", "slow_b8=slow_dir_b8_t1.hex", "slow_mixed=slow_dir_mixed_t1.hex", "gaps=1", "bp=1", "seed=3"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R5, R6, R7, R11]
   - name: rtl_real_b2_u_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_uniform_pf1_t0.hex", "slow=slow_b2_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b2_u_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_uniform_pf1_t1.hex", "slow=slow_b2_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b2_u_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_uniform_pf0_t0.hex", "slow=slow_b2_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b2_u_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_uniform_pf0_t1.hex", "slow=slow_b2_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
   - name: rtl_real_b2_s_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_skewed_pf1_t0.hex", "slow=slow_b2_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b2_s_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_skewed_pf1_t1.hex", "slow=slow_b2_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b2_s_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_skewed_pf0_t0.hex", "slow=slow_b2_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b2_s_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_skewed_pf0_t1.hex", "slow=slow_b2_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
   - name: rtl_real_b4_u_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_uniform_pf1_t0.hex", "slow=slow_b4_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b4_u_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_uniform_pf1_t1.hex", "slow=slow_b4_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b4_u_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_uniform_pf0_t0.hex", "slow=slow_b4_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b4_u_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_uniform_pf0_t1.hex", "slow=slow_b4_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
   - name: rtl_real_b4_s_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_skewed_pf1_t0.hex", "slow=slow_b4_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b4_s_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_skewed_pf1_t1.hex", "slow=slow_b4_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b4_s_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_skewed_pf0_t0.hex", "slow=slow_b4_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b4_s_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_skewed_pf0_t1.hex", "slow=slow_b4_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
   - name: rtl_real_b8_u_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_uniform_pf1_t0.hex", "slow=slow_b8_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b8_u_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_uniform_pf1_t1.hex", "slow=slow_b8_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b8_u_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_uniform_pf0_t0.hex", "slow=slow_b8_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b8_u_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_uniform_pf0_t1.hex", "slow=slow_b8_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
   - name: rtl_real_b8_s_t0_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_skewed_pf1_t0.hex", "slow=slow_b8_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3, R5]
   - name: rtl_real_b8_s_t1_pf1
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_skewed_pf1_t1.hex", "slow=slow_b8_t1.hex", "gaps=1", "bp=1", "seed=3"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R3]
   - name: rtl_real_b8_s_t0_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_skewed_pf0_t0.hex", "slow=slow_b8_t0.hex", "gaps=1", "seed=7"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7, R5]
   - name: rtl_real_b8_s_t1_pf0
     bench: tb/tb_moe_tile.v
     level: rtl
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_skewed_pf0_t1.hex", "slow=slow_b8_t1.hex", "bp=1", "seed=11"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     verifies: [R1, R2, R4, R6, R7]
-  - name: gate_dir_b2_t1
+  - name: rtl_real_mixed_u_t0_pf1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_uniform_pf1_t0.hex", "slow=slow_mixed_t0.hex"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R3, R5, R11]
+  - name: rtl_real_mixed_u_t1_pf1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_uniform_pf1_t1.hex", "slow=slow_mixed_t1.hex", "gaps=1", "bp=1", "seed=3"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R3, R11]
+  - name: rtl_real_mixed_u_t0_pf0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_uniform_pf0_t0.hex", "slow=slow_mixed_t0.hex", "gaps=1", "seed=7"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R5, R11]
+  - name: rtl_real_mixed_u_t1_pf0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_uniform_pf0_t1.hex", "slow=slow_mixed_t1.hex", "bp=1", "seed=11"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R11]
+  - name: rtl_real_mixed_s_t0_pf1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_skewed_pf1_t0.hex", "slow=slow_mixed_t0.hex"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R3, R5, R11]
+  - name: rtl_real_mixed_s_t1_pf1
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_skewed_pf1_t1.hex", "slow=slow_mixed_t1.hex", "gaps=1", "bp=1", "seed=3"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R3, R11]
+  - name: rtl_real_mixed_s_t0_pf0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_skewed_pf0_t0.hex", "slow=slow_mixed_t0.hex", "gaps=1", "seed=7"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R5, R11]
+  - name: rtl_real_mixed_s_t1_pf0
+    bench: tb/tb_moe_tile.v
+    level: rtl
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_mixed_skewed_pf0_t1.hex", "slow=slow_mixed_t1.hex", "bp=1", "seed=11"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
+    verifies: [R1, R2, R4, R6, R7, R11]
+  - name: gate_dir_mixed_t1
     bench: tb/tb_moe_tile.v
     level: gate
-    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_b2_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_b2_t1.hex", "gaps=1", "bp=1", "seed=5"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dir_mixed_t1.hex", "imgdir={project}/tiledata", "slow=slow_dir_mixed_t1.hex", "gaps=1", "bp=1", "seed=5"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     timeout_s: 3000
     verifies: [R8]
-  - name: gate_dirprec_t0
+  - name: gate_dircfg_t0
     bench: tb/tb_moe_tile.v
     level: gate
-    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dirprec_t0.hex", "imgdir={project}/tiledata", "slow2=slow_dir_b2_t0.hex", "slow4=slow_dir_b4_t0.hex", "slow8=slow_dir_b8_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_dircfg_t0.hex", "imgdir={project}/tiledata", "slow_b2=slow_dir_b2_t0.hex", "slow_b4=slow_dir_b4_t0.hex", "slow_b8=slow_dir_b8_t0.hex", "slow_mixed=slow_dir_mixed_t0.hex"]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     timeout_s: 3000
     verifies: [R8]
   - name: gate_real_b8_s_t1_pf1
     bench: tb/tb_moe_tile.v
     level: gate
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b8_skewed_pf1_t1.hex", "slow=slow_b8_t1.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     timeout_s: 3000
     verifies: [R8]
   - name: gate_real_b4_u_t0_pf1
     bench: tb/tb_moe_tile.v
     level: gate
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b4_uniform_pf1_t0.hex", "slow=slow_b4_t0.hex", "bp=1", "seed=9"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     timeout_s: 3000
     verifies: [R8]
   - name: gate_real_b2_u_t0_pf0
     bench: tb/tb_moe_tile.v
     level: gate
     plusargs: ["datadir={project}/data", "tapedir={project}/tiledata", "tape=tape_real_b2_uniform_pf0_t0.hex", "slow=slow_b2_t0.hex"]
-    data: [data/slow_b*_t*.hex, tiledata/*.hex]
+    data: [data/slow_*_t*.hex, tiledata/*.hex]
     timeout_s: 3000
     verifies: [R8]
 

@@ -3,7 +3,9 @@
     uv run python chip/examples/moe_tile/measure.py            # runs the bench through dc.sh (tool container), prints a table
 
 It runs tb/tb_moe_tile.v with +stat=1 (no gaps, no backpressure: the link is never the bottleneck) on the real-model
-tapes of tile 0 and tile 1 at 2, 4 and 8 bits and sorts the STAT lines by the kind of message and the cache outcome.
+tapes of tile 0 and tile 1 of the allocations b2, b4, b8 (every record at that precision) and mixed (records of 2, 4, 8 and
+4 bits: only the messages that load are sorted, by the record length, 2 + 32 b words) and sorts the STAT lines by the kind
+of message and the cache outcome.
 reply = cycles from the cycle in which the first byte of the message is accepted to the cycle in which the last byte of
 its reply is accepted, both counted (PREFETCH has no reply: the occupancy is used, see `occupancy` below);
 occupancy = cycles from the first byte of this message to the first byte of the next one (receiver busy time).
@@ -47,12 +49,12 @@ def main():
     if comp.returncode:
         raise SystemExit(comp.stderr)
     rows = {}
-    for b in (2, 4, 8):
+    for alloc in ("b2", "b4", "b8", "mixed"):
         for t in (0, 1):
             for pattern in ("uniform", "skewed"):
                 for pf in (1, 0):
-                    tape = f"tape_real_b{b}_{pattern}_pf{pf}_t{t}.hex"
-                    for typ, hit, miss, pf_load, words, reply, occ in run(tape, f"slow_b{b}_t{t}.hex", first=False):
+                    tape = f"tape_real_{alloc}_{pattern}_pf{pf}_t{t}.hex"
+                    for typ, hit, miss, pf_load, words, reply, occ in run(tape, f"slow_{alloc}_t{t}.hex", first=False):
                         if typ == 1:
                             kind = "ACT hit" if hit else "ACT miss"
                         elif typ == 2:
@@ -61,11 +63,19 @@ def main():
                             kind = NAMES[typ]
                         if occ < 0 or typ == 3:
                             continue
+                        if alloc == "mixed":
+                            if not words or typ == 5:
+                                continue                   # the precision of a resident record is not on the tape line
+                            b = (words - 2) // 32
+                        else:
+                            b = int(alloc[1:])
                         rows.setdefault((kind, b), []).append((reply, occ, words, typ))
-        tape = f"tape_dir_b{b}_t0.hex"            # CONFIG in the middle of a run, not behind the reset
-        for typ, hit, miss, pf_load, words, reply, occ in run(tape, f"slow_b{b}_t0.hex", first=False):
-            if typ == 3:
-                rows.setdefault(("CONFIG", b), []).append((reply, occ, words, typ))
+        tape = f"tape_dir_{alloc}_t0.hex"            # CONFIG in the middle of a run, not behind the reset
+        if alloc != "mixed":
+            for typ, hit, miss, pf_load, words, reply, occ in run(tape, f"slow_dir_{alloc}_t0.hex", ["+imgdir=" + f"{REL}/tiledata"],
+                                                                  first=False):
+                if typ == 3:
+                    rows.setdefault(("CONFIG", int(alloc[1:])), []).append((reply, occ, words, typ))
     print("| message | bits | n | reply cycles (min..max) | occupancy | load 25+8n | unit busy | rx+tx bytes | firmware etc |")
     print("|---|---|---|---|---|---|---|---|---|")
     for (kind, b), v in sorted(rows.items(), key=lambda kv: (["CONFIG", "EMBED", "ACT hit", "ACT miss", "PREFETCH resident",
