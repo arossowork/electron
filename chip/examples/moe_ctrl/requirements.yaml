@@ -24,6 +24,9 @@ requirements:
   - {id: R8, priority: must, verification: simulation,
      text: "The routed gate-level netlist behaves like the RTL under the same testbench: the same 20 runs (every allocation, both routers, prefetch on and off, tile delays, gaps and backpressure, restart, wrong tag) print PASS",
      acceptance: "the gate-level runs of the testbench print PASS"}
+  - {id: R11, priority: must, verification: simulation,
+     text: "System: the die and four real tiles (moe_tile, each with the golden slow-memory image of its tile) compute every token bit-exactly as the golden model for every allocation (b2, b4, b8, mixed), both routers and pf_en 0 and 1, also with random gaps and backpressure on every link; every tile raises the golden number of act_hit, act_miss and pf_load events, reads the golden number of slow-memory words in the golden number of transactions, and sees and sends the golden packets and bytes; every link framing is valid (header, length, l, a byte held until it moved)",
+     acceptance: "the system bench compares the output bytes with expect_<alloc>_<pattern>.hex and the per-tile counters with the golden cache json (sys_*.hex), and monitors the 8 links"}
   - {id: R9, priority: must, verification: limit,
      text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 60 ns is a placeholder, not a product target and not a measured closing point",
      acceptance: "static timing analysis of the routed design, worst over all corners"}

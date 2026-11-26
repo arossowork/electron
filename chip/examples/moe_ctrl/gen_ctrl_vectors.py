@@ -41,9 +41,21 @@ embedding table and the router of the golden Model object are replaced (the mode
     all 16 tokens once. Generated for the `mixed` allocation only: the control die does not know the precision, the
     allocation changes only the values of the expert outputs `ya` and `yb` and with them the saturations of the die's
     SCALE and VADD.
+
+System bench (tb/tb_moe_system.v: the die and four real tiles; it reads the golden folder moe_tile/data for the slow-memory
+images, the router, the tokens and the expected output, and these files for the counters it compares):
+
+    sys_<alloc>_<pattern>_pf<pf>.hex   64 lines of 8 digits: per tile 16 words (act_hit, act_miss, pf_load, words_read,
+                                       sm_transactions, rx packets CONFIG, EMBED, ACT, PREFETCH, tx packets ACK, ROW, RES,
+                                       rx_bytes, tx_bytes, 0, 0), taken from the golden cache_<alloc>_<pattern>_pf<pf>.json
+    sys_long_tokens.hex, sys_long_expect.hex, sys_long_counters.hex
+                                       the long run: LONG_TOKENS tokens of the golden token stream (its first 8 are the
+                                       golden tokens) for LONG = (alloc, pattern, pf), expected output and counters from the
+                                       golden model (the cache simulator)
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -59,10 +71,13 @@ from moe_rng import Rng  # noqa: E402
 SEED = 1
 NTOKENS = 8
 DATA = HERE / "data"
+GOLDEN = HERE.parent / "moe_tile" / "data"
 END, TOK, XOUT, EXP, EXP_PF, REP, MARK_E, MARK_R = 0x00, 0x01, 0x02, 0x10, 0x14, 0x20, 0x40, 0x48
 TYPE = {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
 ALLOCS = ("b2", "b4", "b8", "mixed")
 CONFIGS = [(a, p) for p in ("uniform", "skewed") for a in ALLOCS] + [("mixed", "edge")]
+LONG = ("mixed", "uniform", 1)
+LONG_TOKENS = 32
 EDGE_AMPS = [0, 1, 3, 5, 6, 8, 12, 16, 24, 32, 48, 64, 80, 100, 127, 128]
 
 
@@ -184,6 +199,45 @@ def generate():
     for alloc, pattern in CONFIGS:
         words, _ = tape(alloc, pattern)
         files[tape_name(alloc, pattern)] = hex_tape(words)
+    files.update(sys_files())
+    return files
+
+
+# ---- system bench counters ----------------------------------------------------------------------------------------
+def counter_words(tiles):
+    """The 4 x 16 words the system bench compares, from the golden per-tile summaries (cache json or CacheSim.summary())."""
+    out = []
+    for c in tiles:
+        rx, tx = c["rx_msgs"], c["tx_msgs"]
+        out += [c["act_hit"], c["act_miss"], c["pf_load"], c["words_read"], c["sm_transactions"],
+                rx.get("CONFIG", 0), rx.get("EMBED", 0), rx.get("ACT", 0), rx.get("PREFETCH", 0),
+                tx.get("ACK", 0), tx.get("ROW", 0), tx.get("RES", 0), c["rx_bytes"], c["tx_bytes"], 0, 0]
+    return out
+
+
+def hex32(words):
+    return "".join(f"{w:08x}\n" for w in words)
+
+
+def sys_files():
+    files = {}
+    for alloc in ALLOCS:
+        for pattern in ("uniform", "skewed"):
+            m = mm.Model(SEED, alloc, pattern)
+            for pf in (0, 1):
+                name = f"cache_{alloc}_{pattern}_pf{pf}.json"
+                gold = counter_words(json.loads((GOLDEN / name).read_text())["tiles"])
+                again = counter_words(m.run(mm.gen_tokens(SEED, NTOKENS), prefetch=bool(pf))["cache"].summary())
+                assert gold == again, f"the golden model and the committed {name} disagree"
+                files[f"sys_{alloc}_{pattern}_pf{pf}.hex"] = hex32(gold)
+    alloc, pattern, pf = LONG
+    m = mm.Model(SEED, alloc, pattern)
+    tokens = mm.gen_tokens(SEED, LONG_TOKENS)
+    assert tokens[:NTOKENS] == mm.gen_tokens(SEED, NTOKENS)
+    run = m.run(tokens, prefetch=bool(pf))
+    files["sys_long_tokens.hex"] = mm.hex_lines(tokens)
+    files["sys_long_expect.hex"] = mm.hex_lines([v for r in run["tokens"] for v in r["x"]])
+    files["sys_long_counters.hex"] = hex32(counter_words(run["cache"].summary()))
     return files
 
 
