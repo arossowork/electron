@@ -29,8 +29,9 @@ class Msg(NamedTuple):
     nbytes: int
 
     def as_dict(self):
-        return {"kind": self.kind, "type": TYPE[self.kind], "tile": self.tile, "layer": self.layer,
-                "expert": self.expert, "arg": self.arg, "bytes": self.nbytes}
+        d = {"kind": self.kind, "type": TYPE[self.kind], "tile": self.tile, "layer": self.layer, "expert": self.expert,
+             "arg": self.arg, "bytes": self.nbytes}
+        return {k: v for k, v in d.items() if v is not None}
 
 
 def msg(kind, tile, layer=None, expert=None, arg=None):
@@ -41,8 +42,9 @@ class Control:
     """The control die's message generation: CONFIG at start, EMBED per token, per layer the two ACTs (a first) and
     the PREFETCH requests of note 4.4. `last[l]` is (a, bb) of the previous time layer l ran, empty at start."""
 
-    def __init__(self, layers=L, experts=N, tiles=T, prefetch=True, skip_busy=True):
-        # skip_busy=False (not the note's rule) also prefetches to the two tiles that just got an ACT: exploration only
+    def __init__(self, layers=L, experts=N, tiles=T, prefetch=True, skip_busy=False):
+        # note 4.4: PREFETCH goes to every owning tile of the remembered experts, also to tiles that just got an ACT.
+        # skip_busy=True (the first version of the rule, not the note's) skips those tiles: exploration only
         self.layers, self.experts, self.tiles, self.prefetch, self.skip_busy = layers, experts, tiles, prefetch, skip_busy
         self.last = [None] * layers
 
@@ -117,11 +119,11 @@ class CacheSim:
         self.trace = [[] for _ in range(tiles)]
         self.seq = 0
 
-    def _reply(self, t, kind, layer=None, expert=None):
+    def _reply(self, t, kind):
         c = self.counters[t]
         c["tx_msgs"][kind] = c["tx_msgs"].get(kind, 0) + 1
         c["tx_bytes"] += NBYTES[kind]
-        self.trace[t].append({"dir": "tx", "kind": kind, "layer": layer, "expert": expert, "bytes": NBYTES[kind]})
+        # the reply is not in the trace: one RES per ACT, ROW per EMBED, ACK per CONFIG, in the order received
 
     def _sm_read(self, t, words):
         c = self.counters[t]
@@ -135,8 +137,8 @@ class CacheSim:
         c = self.counters[t]
         c["rx_msgs"][m.kind] = c["rx_msgs"].get(m.kind, 0) + 1
         c["rx_bytes"] += m.nbytes
-        entry = {"seq": self.seq, "dir": "rx", "kind": m.kind, "layer": m.layer, "expert": m.expert, "arg": m.arg,
-                 "bytes": m.nbytes}
+        entry = {"seq": self.seq, "kind": m.kind, "bytes": m.nbytes}
+        entry.update({k: v for k, v in (("layer", m.layer), ("expert", m.expert), ("arg", m.arg)) if v is not None})
         self.seq += 1
         if m.kind == "CONFIG":
             self.bits[t] = m.arg
@@ -159,7 +161,9 @@ class CacheSim:
             else:
                 result = "pf_hit" if hit else "pf_load"
             c[result] += 1
-            entry.update(n=n, result=result, slot=slot, evicted=evicted)
+            entry.update(n=n, result=result, slot=slot)
+            if evicted is not None:
+                entry["evicted"] = evicted
             if not hit:
                 words = record_words(self.bits[t])
                 if evicted is not None:
@@ -168,7 +172,7 @@ class CacheSim:
                 entry.update(sm_addr=n * words, sm_words=words)
             self.trace[t].append(entry)
             if m.kind == "ACT":
-                self._reply(t, "RES", m.layer, m.expert)
+                self._reply(t, "RES")
         else:
             raise ValueError(f"message {m.kind} is not sent by the control die")
         return entry
@@ -254,7 +258,7 @@ def _draw(rng, weights, skip):
     return last
 
 
-def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, experts=N, tiles=T, skip_busy=True):
+def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, experts=N, tiles=T, skip_busy=False):
     """The control die's message sequence for a routing trace (CONFIG, then per token EMBED and per layer ACT, ACT and
     PREFETCH...). `tokens` gives the token ids of the EMBED messages (default: i mod 16)."""
     ctl = Control(layers, experts, tiles, prefetch, skip_busy)
@@ -266,7 +270,7 @@ def protocol_messages(routes, bits=8, prefetch=True, tokens=None, layers=L, expe
     return out
 
 
-def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=True):
+def simulate_routes(routes, bits=8, prefetch=True, slots=S, tokens=None, layers=L, experts=N, tiles=T, skip_busy=False):
     return simulate(protocol_messages(routes, bits, prefetch, tokens, layers, experts, tiles, skip_busy), slots, tiles,
                     layers, experts)
 

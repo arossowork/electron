@@ -2,6 +2,7 @@
 properties, tables, layouts, cache policy, the whole model, and the committed generated files (all fast)."""
 
 import functools
+import json
 import math
 import random
 import re
@@ -336,16 +337,16 @@ def test_cache_hand_trace_eviction_order_and_flush():
     assert [r["n"] for r in results] == [0, 1, 0, 2, 0, 3]
     assert [r["result"] for r in results] == ["act_miss", "act_miss", "act_hit", "act_miss", "pf_hit", "act_miss"]
     assert [r["slot"] for r in results] == [0, 1, 0, 1, 0, 1]          # n=2 evicts slot 1 (n=1, LRU); n=3 evicts slot 1 (n=2)
-    assert [r["evicted"] for r in results] == [None, None, None, 1, None, 2]
+    assert [r.get("evicted") for r in results] == [None, None, None, 1, None, 2]
     c = sim.counters[0]
     assert (c["act_hit"], c["act_miss"], c["pf_load"], c["pf_hit"], c["evictions"], c["acts"]) == (1, 4, 0, 1, 2, 5)
     # CONFIG clears: next load goes to the lowest invalid slot, no eviction; mru reset
     sim.process(mc.msg("CONFIG", 0, arg=4))
     r = sim.process(tile0("ACT", 1, 4))
-    assert (r["result"], r["slot"], r["evicted"]) == ("act_miss", 0, None)
+    assert (r["result"], r["slot"], r.get("evicted")) == ("act_miss", 0, None)
     assert sim.bits[0] == 4 and sim.counters[0]["configs"] == 1
     r = sim.process(tile0("PREFETCH", 0, 4))
-    assert (r["result"], r["slot"], r["evicted"]) == ("pf_load", 1, None)      # PREFETCH loads into the invalid slot
+    assert (r["result"], r["slot"], r.get("evicted")) == ("pf_load", 1, None)      # PREFETCH loads into the invalid slot
     r = sim.process(tile0("PREFETCH", 0, 0))                                    # both valid: LRU is slot 0 (n=3)
     assert (r["result"], r["slot"], r["evicted"]) == ("pf_load", 0, 3)
     assert sim.counters[0]["pf_load"] == 2 and sim.counters[0]["evictions"] == 3
@@ -359,7 +360,7 @@ def test_cache_slow_memory_accounting():
     c = sim.counters[0]
     assert r["sm_addr"] == 3 * 130 and r["sm_words"] == 130
     assert c["sm_words"] == 16 + 130 and c["sm_transactions"] == 2 and c["sm_cycles"] == (25 + 8 * 16) + (25 + 8 * 130)
-    assert sim.trace[0][2]["sm_addr"] == 0x1000 + 16 * 3
+    assert sim.trace[0][1]["sm_addr"] == 0x1000 + 16 * 3
     assert c["rx_bytes"] == 2 + 2 + 19 and c["tx_bytes"] == 1 + 18 + 19
     assert c["rx_msgs"] == {"CONFIG": 1, "EMBED": 1, "ACT": 1}
     assert c["tx_msgs"] == {"ACK": 1, "ROW": 1, "RES": 1}
@@ -415,31 +416,48 @@ def route_msgs(routes, **kw):
     return mc.protocol_messages(routes, **kw)
 
 
+def kinds(msgs):
+    return [(m.kind, m.tile, m.layer, m.expert) for m in msgs]
+
+
 def test_prefetch_rules_hand_trace():
     ctl = mc.Control()
     assert [(m.kind, m.tile) for m in ctl.start(8)] == [("CONFIG", t) for t in range(4)]
     # first token, layer 0: nothing remembered for layer 1: no PREFETCH
-    out = ctl.route(0, 1, 2)
-    assert [(m.kind, m.tile, m.layer, m.expert) for m in out] == [("ACT", 1, 0, 1), ("ACT", 2, 0, 2)]
-    # layer 1 (3, 6): tiles 3, 2 busy; layer 0 remembered (1, 2): expert 1 on tile 1 is free, expert 2 on tile 2 is busy
-    out = ctl.route(1, 3, 6)
-    assert [(m.kind, m.tile, m.layer, m.expert) for m in out] == [("ACT", 3, 1, 3), ("ACT", 2, 1, 6), ("PREFETCH", 1, 0, 1)]
-    # next token layer 0 (7, 0): layer 1 remembered (3, 6): tile 3 busy, tile 2 free; `a` first order
-    out = ctl.route(0, 7, 0)
-    assert [(m.kind, m.tile, m.layer, m.expert) for m in out] == [("ACT", 3, 0, 7), ("ACT", 0, 0, 0), ("PREFETCH", 2, 1, 6)]
-    # last[0] is updated at the decision: layer 1 now predicts layer 0 = (7, 0): tiles 3, 0
-    out = ctl.route(1, 5, 4)
-    assert [(m.kind, m.tile, m.expert) for m in out] == [("ACT", 1, 5), ("ACT", 0, 4), ("PREFETCH", 3, 7)]
+    assert kinds(ctl.route(0, 1, 2)) == [("ACT", 1, 0, 1), ("ACT", 2, 0, 2)]
+    # layer 1 (3, 6): layer 0 remembered (1, 2): PREFETCH to both owners, also tile 2 that just got an ACT; a first
+    assert kinds(ctl.route(1, 3, 6)) == [("ACT", 3, 1, 3), ("ACT", 2, 1, 6), ("PREFETCH", 1, 0, 1), ("PREFETCH", 2, 0, 2)]
+    # next token layer 0 (7, 0): layer 1 remembered (3, 6)
+    assert kinds(ctl.route(0, 7, 0)) == [("ACT", 3, 0, 7), ("ACT", 0, 0, 0), ("PREFETCH", 3, 1, 3), ("PREFETCH", 2, 1, 6)]
+    # last[0] is updated at the decision: layer 1 now predicts layer 0 = (7, 0)
+    assert kinds(ctl.route(1, 5, 4)) == [("ACT", 1, 1, 5), ("ACT", 0, 1, 4), ("PREFETCH", 3, 0, 7), ("PREFETCH", 0, 0, 0)]
     # both picks on one tile: that tile gets two ACTs; start() forgets the prediction
     ctl.start(8)
-    assert [m.kind for m in ctl.route(0, 0, 4)] == ["ACT", "ACT"] and [m.tile for m in ctl.route(0, 0, 4)] == [0, 0]
+    assert [(m.kind, m.tile) for m in ctl.route(0, 0, 4)] == [("ACT", 0), ("ACT", 0)]
     ctl.start(4)
     assert ctl.last == [None, None]
+    # exploration option: the first version of the rule skipped the tiles that just got an ACT
+    ex = mc.Control(skip_busy=True)
+    ex.route(0, 1, 2)
+    assert kinds(ex.route(1, 3, 6)) == [("ACT", 3, 1, 3), ("ACT", 2, 1, 6), ("PREFETCH", 1, 0, 1)]
+
+
+def test_prefetch_follows_the_act_on_the_same_tile():
+    """Per tile the order is ACT(s) of layer l, then PREFETCH last[l'].a, then last[l'].bb (note 4.4)."""
+    routes = [[(0, 1), (4, 1)], [(0, 1), (4, 1)]]
+    msgs = route_msgs(routes)
+    per_tile = [[(m.kind, m.layer, m.expert) for m in msgs if m.tile == t and m.kind in ("ACT", "PREFETCH")] for t in range(4)]
+    assert per_tile[0][:3] == [("ACT", 0, 0), ("ACT", 1, 4), ("PREFETCH", 0, 0)]
 
 
 def test_prefetch_disabled_sends_none():
     msgs = route_msgs([[(1, 2), (3, 6)]] * 4, prefetch=False)
     assert "PREFETCH" not in {m.kind for m in msgs}
+    assert "PREFETCH" in {m.kind for m in route_msgs([[(1, 2), (3, 6)]] * 4)}
+    m = model(1, 8, "uniform")
+    assert not any(x.kind == "PREFETCH" for x in m.run(mm.gen_tokens(1, 4), prefetch=False)["messages"])
+    assert any(x.kind == "PREFETCH" for x in m.run(mm.gen_tokens(1, 4))["messages"])
+    assert not any(x.kind == "PREFETCH" for x in mm.Model(1, 8, "uniform", prefetch=False).run(mm.gen_tokens(1, 4))["messages"])
 
 
 def test_message_sizes():
@@ -447,17 +465,17 @@ def test_message_sizes():
     assert mc.TYPE == {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
 
 
-def test_prefetch_never_loads_in_the_tiny_model():
-    """Finding recorded in docs/moe-tile.md 2.1: with the rules of 4.4 (two layers, two slots, prefetch only to tiles
-    that got no ACT) every PREFETCH finds its record resident. Without the busy-tile exclusion it loads."""
+def test_prefetch_loads_and_the_skip_rule_never_does():
+    """Finding of the first version (docs/moe-tile.md 2.1): if PREFETCH skips the tiles that just got an ACT, every
+    PREFETCH finds its record resident (pf_load 0, no gain). Sending to every owner (the note's rule) loads."""
     for dist in ("uniform", "zipf:1.0", "zipf:3.0"):
         routes = mc.synthetic_routes(400, dist, 3)
+        skip = mc.simulate_routes(routes, 8, True, skip_busy=True).totals()
         base = mc.simulate_routes(routes, 8, False).totals()
-        pref = mc.simulate_routes(routes, 8, True).totals()
-        assert pref["pf_load"] == 0 and pref["pf_hit"] > 0
-        assert (base["act_hit"], base["sm_words"]) == (pref["act_hit"], pref["sm_words"])
-    routes = mc.synthetic_routes(400, "uniform", 3)
-    assert mc.simulate_routes(routes, 8, True, skip_busy=False).totals()["pf_load"] > 0
+        assert skip["pf_load"] == 0 and (skip["act_hit"], skip["sm_words"]) == (base["act_hit"], base["sm_words"])
+        full = mc.simulate_routes(routes, 8, True).totals()
+        assert full["pf_load"] > 0 and full["pf_hit"] > 0
+        assert full["act_hit"] != base["act_hit"]
 
 
 # ---- synthetic traces ---------------------------------------------------------------------------------------------
@@ -711,6 +729,14 @@ def test_expected_outputs_match_model_run():
             c = run["cache"]
             total_acts = sum(x["acts"] for x in c.counters)
             assert total_acts == 2 * 2 * len(toks)
+            for pf in (0, 1):
+                cj = json.loads((DATA / f"cache_b{b}_{pat}_pf{pf}.json").read_text())
+                tj = json.loads((DATA / f"trace_b{b}_{pat}_pf{pf}.json").read_text())
+                other = m.run(toks, prefetch=bool(pf))
+                assert cj["pf_en"] == tj["pf_en"] == pf and cj["totals"] == other["cache"].totals()
+                assert tj["messages"] == [x.as_dict() for x in other["messages"]]
+                assert (any(x["kind"] == "PREFETCH" for x in tj["messages"])) == bool(pf)
+                assert [r["x"] for r in other["tokens"]] == [r["x"] for r in run["tokens"]]
             assert sum(x["embeds"] for x in c.counters) == len(toks) and c.counters[0]["embeds"] == len(toks)
             for x in c.counters:
                 assert x["act_hit"] + x["act_miss"] == x["acts"]

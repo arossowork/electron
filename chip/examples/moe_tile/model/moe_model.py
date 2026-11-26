@@ -40,7 +40,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import moe_ops as ops  # noqa: E402
-from moe_cache import Control, hit_rate_table, simulate, simulate_routes  # noqa: E402
+from moe_cache import Control, hit_rate_table, simulate  # noqa: E402
 from moe_ops import D, F, L, N, S, T, V  # noqa: E402
 from moe_rng import Rng  # noqa: E402
 
@@ -148,7 +148,8 @@ class Expert(NamedTuple):
 class Model:
     """The tiny model at `bits` bits with router `pattern`. `run_token` follows note 4.2 step by step."""
 
-    def __init__(self, seed, bits, pattern="uniform"):
+    def __init__(self, seed, bits, pattern="uniform", prefetch=True):
+        self.prefetch = prefetch                  # default of run(): the host input pf_en (note 9)
         if bits not in ops.BITS:
             raise ValueError(f"bits {bits}: expected one of {ops.BITS}")
         self.seed, self.bits, self.pattern = seed, bits, pattern
@@ -188,9 +189,9 @@ class Model:
         return img
 
     # -- running --
-    def start(self, prefetch=True):
+    def start(self, prefetch=None):
         """Start of a run (the `start` pulse): clears the prediction memory; returns the CONFIG messages."""
-        self.ctl = Control(prefetch=prefetch)
+        self.ctl = Control(prefetch=self.prefetch if prefetch is None else prefetch)
         return self.ctl.start(self.bits)
 
     def run_token(self, token_id):
@@ -221,7 +222,7 @@ class Model:
         return {"token": token_id, "embed": list(self.embed[token_id]), "layers": layers, "x": x,
                 "messages": messages}
 
-    def run(self, tokens, prefetch=True, slots=S):
+    def run(self, tokens, prefetch=None, slots=S):
         """A whole run: CONFIG, then the tokens in order. Returns a dict: tokens (run_token results), messages (all
         control-to-tile messages in send order), cache (CacheSim with per-tile counters and traces)."""
         messages = self.start(prefetch)
@@ -309,8 +310,10 @@ def table_files():
     return files
 
 
-def generate(seed=1, ntokens=8):
-    """All testbench files as {name: text}. Deterministic in (seed, ntokens)."""
+def generate(seed=1, ntokens=8, prefetch=(0, 1)):
+    """All testbench files as {name: text}. Deterministic in (seed, ntokens, prefetch). The expected outputs do not
+    depend on prefetch; the cache counters (`cache_*`) and the message and per-tile traces (`trace_*`) are written
+    for every value of `prefetch` (the host input pf_en), as ..._pf0.json and ..._pf1.json."""
     files = dict(table_files())
     tokens = gen_tokens(seed, ntokens)
     files["tokens.hex"] = hex_lines(tokens)
@@ -326,19 +329,23 @@ def generate(seed=1, ntokens=8):
                 for t in range(T):
                     files[f"slow_b{b}_t{t}.hex"] = hex_lines(m.slow_image(t))
                 meta["shifts"][str(b)] = [[[ex.sh1, ex.sh2] for ex in row] for row in m.experts]
-            run = m.run(tokens)
-            files[f"expect_b{b}_{pattern}.hex"] = hex_lines([v for r in run["tokens"] for v in r["x"]])
-            files[f"layers_b{b}_{pattern}.json"] = dump_json({
-                "seed": seed, "bits": b, "pattern": pattern,
-                "tokens": [{k: r[k] for k in ("token", "embed", "layers", "x")} for r in run["tokens"]]}) + "\n"
-            cache = run["cache"]
-            files[f"cache_b{b}_{pattern}.json"] = dump_json({
-                "seed": seed, "bits": b, "pattern": pattern, "slots": S,
-                "messages": [mm.as_dict() for mm in run["messages"]],
-                "totals": cache.totals(),
-                "tiles": [{"counters": c, "trace": tr} for c, tr in zip(cache.summary(), cache.trace)]}) + "\n"
-            hist = usage_histogram(m, tokens)
-            meta["usage"][f"b{b}_{pattern}"] = hist
+            for pf in prefetch:
+                run = m.run(tokens, prefetch=bool(pf))
+                if pf == prefetch[0]:
+                    files[f"expect_b{b}_{pattern}.hex"] = hex_lines([v for r in run["tokens"] for v in r["x"]])
+                    files[f"layers_b{b}_{pattern}.json"] = dump_json({
+                        "seed": seed, "bits": b, "pattern": pattern,
+                        "tokens": [{k: r[k] for k in ("token", "embed", "layers", "x")} for r in run["tokens"]]}) + "\n"
+                else:
+                    assert [r["x"] for r in run["tokens"]] == [r["x"] for r in prev["tokens"]]
+                prev = run
+                cache = run["cache"]
+                head = {"seed": seed, "bits": b, "pattern": pattern, "pf_en": pf, "slots": S}
+                files[f"cache_b{b}_{pattern}_pf{pf}.json"] = dump_json(
+                    {**head, "totals": cache.totals(), "tiles": cache.summary()}) + "\n"
+                files[f"trace_b{b}_{pattern}_pf{pf}.json"] = dump_json(
+                    {**head, "messages": [mm.as_dict() for mm in run["messages"]], "tiles": cache.trace}) + "\n"
+            meta["usage"][f"b{b}_{pattern}"] = usage_histogram(m, tokens)
     files["meta.json"] = dump_json(meta) + "\n"
     return files
 
@@ -371,14 +378,6 @@ def report(seed, ntokens):
                     print(f"b={b} {pattern:8s} prefetch={int(prefetch)} slots={slots}: act hit rate {t['act_hit_rate']:.3f} "
                           f"hits {t['act_hit']} misses {t['act_miss']} pf_load {t['pf_load']} pf_hit {t['pf_hit']} "
                           f"evictions {t['evictions']} sm_words {t['sm_words']}")
-    print("prefetch without the busy-tile exclusion of note 4.4 (exploration, not the note's rule), 8 bits, 2 slots:")
-    for pattern in PATTERNS:
-        run = Model(seed, 8, pattern).run(tokens, False)
-        routes = [[(r["a"], r["bb"]) for r in t["layers"]] for t in run["tokens"]]
-        for skip in (True, False):
-            t = simulate_routes(routes, 8, True, S, tokens, skip_busy=skip).totals()
-            print(f"{pattern:8s} skip_busy={int(skip)}: act hit rate {t['act_hit_rate']:.3f} pf_load {t['pf_load']} "
-                  f"sm_words {t['sm_words']}")
     print("hit rate versus skew (synthetic trace, zipf exponent s, 2000 tokens, 8 bits):")
     print("   s  slots  no-prefetch  prefetch  sm_words(no)  sm_words(pf)")
     for r in hit_rate_table(seed=seed):
@@ -392,6 +391,8 @@ def main(argv=None):
     g = sub.add_parser("gen", help="write the testbench files")
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--tokens", type=int, default=8)
+    g.add_argument("--prefetch", choices=("0", "1", "both"), default="both",
+                   help="pf_en values to write cache counters and traces for (default both)")
     g.add_argument("--out", required=True)
     r = sub.add_parser("rom", help="write the Verilog ROM of the tables")
     r.add_argument("--out", default=str(HERE.parents[1] / "moe_unit" / "rtl" / "moe_tables.v"))
@@ -400,7 +401,8 @@ def main(argv=None):
     p.add_argument("--tokens", type=int, default=256)
     a = ap.parse_args(argv)
     if a.cmd == "gen":
-        names = write_files(generate(a.seed, a.tokens), a.out)
+        pf = (0, 1) if a.prefetch == "both" else (int(a.prefetch),)
+        names = write_files(generate(a.seed, a.tokens, pf), a.out)
         print(f"wrote {len(names)} files to {a.out}")
     elif a.cmd == "rom":
         out = Path(a.out)
