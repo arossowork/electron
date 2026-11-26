@@ -1,0 +1,32 @@
+product: Control die of the moe-tile demonstrator (docs/moe-tile.md section 4), standalone block with one moe_unit (NV = 8) - the tiles are behavioral models in the bench until the system bench of milestone 5
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Per token the die computes, bit-exactly as the golden model (docs/moe-tile.md 4.2 steps 1 to 4 and 10), the normalization (ss from DOT before any SCALE overwrites ACC, ms = max(ss >> 4, 1), n, q, m6, r from the RSQ table, xn = SCALE(x, r, 3 + q)), the router logits (MATVEC of the 256-word router memory, layer l from word 128 l, 8 bits, shift 9), the gate weighting (SCALE by ga and gb with shift 8), the sum o = VADD(ta, tb) and the residual x = VADD(x, o), for 2 layers, and sends x of the last layer",
+     acceptance: "the testbench compares the 16 output bytes of every token with the golden x: 8 tokens at 2, 4 and 8 bits with the uniform and the skewed router, and 16 tokens of the edge pattern (every bit length 1 to 15 of the mean square and every q from 0 to 5, ms = 0 clamp, constant-sign rows that saturate the logits)"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "Top-2 and gate follow docs/moe-tile.md 4.2 steps 5 and 6: a = index of the largest logit and bb = index of the largest of the other seven, in both cases the lowest index wins a tie, dlt = logit[a] - logit[bb], ga = SIG[min(dlt, 31)], gb = 256 - ga",
+     acceptance: "the experts and the gate of every layer show in the messages and in x: the edge pattern has ties between a and bb, ties of the second place with a third expert, dlt = 0 and dlt >= 31 (saturated index); the uniform and skewed runs have ties and a > bb"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "The die sends to every tile the messages of the golden model in the golden order (docs/moe-tile.md 2.1, 4.4, 8.2): CONFIG at start, EMBED to tile 0 per token, per layer ACT(a) then ACT(bb) to the tiles that own them (also both to one tile), then PREFETCH of the experts remembered for the next layer (a first), also after the last layer (wrap) and to tiles that just got an ACT, none at all with pf_en = 0, none for layer 1 of the first token; last[l] is updated when the router of layer l has decided; every packet has the right length, `l` on its last byte and the payload of the golden model (xn in an ACT)",
+     acceptance: "the four behavioral tiles compare every byte they receive with the expected per-tile sequence of the golden model (type, payload, length, l; the tag is the sender's) at 2, 4 and 8 bits, both routers, pf_en = 0 and 1, with tiles that take one message at a time and tiles that stall"}
+  - {id: R4, priority: must, verification: simulation,
+     text: "Collection: the die takes the two RES of a layer in any order and with any delay, also when `a` and `bb` live on one tile (that tile answers in order), stores ya and yb by matching tag, layer and expert (not by arrival order), and keeps receiving while its own transmission is blocked by a tile that is not ready (no deadlock); byte-wise valid/ready is respected in both directions: a byte is held unchanged until it moves, the die always takes the header bytes, and it takes payload bytes only when it can store them",
+     acceptance: "the bench makes the tiles answer after dly + t * dlyt + random cycles (tile 0 slow and tile 3 slow), with random gaps on the tiles' valid and random backpressure on their ready, with tiles that do not accept a message while an answer is due (serial), and checks that held bytes do not change"}
+  - {id: R5, priority: must, verification: simulation,
+     text: "`start` samples prec (0: 2 bits, 1: 4 bits, 2 or 3: 8 bits) and pf_en, sends CONFIG(b) with b = 2, 4 or 8 to the four tiles, forgets the predictions (last[]) and waits for four ACK before it takes a token; a second `start` behind a finished run gives the same message sequence as the first run",
+     acceptance: "the bench runs the whole token list twice (start, tokens, start, tokens) and the tiles expect the same sequence twice; the CONFIG bytes show the precision"}
+  - {id: R6, priority: must, verification: simulation,
+     text: "Host interface: the router memory is written through cfg_we, cfg_addr and cfg_data; tok_ready is high only when the die can take a token, and one token is taken at the edge where tok_valid and tok_ready are both 1; out_valid, out_data and out_last give 16 bytes per token, out_last on the 16th, always ready; idle is high while it waits for start or a token and err stays low in a correct run",
+     acceptance: "every test loads the 256 words of the router image, presents the tokens with random pauses, counts the output bytes against the golden count and checks out_last, idle and err"}
+  - {id: R7, priority: must, verification: simulation,
+     text: "A packet that does not match what the die waits for (here a RES whose tag differs from the tag of the ACT) is not used: the die raises the sticky `err` output",
+     acceptance: "the bench corrupts the tag of the third RES and the die raises err"}
+  - {id: R8, priority: must, verification: simulation,
+     text: "The routed gate-level netlist behaves like the RTL under the same testbench: the same 17 runs (every precision, both routers, prefetch on and off, tile delays, gaps and backpressure, restart, wrong tag) print PASS",
+     acceptance: "the gate-level runs of the testbench print PASS"}
+  - {id: R9, priority: must, verification: limit,
+     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 60 ns is a placeholder, not a product target and not a measured closing point",
+     acceptance: "static timing analysis of the routed design, worst over all corners"}
+  - {id: R10, priority: must, verification: limit,
+     text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
+     acceptance: "zero violations in the signoff stage"}
