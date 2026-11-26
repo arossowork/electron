@@ -378,9 +378,27 @@ Byte 0 is the header: `[7:4]` type, `[3:0]` tag (the sender's sequence number, e
 
 Largest packet 19 bytes; at 1 byte per cycle an ACT takes 19 cycles, a RES 19.
 
-## 9. Host interface of the control die (fixed)
+## 9. Host interface of the control die (fixed; port names recorded from `chip/examples/moe_ctrl/rtl/moe_ctrl.v`)
 
-`clk`, `rst_n`; configuration write port (`cfg_we`, `cfg_addr[7:0]` word index into the 256 router words, `cfg_data[7:0]`); `prec[1:0]` (0: 2 bits, 1: 4 bits, 2: 8 bits) and `pf_en` (1: prefetch on), both sampled when `start` is pulsed; `start` (pulse: send CONFIG to the four tiles, wait for four ACKs); token input (`tok_valid`, `tok_ready`, `tok_id[3:0]`); output (`out_valid`, `out_data[7:0]`, `out_last`, 16 bytes per token, always ready); per-tile links (`T` = 4, buses concatenated). Exact names **to be recorded** by the control-die author.
+Module `moe_ctrl` (no parameters), one clock, synchronous active-low reset, Verilog-2001. `T` = 4 tiles; the link buses are concatenated, tile `t` on bits `[8t+7:8t]` of a byte bus and on bit `t` of the others, so four identical tiles connect by slicing. Link naming is from the die's side: `tx_*` goes to the tiles, `rx_*` comes from them (the tile's own `rx` and `tx` are the other way round).
+
+| group | ports | meaning |
+|---|---|---|
+| clock | `clk`, `rst_n` | `rst_n` low at an edge: state machine to its start state, link engines idle, no prediction; the router memory and the vector registers have no reset |
+| router memory | `cfg_we`, `cfg_addr[7:0]`, `cfg_data[7:0]` | one word per edge where `cfg_we` is 1; 256 words, layer `l` uses words `128 l .. 128 l + 127` (b = 8 layout, R = 8, G = 2); write it before `start` |
+| run control | `prec[1:0]`, `pf_en`, `start` | `start` is a pulse, taken only while `idle` is 1; it samples `prec` (0: 2 bits, 1: 4, 2 and 3: 8) and `pf_en` (1: prefetch on), forgets the predictions and sends CONFIG(b) to tiles 0 to 3; the die takes a token only after the four ACK. A `start` while a token runs is ignored |
+| token | `tok_valid`, `tok_ready`, `tok_id[3:0]` | one token is taken at the edge where `tok_valid` and `tok_ready` are both 1; `tok_ready` is high only after the four ACK and between tokens |
+| result | `out_valid`, `out_data[7:0]`, `out_last` | 16 bytes of the final `x` per token (element 0 first), one per cycle, registered outputs, always ready; `out_last` on the 16th. `tok_ready` is already high in the cycle of the last byte |
+| status | `idle`, `err` | `idle`: waiting for `start` or for a token. `err`: sticky until reset, set when a tile sent a packet that matches nothing the die waits for (unknown type, wrong length or `l`, RES whose tag, layer and expert match no outstanding ACT, ROW or a RES nobody asked for); such a packet is thrown away and the die then waits for the answer that never comes |
+| to the tiles | `tx_d[31:0]`, `tx_v[3:0]`, `tx_l[3:0]`, `tx_r[3:0]` (in) | 8.1, registered outputs: a byte is held until it moves |
+| from the tiles | `rx_d[31:0]`, `rx_v[3:0]`, `rx_l[3:0]`, `rx_r[3:0]` (out) | 8.1; `rx_r` is 1 for the header bytes of a packet and for any byte that is thrown away; for the 16 payload bytes of a RES or a ROW it is 1 only in a cycle in which the die can store the byte (the two RES of a layer, or a ROW, can arrive at the same time and the unit has one write port, so one tile at a time, at most one cycle of wait per byte), and it may depend on `rx_v` in the same cycle: **a tile must not make its `v` depend on `r`** |
+
+Behaviour that the tile authors rely on:
+
+- **Tags.** The tag of a message is a 4-bit sequence number, incremented after every message the die sends (CONFIG, EMBED, ACT, PREFETCH); the two ACTs of a layer have consecutive tags. The tile echoes the tag of a message in the header of its answer. The die matches a RES by tag, layer and expert, a ROW by tag and token id; the tag of an ACK is not checked.
+- **Order.** Messages to one tile are sent in the order of 2.1. The die sends to the four tiles through four independent link engines (a descriptor can wait while one packet is being sent), so a tile that is not ready stalls only its own messages and a message to a tile that is idle is not held up by a busy one, except that the die issues its messages in the order of 2.1 and issues the next one only when the engine of its tile has a free slot (two packets per tile at most in flight in the die).
+- **Receive.** The die takes the RES of a layer in any order and with any delay; if `a` and `bb` are on one tile the tile answers in the order it got the ACTs. Receiving is independent of transmitting, so a tile can send its RES while its own `rx` is blocked or while the die is stalled on another tile (no deadlock).
+- **Unit commands.** The die starts a unit command only while it is not waiting for a RES (the unit is idle whenever a RES byte is stored).
 
 ## 10. Verification plan (summary)
 
