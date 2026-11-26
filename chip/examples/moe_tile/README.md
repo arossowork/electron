@@ -126,16 +126,16 @@ gate-level tests. The `sim` stage takes under two minutes for all RTL tests (1 t
 The gate-level simulation is about 220 cycles per second on the synthesized netlist (Icarus Verilog, zero delay; 17000
 cycles in 77 s), against about 8000 per second in RTL. The 44 tapes of the RTL tests are 686676 cycles, about 52 minutes at
 gate level; chip.yaml runs a subset of five tests, covering the three precisions of uniform records and the mixed
-allocation, every message type, a CONFIG that changes the index, gaps and backpressure, in about 2 minutes in parallel (437
-s one after the other, measured on the synthesized netlist; the routed netlist has more cells and is somewhat slower):
+allocation, every message type, a CONFIG that changes the index, gaps and backpressure, in about 2 minutes in parallel (450
+s one after the other, measured on the synthesized sky130A netlist; gf180mcuD takes about twice as long; the routed netlist has more cells and is somewhat slower):
 
 | test | tape | cycles | time on the synthesized netlist |
 |---|---|---|---|
-| `gate_dir_mixed_t1` | `tape_dir_mixed_t1` (records of 2, 4, 8, 4 bits in two slots, evictions, CONFIG in the middle), gaps and backpressure | 26558 | 121 s |
-| `gate_dircfg_t0` | `tape_dircfg_t0` (CONFIG switches b4, b2, b8, mixed, b2, mixed: the index is read again; EMBED with the table) | 27230 | 119 s |
-| `gate_real_b8_s_t1_pf1` | `tape_real_b8_skewed_pf1_t1` (8 bits, skewed routing, prefetch on) | 11804 | 65 s |
-| `gate_real_b4_u_t0_pf1` | `tape_real_b4_uniform_pf1_t0` (4 bits, EMBED, prefetch, backpressure) | 16465 | 84 s |
-| `gate_real_b2_u_t0_pf0` | `tape_real_b2_uniform_pf0_t0` (2 bits, EMBED, no prefetch) | 7729 | 48 s |
+| `gate_dir_mixed_t1` | `tape_dir_mixed_t1` (records of 2, 4, 8, 4 bits in two slots, evictions, CONFIG in the middle), gaps and backpressure | 26578 | 115 s |
+| `gate_dircfg_t0` | `tape_dircfg_t0` (CONFIG switches b4, b2, b8, mixed, b2, mixed: the index is read again; EMBED with the table) | 27304 | 130 s |
+| `gate_real_b8_s_t1_pf1` | `tape_real_b8_skewed_pf1_t1` (8 bits, skewed routing, prefetch on) | 11878 | 82 s |
+| `gate_real_b4_u_t0_pf1` | `tape_real_b4_uniform_pf1_t0` (4 bits, EMBED, prefetch, backpressure) | 16519 | 79 s |
+| `gate_real_b2_u_t0_pf0` | `tape_real_b2_uniform_pf0_t0` (2 bits, EMBED, no prefetch) | 7803 | 44 s |
 
 (The subset of the version before decision A had 66000 cycles and 327 s one after the other: the two directed tapes that
 changed the precision of the whole tile were replaced by their per-record counterparts, which are longer because the mixed
@@ -213,7 +213,7 @@ the firmware, 21 in the RTL. The 12 at the bottom of the list (from `record_offs
 | `w2_offset_always_8_bits` | firmware | the base of W2 is base of W1 + 128 (the 8-bit value) whatever the precision of the record | rtl_dir_b2_t0: reply payload byte 0 of message 3: x, expected -62 |
 | `peek_word_index_one_bit` | RTL | the peek of the fast memory decodes one bit of the word number (index words 2 and 3 read as 0 and 1) | rtl_dir_mixed_t0: slow-memory words: 66, expected 258 |
 
-**52 mutations, 52 caught, 0 missed** (203 s with 8 jobs). Four of the new ones are not caught by any test of a uniform
+**52 mutations, 52 caught, 0 missed** (234 s with 6 jobs, the machine loaded). Four of the new ones are not caught by any test of a uniform
 allocation (b2, b4, b8: all four index words equal): `index_words_0_and_1_swapped`, `offset_sum_after_8_bit_record_wrong` and
 `peek_word_index_one_bit` fail first in `rtl_dir_mixed_t0`, and `index_kept_from_first_config` only in `rtl_dircfg_t0`,
 where the image changes at a CONFIG: the mixed allocation and the CONFIG that switches the image are what they are for.
@@ -223,6 +223,22 @@ directed images with a different `sh1` and `sh2` in every record (above) fix tha
 caught too. `record_stride_wrong_at_2_bits` of that list no longer exists (the stride is gone with the tile-wide precision);
 `record_offset_missing_2n` and the others replace it. Bugs that are equivalent by symmetry (victim choice when both slots
 are invalid: slot 0 or slot 1 gives the same cache behaviour) were left out of the list.
+
+## Gate level and unknowns (X)
+
+The first full gf180mcuD build failed all five gate tests: the first RES byte was `x`. Cause (traced on the synthesized
+netlist with a VCD): the compute unit's MATVEC address counter `ws_q` (in `../moe_unit`, shared, not edited) has no reset.
+In RTL its first command loads it and nothing is unknown. In the netlist the next-state logic of bits 2 to 9 keeps the
+incrementer's carry in the cone of the load, so with `ws_q` unknown at the first command `wm_addr` was `0000000x10` and
+then `xxxxxxxx..` for the whole of the first MATVEC: the weights read were unknown, so were the hidden vector, `y`, and the
+reply. The synthesized sky130A netlist of the same RTL passed only because the mapped logic differed. Fix, in the
+firmware (6.4 of the note): after reset, ten LUT commands with `imm` = 0 (register 3, one element) load the counter; cost
+about 75 cycles after reset and 5 ROM words. The bench was not changed and still fails on X. Checked: all 44 tapes and the 5 gate tests on
+the synthesized netlists of both PDKs (each with its own cell models), and a list of the nets that are still unknown at the
+end of a 27000-cycle gate run: only registers of the core that the firmware never writes (352 bits) and 8 elements of
+the hidden vector that no command reads (64 bits); no control state, no engine register, no memory word. The proper fix is a
+reset of `ws_q` in `moe_unit`; with it the ten commands can go. The guard is checked by the gate tests only (an RTL
+simulation cannot see it, so `mutations.json` has no bug for it).
 
 ## Clock
 
@@ -238,9 +254,9 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 | | sky130A | gf180mcuD |
 |---|---|---|
 | shortest passing period / fmax from it | TBD | TBD |
-| cells after synthesis | 17582 | 30646 |
+| cells after synthesis | 17539 | 30524 |
 | flip-flops (fast memory share) | 5875 (4128 of them the fast memory, 70 %) | 5875 (the same flops: 4128, 70 %) |
-| cell area after synthesis | 270554 um2 | 956130 um2 |
+| cell area after synthesis | 270409 um2 | 951613 um2 |
 | die area / final utilization | TBD | TBD |
 | total power as reported | TBD | TBD |
 | DRC / LVS / antenna / XOR | TBD | TBD |
