@@ -9,7 +9,7 @@ tiles**; the system bench with four real tiles comes later as one more test with
 
 ```
 uv run icflow build chip/examples/moe_ctrl --until sim     # 18 RTL tests, about a minute
-uv run icflow build chip/examples/moe_ctrl                 # all stages, 17 more runs on the netlist
+uv run icflow build chip/examples/moe_ctrl                 # all stages, 20 more runs on the netlist
 uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examples/moe_ctrl/mutations.json --jobs 6
 uv run python chip/examples/moe_ctrl/gen_ctrl_vectors.py check     # tapes up to date
 ```
@@ -23,7 +23,7 @@ Per token, bit-exactly as the golden model (`chip/examples/moe_tile/model/`, not
 
 | step | what the sequencer does | unit command |
 |---|---|---|
-| start | CONFIG(b) to tiles 0..3 (b from `prec`), `last[]` cleared, wait for four ACK | |
+| start | CONFIG(0) to tiles 0..3 (one reserved payload byte, 0), `last[]` cleared, wait for four ACK | |
 | token | EMBED to tile 0, ROW (16 bytes) into register 0 (x) | |
 | 1 | `ss` = ACC after DOT(x, x) (read before any SCALE or MATVEC overwrites it), `ms = max(ss >> 4, 1)` | DOT |
 | 2 | `n`, `q`, `m6`: shift `ms` right by 2 while it is 64 or more (`q` shifts, one cycle each; the same as `n = bitlength`, `q = max(0, (n-5)>>1)`, `m6 = ms >> 2q`); `r` = RSQ[m6] through the unit's LUT | LUT sel 2 |
@@ -62,8 +62,7 @@ second token in flight, attention.
 
 ## Cycles
 
-Measured with tiles that answer without delay (`cycles_b8_uniform`, 16 layers; all precisions give the same numbers for
-the die, the tile time is what changes):
+Measured with tiles that answer without delay (`cycles_b8_uniform`, 16 layers; the die knows no precision: the numbers are the same for every allocation, the tile time is what changes):
 
 | phase | cycles per layer | what |
 |---|---|---|
@@ -80,7 +79,7 @@ Per token on top of two layers: EMBED and ROW (about 40 with a tile that answers
 ## Verification
 
 The tiles are behavioral models in the bench (`tb/moe_ctrl_bench.vh`, included by `tb/tb_moe_ctrl.v`). A tape per
-precision and router pattern (`data/tape_b<bits>_<pattern>.hex`, written by `gen_ctrl_vectors.py` from the golden model,
+allocation and router pattern (`data/tape_<alloc>_<pattern>.hex`, `alloc` = `b2`, `b4`, `b8` or `mixed`, the precision of the expert records of decision A in 4.3: the die does not know it, only the values of the RES payloads differ; written by `gen_ctrl_vectors.py` from the golden model,
 format in its docstring) holds the token ids, the expected output bytes, and per tile the bytes the die must send (type,
 payload, with PREFETCH bytes marked so that `pf_en = 0` simply skips them) and the bytes the tile answers (ACK, ROW from
 the embedding table, RES with the golden `ya` and `yb` in the order the tile gets the ACTs). The router image is
@@ -99,18 +98,19 @@ cuts a run to the first k tokens. Options are listed in the header of the bench.
 
 | patterns | what | tokens |
 |---|---|---|
-| `uniform`, `skewed` | the golden routers, seed 1, at 2, 4 and 8 bits | 8 |
-| `edge` (2 and 8 bits) | a router and an embedding table made for the die: logits that tie (a and bb, second place and a third), dlt = 0 and dlt >= 31, saturated logits, every bit length of the mean square and q from 0 to 5, a zero vector | 16 |
+| `uniform`, `skewed` | the golden routers, seed 1, for the allocations `b2`, `b4`, `b8` and `mixed` | 8 |
+| `edge` (`mixed`) | a router and an embedding table made for the die: logits that tie (a and bb, second place and a third), dlt = 0 and dlt >= 31, saturated logits, every bit length of the mean square and q from 0 to 5, a zero vector | 16 |
 
 Coverage facts the fast test checks (`chip/tests/test_moe_ctrl_example.py`): `uniform` has ties, a > bb and a and bb on
-one tile at every precision; `edge` has ties, dlt = 0, dlt >= 31, q = 0..5 and bit lengths 1 and 15.
+one tile at every allocation; `edge` has ties, dlt = 0, dlt >= 31, q = 0..5 and bit lengths 1 and 15.
 
-The tests of `chip.yaml`: all 12 combinations of 2, 4, 8 bits x uniform, skewed x pf 0, 1, each with a different mix of
-delays, gaps, backpressure, serial tiles and pauses; two edge runs; two restart runs (`runs=2`); the wrong-tag run; the
-cycle measurement; and the same 17 runs (not the cycle measurement, it reads the hierarchy) at **gate level**.
+The tests of `chip.yaml`: all 16 combinations of the allocations b2, b4, b8, mixed x uniform, skewed x pf 0, 1, each with a different mix of
+delays, gaps, backpressure, serial tiles and pauses; two edge runs (one of them with a restart); one restart run on
+b4_uniform (`runs=2`); the wrong-tag run; the
+cycle measurement; and the same 20 runs (not the cycle measurement, it reads the hierarchy) at **gate level**.
 
-Time (sky130A): the 18 RTL tests take 55 s together (one run: 2 to 4 s). A gate-level run on the synthesized netlist takes
-20 s for 8 tokens and 37 s for 16, so there is no subset and every entry runs the whole tape; the routed netlist has
+Time (sky130A): the 21 RTL tests take about 2 minutes together (one run: 2 to 4 s). A gate-level run on the synthesized netlist takes
+about 20 s for 8 tokens and 37 s for 16, so there is no subset and every entry runs the whole tape; the routed netlist has
 buffers and takes longer. (A first gate-level run hung in 13 minutes: registers that start as X in the netlist made the
 state machine X in places where the RTL is not; every register of the sequencer and of the engines now has a reset, which
 costs about 450 flip-flop enables, 1 % of the area of the netlist.)
@@ -137,7 +137,7 @@ uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examp
 | `scale_shift_ignores_q` | xn = SCALE(x, r, 3) without the + q | b2_uniform_pf0: byte to tile |
 | `rsq_table_not_selected` | r is looked up in the SILU table instead of RSQ | b2_uniform_pf0: byte to tile |
 | `router_base_ignores_layer` | layer 1 routes with the router words of layer 0 | b2_uniform_pf0: byte to tile |
-| `dlt_not_clamped` | gate: SIG index is dlt mod 32 instead of min(dlt, 31) | b2_edge_pf1: output byte |
+| `dlt_not_clamped` | gate: SIG index is dlt mod 32 instead of min(dlt, 31) | mixed_skewed_pf0: output byte |
 | `gate_gb_wrong` | gate: gb = 255 - ga instead of 256 - ga | b2_uniform_pf0: byte to tile |
 | `gate_ga_gb_swapped` | ya is weighted with gb instead of ga | b2_uniform_pf0: byte to tile |
 | `residual_adds_tb` | x = VADD(x, tb) instead of x = VADD(x, o) | b2_uniform_pf0: byte to tile |
@@ -148,18 +148,18 @@ uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_ctrl chip/examp
 | `prefetch_ignores_pf_en` | PREFETCH is sent although pf_en = 0 | b2_uniform_pf0: byte to tile |
 | `last_of_layer_1_not_updated` | last[1] is never marked valid: no PREFETCH of layer 1 (nothing is remembered for layer 1) | b2_uniform_pf1: byte to tile |
 | `last_a_not_updated` | last[0].a is not updated: PREFETCH(0) names an old expert | b2_uniform_pf1: byte to tile |
-| `start_keeps_predictions` | start does not clear last[] (a restart sends PREFETCH for layer 1 of the first token) | b8_edge_pf1_restart: byte to tile |
-| `config_precision_wrong` | CONFIG sends 8 for prec = 1 (4 bits) | b4_uniform_pf0: byte to tile |
+| `start_keeps_predictions` | start does not clear last[] (a restart sends PREFETCH for layer 1 of the first token) | mixed_edge_pf1_restart: byte to tile |
+| `config_payload_not_zero` | CONFIG payload byte is 8 instead of the reserved 0 (the die sends a precision) | b2_uniform_pf0: byte to tile |
 | `tokens_before_all_ack` | the die takes a token after the first ACK instead of the fourth | b2_skewed_pf0: message before all ACK of the CONFIG |
 | `out_last_early` | out_last on the 15th byte | b2_uniform_pf0: out_last |
-| `res_matched_by_arrival` | RES is stored by arrival order (first to ya, second to yb) instead of by tag, layer and expert (wrong when bb's tile answers first) | b2_uniform_pf0: no output for token 0 (run 0) after 400000 cycles |
+| `res_matched_by_arrival` | RES is stored by arrival order (first to ya, second to yb) instead of by tag, layer and expert (wrong when bb's tile answers first) | b2_uniform_pf0: no output for token 0 (run 0) |
 | `res_destinations_swapped` | the RES of a is stored in yb and the other in ya | b2_uniform_pf0: byte to tile |
-| `tag_not_matched` | RES is matched on layer and expert only, the tag is ignored (a RES with a wrong tag is used) | b8_uniform_badtag: err stays low after a RES with a wrong tag |
+| `tag_not_matched` | RES is matched on layer and expert only, the tag is ignored (a RES with a wrong tag is used) | b8_uniform_badtag: err stays low |
 | `rx_ready_ignores_write_port` | a receive engine takes payload bytes without waiting for the write port (bytes lost when two RES overlap) | b2_uniform_pf0: output byte |
 | `tx_byte_not_held` | transmit: valid drops after one cycle although the tile was not ready (byte lost) | b2_uniform_pf1: link byte changed before it moved |
 | `tx_l_one_early` | transmit: l on the second to last byte | b2_uniform_pf0: l on the wrong byte |
 
-32 mutations, 32 caught, 0 missed (`--jobs 8`, 3 minutes). The mutations are in the RTL of the die; the
+32 mutations, 32 caught, 0 missed (`--jobs 6`, 4 minutes). The mutations are in the RTL of the die; the
 unit is shared from a sibling folder (the tool reads it from there, so it cannot be mutated here: the unit has its own
 mutation list). One mutation of the first list was **equivalent**, not missed: dropping `ms = max(ms, 1)` changes nothing,
 because `RSQ[0] = RSQ[1]` (the table is `256 / sqrt(max(i, 1))`) and `q = 0` for both; the clamp is kept because the note
@@ -180,12 +180,12 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 | | sky130A | gf180mcuD |
 |---|---|---|
 | shortest passing period / fmax from it | TBD | TBD |
-| cells after synthesis | 11656 | TBD |
-| flip-flops | 3547 (3101 with enable, 446 without) | TBD |
-| of which the router memory | 2048 (57.7 % of the flip-flops, 61.5k um2 = 37.6 % of the cell area, without its 256-to-1 read mux) | TBD |
-| of which the unit's vector registers (8 x 16 x 8) | 1024 (30.7k um2, 18.8 %) | TBD |
-| cell area after synthesis | 163727 um2 | TBD |
+| cells after synthesis | 11604 | 18885 |
+| flip-flops | 3545 (3101 with enable, 444 without) | 3545 (dffq, the enable is a mux in front) |
+| of which the router memory | 2048 (57.8 % of the flip-flops; sky130A 61.5k um2 = 37.6 % of the cell area, without its 256-to-1 read mux) | 2048 |
+| of which the unit's vector registers (8 x 16 x 8) | 1024 (30.7k um2, 18.8 %) | 1024 |
+| cell area after synthesis | 163382 um2 | 570666 um2 |
 | die area / final utilization | TBD | TBD |
 | total power as reported | TBD | TBD |
 | DRC / LVS / antenna / XOR | TBD | TBD |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 55, 58, TBD | TBD |
+| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | about 115 (21 tests), about 45, TBD | about 115, about 100 (loaded machine), TBD |

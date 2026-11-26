@@ -156,17 +156,17 @@
   {
     "id": "start_keeps_predictions",
     "file": "rtl/moe_ctrl.v",
-    "find": "prec_q <= prec; pf_q <= pf_en; lv_q <= 2'd0;",
-    "replace": "prec_q <= prec; pf_q <= pf_en;",
+    "find": "pf_q <= pf_en; lv_q <= 2'd0;",
+    "replace": "pf_q <= pf_en;",
     "description": "start does not clear last[] (a restart sends PREFETCH for layer 1 of the first token)",
     "count": 2
   },
   {
-    "id": "config_precision_wrong",
-    "file": "rtl/moe_ctrl.v",
-    "find": "wire [1:0] pcode = (prec_q == 2'd0) ? 2'd0 : ((prec_q == 2'd1) ? 2'd1 : 2'd2);",
-    "replace": "wire [1:0] pcode = (prec_q == 2'd0) ? 2'd0 : 2'd2;",
-    "description": "CONFIG sends 8 for prec = 1 (4 bits)"
+    "id": "config_payload_not_zero",
+    "file": "rtl/moe_ctrl_tx.v",
+    "find": "if (wt_q == T_CFG)      byte_n = 8'd0;",
+    "replace": "if (wt_q == T_CFG)      byte_n = 8'd8;",
+    "description": "CONFIG payload byte is 8 instead of the reserved 0 (the die sends a precision)"
   },
   {
     "id": "tokens_before_all_ack",

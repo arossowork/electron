@@ -7,7 +7,7 @@
 Files in data/ (all lines are hex, read with $readmemh):
 
     router_<pattern>.hex      256 lines of 2 digits: the router memory image, written through cfg_we/cfg_addr/cfg_data.
-    tape_b<bits>_<pattern>.hex  lines of 4 digits {kind, byte}; one run: CONFIG, then the tokens.
+    tape_<alloc>_<pattern>.hex  lines of 4 digits {kind, byte}; one run: CONFIG(0), then the tokens (`alloc` = b2, b4, b8 or mixed).
 
 Tape kinds (the bench splits the tape by kind before the run; the order of lines of one kind is the order that counts):
 
@@ -24,8 +24,9 @@ Tape kinds (the bench splits the tape by kind before the run; the order of lines
                                 every header byte (header bytes of the tape carry tag 0, and so do the EXP headers: the
                                 bench masks the tag nibble when it compares)
 
-Packet bytes follow docs/moe-tile.md 8.2: ACT type 1 {layer, expert, xn x 16}, PREFETCH 2 {layer, expert}, CONFIG 3 {b},
-RES 4 {layer, expert, y x 16}, EMBED 5 {token}, ROW 6 {token, row x 16}, ACK 7. Everything but the tags comes from the
+Packet bytes follow docs/moe-tile.md 8.2: ACT type 1 {layer, expert, xn x 16}, PREFETCH 2 {layer, expert}, CONFIG 3 {0},
+RES 4 {layer, expert, y x 16}, EMBED 5 {token}, ROW 6 {token, row x 16}, ACK 7. CONFIG carries one reserved byte, 0 (the
+precision belongs to the expert record, note 4.3 decision A). Everything but the tags comes from the
 golden model (`moe_model.Model.run`: messages, layer records, expert outputs). The messages with pf_en = 0 are the ones
 without PREFETCH (the generator asserts that against a second golden run with prefetch=False).
 
@@ -37,8 +38,9 @@ embedding table and the router of the golden Model object are replaced (the mode
       one constant sign for odd tokens (a constant row makes the +-120 router rows saturate the logits, dlt >= 31);
     - router rows: all +120, all -120, two all-zero rows (tie), a small random row and its copy (tie), a random +-6 row
       and its copy (tie): logits tie in many layers, and a tie between `a` and `bb` happens;
-    all 16 tokens once. Generated only for 2 and 8 bits (the control die's work does not depend on b, but the data
-    paths and the saturations do).
+    all 16 tokens once. Generated for the `mixed` allocation only: the control die does not know the precision, the
+    allocation changes only the values of the expert outputs `ya` and `yb` and with them the saturations of the die's
+    SCALE and VADD.
 """
 
 import argparse
@@ -59,12 +61,13 @@ NTOKENS = 8
 DATA = HERE / "data"
 END, TOK, XOUT, EXP, EXP_PF, REP, MARK_E, MARK_R = 0x00, 0x01, 0x02, 0x10, 0x14, 0x20, 0x40, 0x48
 TYPE = {"ACT": 1, "PREFETCH": 2, "CONFIG": 3, "RES": 4, "EMBED": 5, "ROW": 6, "ACK": 7}
-CONFIGS = [(b, p) for p in ("uniform", "skewed") for b in ops.BITS] + [(2, "edge"), (8, "edge")]
+ALLOCS = ("b2", "b4", "b8", "mixed")
+CONFIGS = [(a, p) for p in ("uniform", "skewed") for a in ALLOCS] + [("mixed", "edge")]
 EDGE_AMPS = [0, 1, 3, 5, 6, 8, 12, 16, 24, 32, 48, 64, 80, 100, 127, 128]
 
 
-def tape_name(b, pattern):
-    return f"tape_b{b}_{pattern}.hex"
+def tape_name(alloc, pattern):
+    return f"tape_{alloc}_{pattern}.hex"
 
 
 # ---- the edge pattern ---------------------------------------------------------------------------------------------
@@ -87,10 +90,10 @@ def edge_router_rows(layer):
     return [[120] * ops.D, [-120] * ops.D, [0] * ops.D, [0] * ops.D, small, list(small), mid, list(mid)]
 
 
-def make_model(b, pattern):
+def make_model(alloc, pattern):
     if pattern != "edge":
-        return mm.Model(SEED, b, pattern), mm.gen_tokens(SEED, NTOKENS)
-    m = mm.Model(SEED, b, "uniform")
+        return mm.Model(SEED, alloc, pattern), mm.gen_tokens(SEED, NTOKENS)
+    m = mm.Model(SEED, alloc, "uniform")
     m.embed = edge_embed()
     m.router_rows = [edge_router_rows(layer) for layer in range(ops.L)]
     m.router_words = [ops.pack_router(rows) for rows in m.router_rows]
@@ -106,9 +109,9 @@ def u8(vec):
     return [v & 0xFF for v in vec]
 
 
-def tape(b, pattern):
+def tape(alloc, pattern):
     """The tape of one run as a list of (kind, byte) and the number of tokens."""
-    m, tokens = make_model(b, pattern)
+    m, tokens = make_model(alloc, pattern)
     run = m.run(tokens, prefetch=True)
     nopf = m.run(tokens, prefetch=False)
     stripped = [x for x in run["messages"] if x.kind != "PREFETCH"]
@@ -138,8 +141,8 @@ def tape(b, pattern):
 
     for _ in range(ops.T):
         msg = take()
-        assert msg.kind == "CONFIG" and msg.arg == b
-        message(msg, [msg.arg], [hdr("ACK")])
+        assert msg.kind == "CONFIG" and msg.arg == 0
+        message(msg, [0], [hdr("ACK")])
     mark(0)
     for k, r in enumerate(run["tokens"], 1):
         msg = take()
@@ -170,7 +173,7 @@ def hex_tape(words):
 
 
 def router_image(pattern):
-    m, _ = make_model(8, pattern)
+    m, _ = make_model("b8", pattern)
     return [w for words in m.router_words for w in words]
 
 
@@ -178,16 +181,16 @@ def generate():
     files = {}
     for pattern in ("uniform", "skewed", "edge"):
         files[f"router_{pattern}.hex"] = "".join(f"{w:02x}\n" for w in router_image(pattern))
-    for b, pattern in CONFIGS:
-        words, _ = tape(b, pattern)
-        files[tape_name(b, pattern)] = hex_tape(words)
+    for alloc, pattern in CONFIGS:
+        words, _ = tape(alloc, pattern)
+        files[tape_name(alloc, pattern)] = hex_tape(words)
     return files
 
 
 # ---- what the tapes cover -----------------------------------------------------------------------------------------
-def coverage(b, pattern):
+def coverage(alloc, pattern):
     """Facts about the routing and the normalization of one run, from the golden layer records."""
-    m, tokens = make_model(b, pattern)
+    m, tokens = make_model(alloc, pattern)
     run = m.run(tokens, prefetch=True)
     c = {"tie_a_bb": 0, "tie_lower": 0, "dlt_ge31": 0, "dlt_0": 0, "same_tile": 0, "ms_clamp": 0, "n": set(), "q": set(),
          "layers": 0, "a_gt_bb": 0, "pf": sum(1 for x in run["messages"] if x.kind == "PREFETCH"), "saturated_x": 0}
@@ -215,10 +218,10 @@ def stats():
     print(f"{len(files)} files, {total} bytes")
     for name, text in files.items():
         print(f"  {name:28s} {len(text):6d} bytes")
-    for b, pattern in CONFIGS:
-        c = coverage(b, pattern)
+    for alloc, pattern in CONFIGS:
+        c = coverage(alloc, pattern)
         c["n"], c["q"] = sorted(c["n"]), sorted(c["q"])
-        print(f"b={b} {pattern:8s}", c)
+        print(f"{alloc:5s} {pattern:8s}", c)
 
 
 def main(argv=None):

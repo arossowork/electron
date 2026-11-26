@@ -14,8 +14,8 @@
 // tile's valid, so a model never makes its valid depend on a ready.
 //
 // Plusargs (all optional except where noted): +datadir=<folder of the tapes> (default data), +tape=<name> (default
-// b8_uniform, file tape_<name>.hex), +router=<pattern> (file router_<pattern>.hex, default uniform), +bits=2|4|8
-// (the `prec` input, default 8; it must be the b of the tape), +pf=0|1 (pf_en and whether PREFETCH is expected; default 1),
+// b8_uniform, file tape_<name>.hex), +router=<pattern> (file router_<pattern>.hex, default uniform; the tape name
+// is <allocation>_<pattern>, the allocation b2, b4, b8 or mixed only changes the values of the RES payloads), +pf=0|1 (pf_en and whether PREFETCH is expected; default 1),
 // +runs=1|2 (the whole run twice: start, tokens, start, tokens: `start` must forget the predictions; default 1),
 // +dly=<cycles> +dlyt=<cycles> +dlyr=<cycles> (a tile answers dly + t*dlyt + random(0..dlyr) cycles after it got the
 // message; default 0), +gap=<0..15> (a tile's valid is held back in gap of 16 cycles, per byte), +bp=<0..15> (a tile's
@@ -35,7 +35,6 @@
     // ports of the die
     reg        cfg_we = 1'b0;
     reg [7:0]  cfg_addr = 8'd0, cfg_data = 8'd0;
-    reg [1:0]  prec = 2'd2;
     reg        pf_en = 1'b1;
     reg        start = 1'b0;
     reg        tok_valid = 1'b0;
@@ -51,7 +50,7 @@
     moe_ctrl dut (
         .clk(clk), .rst_n(rst_n),
         .cfg_we(cfg_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data),
-        .prec(prec), .pf_en(pf_en), .start(start),
+        .pf_en(pf_en), .start(start),
         .tok_valid(tok_valid), .tok_ready(tok_ready), .tok_id(tok_id),
         .out_valid(out_valid), .out_data(out_data), .out_last(out_last),
         .idle(idle), .err(err),
@@ -62,7 +61,7 @@
     reg [8*200-1:0] datadir;
     reg [8*100-1:0] tapename, routername;
     reg [8*300-1:0] path;
-    integer ntok_lim = 0, bits = 8, pf = 1, runs = 1, dly = 0, dlyt = 0, dlyr = 0, gap = 0, bp = 0, serial = 0, tokgap = 0;
+    integer ntok_lim = 0, pf = 1, runs = 1, dly = 0, dlyt = 0, dlyr = 0, gap = 0, bp = 0, serial = 0, tokgap = 0;
     integer rseed = 32'h5eed0001, badtag = 0, tmp;
     reg [15:0] tapem [0:TAPEMAX-1];
     reg [7:0]  rmem [0:255];
@@ -390,7 +389,6 @@
             exp_ptr[ki] = 0; rep_ptr[ki] = 0; rep_alloc[ki] = 0; rcv_idx[ki] = 0; q_n[ki] = 0; q_head[ki] = 0;
             tx_act[ki] = 1'b0; rx_clear[ki] = 1'b0; hold_v[ki] = 1'b0; msgs_in[ki] = 0; tx_idx[ki] = 0; tx_len[ki] = 0;
         end
-        if ($value$plusargs("bits=%d", tmp)) bits = tmp;
         if (!$value$plusargs("router=%s", routername)) routername = "uniform";
         if ($value$plusargs("pf=%d", tmp)) pf = tmp;
         if ($value$plusargs("runs=%d", tmp)) runs = tmp;
@@ -413,7 +411,6 @@
             $display("FAIL tape: %0d tokens, %0d output bytes", ntok, nx);
             $finish;
         end
-        prec = (bits == 2) ? 2'd0 : ((bits == 4) ? 2'd1 : 2'd2);
         pf_en = (pf != 0);
 
         // reset, router memory

@@ -20,6 +20,7 @@ from icflow.tools.runner import HostRunner
 
 EX = EXAMPLES / "moe_ctrl"
 GOLDEN = EXAMPLES / "moe_tile" / "data"
+ALLOCS = ("b2", "b4", "b8", "mixed")
 NOTE = EXAMPLES.parents[1] / "docs" / "moe-tile.md"
 
 
@@ -59,11 +60,11 @@ def test_project_checks_clean():
     project, issues = check_project(EX)
     assert project is not None and issues == []
     names = {t.name: t.level for t in project.tests}
-    # 2, 4 and 8 bits x uniform and skewed x pf 0 and 1 are all there
-    for b in (2, 4, 8):
+    # every allocation x uniform and skewed x pf 0 and 1 are all there, at RTL and at gate level
+    for alloc in ALLOCS:
         for pattern in ("uniform", "skewed"):
             for pf in (0, 1):
-                assert f"b{b}_{pattern}_pf{pf}" in names
+                assert f"{alloc}_{pattern}_pf{pf}" in names and f"gate_{alloc}_{pattern}_pf{pf}" in names
     assert {"cycles_b8_uniform", "b8_uniform_badtag"} <= set(names)
     assert sorted(project.data_files) == sorted(f"data/{p.name}" for p in (EX / "data").glob("*.hex"))
 
@@ -74,7 +75,7 @@ def test_every_test_names_an_existing_tape_and_router():
         args = dict(a.split("=", 1) for a in t.get("plusargs", []))
         assert (EX / "data" / f"tape_{args['tape']}.hex").is_file(), t["name"]
         assert (EX / "data" / f"router_{args['router']}.hex").is_file(), t["name"]
-        assert args["tape"].startswith(f"b{args['bits']}_"), t["name"]
+        assert args["tape"].split("_")[0] in ALLOCS and "bits" not in args, t["name"]     # the die knows no precision
         assert "pf" not in args or args["pf"] in ("0", "1")
 
 
@@ -103,14 +104,14 @@ def test_tapes_are_small_and_well_formed():
     assert total + sum(q.stat().st_size for q in (EX / "data").glob("router_*.hex")) < 120_000
 
 
-@pytest.mark.parametrize("b", [2, 4, 8])
+@pytest.mark.parametrize("alloc", ALLOCS)
 @pytest.mark.parametrize("pattern", ["uniform", "skewed"])
 @pytest.mark.parametrize("pf", [0, 1])
-def test_tape_agrees_with_the_golden_trace_data(b, pattern, pf):
+def test_tape_agrees_with_the_golden_trace_data(alloc, pattern, pf):
     """The messages of the tape are the committed golden trace (moe_tile/data/trace_*.json) and the expected output
     is the committed golden `expect_*.hex`: an independent check of the generator."""
-    trace = json.loads((GOLDEN / f"trace_b{b}_{pattern}_pf{pf}.json").read_text())
-    words = parse_tape(f"tape_b{b}_{pattern}.hex")
+    trace = json.loads((GOLDEN / f"trace_{alloc}_{pattern}_pf{pf}.json").read_text())
+    words = parse_tape(f"tape_{alloc}_{pattern}.hex")
     for t in range(4):
         got = tile_messages(words, gen.EXP, t, pf=bool(pf))
         want = [m for m in trace["messages"] if m["tile"] == t]
@@ -121,8 +122,9 @@ def test_tape_agrees_with_the_golden_trace_data(b, pattern, pf):
                 assert g[1:3] == [w["layer"], w["expert"]]
             elif w["kind"] in ("CONFIG", "EMBED"):
                 assert g[1] == w["arg"]
+                assert w["kind"] != "CONFIG" or g[1] == 0                  # CONFIG(0): one reserved byte
     xs = [v for k, v in words if k == gen.XOUT]
-    assert xs == [int(line, 16) for line in (GOLDEN / f"expect_b{b}_{pattern}.hex").read_text().split()]
+    assert xs == [int(line, 16) for line in (GOLDEN / f"expect_{alloc}_{pattern}.hex").read_text().split()]
     assert [v for k, v in words if k == gen.TOK] == [int(x, 16) for x in (GOLDEN / "tokens.hex").read_text().split()]
 
 
@@ -132,12 +134,11 @@ def test_router_images_are_the_golden_ones(pattern):
 
 
 def test_edge_pattern_covers_what_it_is_for():
-    for b in (2, 8):
-        c = gen.coverage(b, "edge")
-        assert c["tie_a_bb"] > 0 and c["tie_lower"] > 0 and c["dlt_ge31"] > 0 and c["dlt_0"] > 0 and c["ms_clamp"] > 0
-        assert c["q"] == {0, 1, 2, 3, 4, 5} and {1, 7, 8, 14, 15} <= c["n"]
-    for b in (2, 4, 8):
-        c = gen.coverage(b, "uniform")
+    c = gen.coverage("mixed", "edge")
+    assert c["tie_a_bb"] > 0 and c["tie_lower"] > 0 and c["dlt_ge31"] > 0 and c["dlt_0"] > 0 and c["ms_clamp"] > 0
+    assert c["q"] == {0, 1, 2, 3, 4, 5} and {1, 7, 8, 14, 15} <= c["n"]
+    for alloc in ALLOCS:
+        c = gen.coverage(alloc, "uniform")
         assert c["same_tile"] > 0 and c["a_gt_bb"] > 0 and c["tie_a_bb"] > 0
 
 
@@ -156,7 +157,7 @@ def test_ports_of_the_rtl_are_in_section_9_of_the_note():
     start = text.index("\nmodule moe_ctrl")
     top = text[start:text.index("\n);", start)]
     ports = re.findall(r"(?:input|output)\s+wire\s*(?:\[[^\]]*\])?\s*(\w+)", top)
-    assert len(ports) >= 20
+    assert len(ports) >= 20 and "prec" not in ports       # the precision belongs to the expert record (note 4.3, A)
     note = NOTE.read_text()
     section = note[note.index("## 9."):note.index("## 10.")]
     for p in ports:
