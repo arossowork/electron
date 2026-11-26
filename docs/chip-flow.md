@@ -98,6 +98,51 @@ Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip
 
 Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
 
+## Optional stage: SPICE against STA (`spice`)
+
+A project with a `spice:` key (`docs/chip-yaml.md`) gets a stage that takes the worst timing paths of the routed design, simulates each one in SPICE, and puts the SPICE delay next to the delay of OpenSTA. It does not replace STA. It answers one question: is the delay that the liberty tables give for these paths about what the transistors do?
+
+### What it runs
+
+1. `sta` (OpenSTA, from the image) reads the final netlist, the SDC and the SPEF of the typical corner (`nom_tt_025C_1v80` for sky130A, `nom_tt_025C_5v00` for gf180mcuD, the flow's default corner), picks the N worst setup paths (one per endpoint) and the worst hold path, prints each as a `report_checks` listing, and writes a SPICE netlist of each with `write_path_spice`. The netlist has the clock path from the clock port, the cells of the path as subcircuits of the PDK, the other cells on the nets as loads with their inputs held at the level that lets the path switch, and the parasitics of the nets as RC networks from the SPEF.
+2. ngspice simulates it with the PDK device models (`tt` for sky130A, `typical` for gf180mcuD). Two at a time.
+3. The SPICE delay is the time from the 50 % point of the first pin of the path (the clock or input port) to the 50 % point of the endpoint, each in the direction of its transition. The STA delay is the same interval in the OpenSTA report. Both start at the same pin, so the clock tree, the clock-to-output delay and the logic are all inside.
+
+Two things needed work, and they are done in `icflow/tools/spicepath.py`:
+
+- OpenSTA's reader of cell subcircuits takes the last word of a line as the subcircuit name; the PDK files end device lines with `w=... l=...`. The copy that OpenSTA reads has the parameters removed and the transistor models defined empty; the netlist that ngspice reads has the original definitions back.
+- A flip-flop has two stable states, and OpenSTA writes no initial state, so a naive run can start in the state where nothing switches (it did: `counter8` showed no transition on three of four paths). For a path launched by a flip-flop the deck now has a pre-roll: D starts at the opposite level, a first clock pulse loads it, D moves to the value OpenSTA chose, and the second edge is the one measured.
+
+### What it reads from `sta` (assumptions)
+
+The stage reads only the run directory `build/<pdk>/runs/icflow/` that the flow leaves behind, and none of the code, metrics or reports of the `sta` stage. If the flow's layout changes, these are the things to check:
+
+1. `resolved.json` with the keys `DEFAULT_CORNER`, `CELL_LIBS` (corner pattern to liberty files), `CELL_SPICE_MODELS`, `PDK_ROOT`, `VDD_PIN`, `GND_PIN`.
+2. A directory `*-openroad-stapostpnr` (proof that `sta` ran; its content is not read).
+3. `final/nl/<top>.nl.v`, `final/sdc/<top>.sdc` and `final/spef/<c>/<top>.<c>.spef`, where `<c>` is the first word of `DEFAULT_CORNER` (`nom`).
+4. The default corner is a typical one (`_tt_` in its name). Another corner is an error, because the device models used are typical.
+
+Output in `build/<pdk>/spice/`: `paths.tcl`, `sta.log` (the reports), `p<n>.run.sp` (the deck of path n), `p<n>.log`, `results.json`.
+
+### Measured
+
+Four paths per project (3 setup, 1 hold), `counter8` and `uart_tx`, both PDKs, real tools. Error is (SPICE - STA) / STA.
+
+| project | PDK | STA delay | SPICE delay | error |
+|---|---|---|---|---|
+| `counter8` | sky130A | 0.77 to 0.99 ns | 0.52 to 0.58 ns | -34 % to -43 % |
+| `uart_tx` | sky130A | 0.80 to 1.81 ns | 0.54 to 1.27 ns | -28 % to -37 % |
+| `counter8` | gf180mcuD | 1.61 to 2.58 ns | 0.97 to 1.02 ns | -39 % to -62 % |
+| `uart_tx` | gf180mcuD | 1.58 to 3.92 ns | 0.97 to 2.01 ns | -36 % to -52 % |
+
+Time: 35 to 85 s for four paths on a machine at a load of 10 to 30.
+
+SPICE is always faster, by a third to a half. This is a property of the inputs, not noise: the cell netlists in both PDKs (`sky130_fd_sc_hd.spice`, `gf180mcu_fd_sc_mcu7t5v0.spice`) have no resistors or capacitors (no line starting with R or C in either file) and the PDKs ship no extracted version with parasitics, while the liberty tables were characterised on extracted cells. The wires between the cells are in the SPICE netlist (from the SPEF); the inside of each cell is not. So the numbers say that SPICE and STA agree on the shape (every path of one project is off by a similar amount, and the order of the paths is the same) and that the absolute error of this method is tens of percent. Do not set `max_error_pct` below the measured range of your PDK; a limit of about 60 % catches a path that is wrong by a lot more than the systematic offset, and `error_spread_pct` (largest minus smallest signed error: 9 to 22 points in the table) is the better number to watch for a regression. Which limit the project wants is an open decision.
+
+### Why not the whole chip
+
+SPICE solves the circuit equations of every transistor at every time step. A routed block has tens of thousands of cells and hundreds of thousands of transistors, and the parasitic network of every net on top. One path of about 10 stages, with a few dozen load cells, 4 ns of simulated time and a 5 ps maximum step, took 40 to 80 s in ngspice with BSIM models here. The cost grows with the number of devices (faster than linearly, because of the matrix solve) and with the number of simulated cycles. A chip test (`rv32i_core` runs about 800000 cycles of its long test) is a million times longer than a path. Besides time, memory and convergence problems, a full-chip run needs input vectors that exercise the critical paths, an initial state for every flip-flop, and the parasitics inside the cells, which the PDKs do not give. And the result would be waveforms, not a verdict. This stage checks a bounded set of paths, which is what SPICE can do here. Full-chip SPICE is not feasible with this flow, and the stage does not pretend to be it.
+
 ## Optional stage: formal properties (`formal`)
 
 A project with `formal.tasks` (`docs/chip-yaml.md`) gets a stage that runs SymbiYosys (`sby -f -d <dir> <task>.sby`) once per task, on the RTL only. For each task the stage writes `build/<pdk>/formal/<task>/<task>.sby` (the `read_verilog -formal -sv` lines, the `chparam` lines and `prep -top`), runs it, and keeps the log and the counterexample traces. The engine is `smtbmc yices`.

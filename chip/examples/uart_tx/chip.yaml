@@ -47,3 +47,8 @@ formal:
     - {name: uart_frame_prove, mode: prove, depth: 12, verifies: [R22]}
     - {name: uart_frame_bmc, mode: bmc, depth: 90, parameters: {CLKS_PER_BIT: 5}}
     - {name: uart_frame_cover, mode: cover, depth: 60, parameters: {CLKS_PER_BIT: 4}}
+
+# Optional stage: the worst paths in SPICE against OpenSTA (docs/chip-flow.md, "SPICE against STA").
+spice:
+  setup_paths: 3
+  hold_paths: 1

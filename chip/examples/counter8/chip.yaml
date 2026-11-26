@@ -44,3 +44,8 @@ formal:
   tasks:
     - {name: counter8_props, mode: prove, depth: 4, files: [formal/counter8_props.sv], top: counter8_props, verifies: [R22]}
     - {name: counter8_reach, mode: cover, depth: 25, files: [formal/counter8_props.sv], top: counter8_props}
+
+# Optional stage: the worst paths in SPICE against OpenSTA (docs/chip-flow.md, "SPICE against STA").
+spice:
+  setup_paths: 3
+  hold_paths: 1

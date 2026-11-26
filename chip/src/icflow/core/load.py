@@ -12,9 +12,9 @@ from ..pdk import PDK_NAME
 from .model import (ALL_STAGE_NAMES, METHODS, PRIORITIES, SIMULATORS, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit,
                     Pdk, Project, Requirement, SimTest, Target)
 from .profiles import PROFILES
-from .specs import load_formal, load_fpga
+from .specs import load_formal, load_fpga, load_spice
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "fpga", "formal")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "fpga", "formal", "spice")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -329,5 +329,6 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
                       pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
                       limits=tuple(limits), requirements=tuple(reqs), product=product,
-                      fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")))
+                      fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")),
+                      spice=load_spice(ctx, raw.get("spice")))
     return project, ctx.issues

@@ -112,6 +112,21 @@ Pin constraints come from the project and are never guessed. Give `pins` or `con
 
 Metrics: `luts` (nextpnr `TRELLIS_COMB` after packing: logic, carry and pass-through LUT4 slices), `ffs`, `bram` (`DP16KD`), `dsp` (`MULT18X18D`, `ALU54B`), `io`, `fits` (1 or 0), `fmax_mhz` (lowest clock of the design), `target_mhz`, `timing_met`, `bitstream_bytes`, and `synth_luts`, `synth_ffs`, `synth_bram` (Yosys numbers, before placement). The stage fails when the design does not fit, a pin or the package is invalid, or a clock is below its target.
 
+### `spice`
+
+```yaml
+spice:
+  setup_paths: 5          # the N worst setup paths, one per endpoint (1 to 50, default 5)
+  hold_paths: 1           # the worst hold paths (0 to 50, default 1)
+  max_error_pct: 60       # limit on |SPICE delay - STA delay| / STA delay, in percent. Default: none, the stage only reports.
+  timeout_s: 1800         # for the whole stage; default: the tool timeout of the flow
+  verifies: [R23]
+```
+
+The stage `spice` runs after `sta` and compares the delay of the worst paths in SPICE with the delay OpenSTA reports. It needs the routed design of the flow (`sta` must have run) and reads nothing else. A path fails when its endpoint does not switch in the simulation (never a made-up delay) or, if `max_error_pct` is set, when its error is above the limit. Without `max_error_pct` the stage passes when every path was simulated. The choice of a limit is a product decision; read the section "SPICE against STA" in `docs/chip-flow.md` before you set one, because the error is not centred on zero.
+
+Metrics: `paths` (a list; per path `kind` setup or hold, `startpoint`, `endpoint`, `sta_ns`, `spice_ns`, `error_pct`, `failed`, `note`, `per_pin`), `paths_simulated`, `paths_failed`, `worst_error_pct`, `mean_abs_error_pct`, `error_spread_pct` (largest minus smallest signed error), `corner`. `limits` can use the scalar ones (`spice.worst_error_pct`, `spice.error_spread_pct`).
+
 ### `formal`
 
 ```yaml

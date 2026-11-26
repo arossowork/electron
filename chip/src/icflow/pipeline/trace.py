@@ -41,7 +41,7 @@ def trace(project: Project, results: dict[str, dict]) -> dict:
                   + [(f"{c['kind']} {c['name']}" + (f" ({c['note']})" if c["note"] else ""), c["ok"])
                      for c in checks if q.id in c["verifies"]])
         method = q.verification or ("limit" if all(n.startswith("limit") for n, _ in linked) and linked else
-                                    "formal" if all(n.startswith(("formal", "fpga")) for n, _ in linked) and linked else
+                                    "formal" if all(n.startswith(("formal", "fpga", "spice")) for n, _ in linked) and linked else
                                     "simulation")
         absent = [n for n, ok in linked if ok is None]
         failed = [n for n, ok in linked if ok is False]

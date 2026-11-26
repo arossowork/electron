@@ -43,6 +43,15 @@ class FpgaSpec:
 
 
 @dataclass(frozen=True)
+class SpiceSpec:
+    setup_paths: int = 5                    # the N worst setup paths, one per endpoint
+    hold_paths: int = 1                     # the worst hold paths
+    max_error_pct: float | None = None      # |SPICE - STA| / STA in percent; None: report only, no verdict
+    timeout_s: float | None = None
+    verifies: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class FormalTask:
     name: str
     mode: str = "prove"
@@ -132,6 +141,22 @@ def load_fpga(ctx, raw) -> FpgaSpec | None:
         return None
     return FpgaSpec(family if family in FPGA_FAMILIES else FPGA_FAMILIES[0], device, package, speed, freq, pins,
                     constraints, ctx.idlist(fd, "verifies", "fpga"))
+
+
+def load_spice(ctx, raw) -> SpiceSpec | None:
+    sd = ctx.mapping(raw, "spice")
+    if sd is None:
+        return None
+    ctx.keys(sd, ("setup_paths", "hold_paths", "max_error_pct", "timeout_s", "verifies"), "spice")
+    counts = []
+    for key, default, low in (("setup_paths", 5, 1), ("hold_paths", 1, 0)):
+        v = sd.get(key, default)
+        if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= 50:
+            ctx.error("bad-value", f"{key} must be an integer from {low} to 50, got {v!r}", f"spice.{key}")
+            v = default
+        counts.append(v)
+    return SpiceSpec(counts[0], counts[1], ctx.number(sd, "max_error_pct", "spice", positive=True),
+                     ctx.number(sd, "timeout_s", "spice", positive=True), ctx.idlist(sd, "verifies", "spice"))
 
 
 def load_formal(ctx, raw) -> FormalSpec | None:

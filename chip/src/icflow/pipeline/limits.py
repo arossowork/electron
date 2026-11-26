@@ -62,4 +62,10 @@ def evaluate_checks(project, results: dict[str, dict]) -> list[dict]:
         rec = results.get("fpga")
         ok = (rec.get("fits") == 1 and rec.get("timing_met") == 1) if isinstance(rec, dict) and "fits" in rec else None
         rows.append({"name": "fpga", "kind": "fpga", "ok": ok, "verifies": list(fpga.verifies), "note": ""})
+    if project.spice and project.spice.verifies:
+        rec = results.get("spice")
+        ok = None
+        if isinstance(rec, dict) and "paths_failed" in rec:
+            ok = rec["paths_failed"] == 0 and rec.get("paths_simulated", 0) > 0
+        rows.append({"name": "spice", "kind": "spice", "ok": ok, "verifies": list(project.spice.verifies), "note": ""})
     return rows
