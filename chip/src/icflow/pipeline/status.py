@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 from hwflow.artifacts import sha256_file
 
+from ..core import paths
 from ..core.model import Project
 
 SCHEMA = "icflow.status/1"
@@ -18,12 +19,14 @@ SCHEMA = "icflow.status/1"
 
 def project_hash(project: Project) -> str:
     """Hash of the parsed chip.yaml and requirements.yaml (comments and key order do not count) and of the bytes of
-    every source and bench file, plus the PDK in use. Results of another hash are stale."""
+    every source, bench, data, extra source and included file (also those of sibling folders), plus the PDK in use. Results of another hash are stale."""
     parts: list = [project.pdk.name, project.pdk.cell_library]
     for name in ("chip.yaml", "requirements.yaml"):
         p = project.dir / name
         parts.append(yaml.safe_load(p.read_text()) if p.is_file() else None)
-    files = sorted(set(project.source_files) | set(project.data_files) | {t.bench for t in project.tests})
+    extra = {f for fs in project.extra_files.values() for f in fs}
+    benches = {paths.bench_rel(project, t) for t in project.tests}
+    files = sorted(set(project.source_files) | set(project.data_files) | set(project.include_files) | extra | benches)
     for f in files:
         p = project.dir / f
         parts.append([f, sha256_file(p)[0] if p.is_file() else None])

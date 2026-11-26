@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from .. import settings
+from ..core import paths
 from ..core.model import Project
 from ..core.profiles import ProfileConfig, profile_of
 
@@ -41,7 +42,7 @@ def make_config(project: Project) -> dict:
     (clk,) = project.clocks
     cfg: dict = {
         "DESIGN_NAME": project.top,
-        "VERILOG_FILES": [f"{settings.PROJECT_MOUNT}/{f}" for f in project.source_files],
+        "VERILOG_FILES": [paths.container_path(f) for f in project.source_files],
         "CLOCK_PORT": clk.port,
         "CLOCK_PERIOD": clk.period_ns,
     }
@@ -52,6 +53,9 @@ def make_config(project: Project) -> dict:
     elif die.width_um is not None:
         cfg["FP_SIZING"] = "absolute"
         cfg["DIE_AREA"] = [0, 0, die.width_um, die.height_um]
+    inc = paths.source_include_dirs(project)
+    if inc:
+        cfg["VERILOG_INCLUDE_DIRS"] = inc
     extra = profile_config(project)
     if extra is not None:
         cfg.update(extra.variables)

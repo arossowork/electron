@@ -68,6 +68,7 @@ class SimTest:
     plusargs: tuple[str, ...] = ()          # simulator arguments, each passed as +<entry>; {project} is the project folder
     timeout_s: float | None = None          # run timeout of this test; None: the flow default
     data: tuple[str, ...] = ()              # paths or globs of files the bench reads: they must exist and count for the hash
+    extra_sources: tuple[str, ...] = ()     # paths or globs of Verilog files compiled with the sources and the bench (rtl only)
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,9 @@ class Project:
     product: str = ""
     source_files: tuple[str, ...] = ()      # `sources` resolved, project relative, sorted
     data_files: tuple[str, ...] = ()        # the `data` of all tests resolved, project relative, sorted
+    extra_files: dict[str, tuple[str, ...]] = field(default_factory=dict)   # test name -> its `extra_sources` resolved
+    bench_files: dict[str, str] = field(default_factory=dict)               # test name -> its bench, normalized
+    include_files: tuple[str, ...] = ()     # files reached by `include from the sources, benches and extra sources
 
     @property
     def build_dir(self) -> Path:

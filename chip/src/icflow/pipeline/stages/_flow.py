@@ -19,6 +19,7 @@ from pathlib import Path
 from ... import settings
 from ...tools import librelane
 from ...tools.metrics import gate_violations, normalize
+from ...tools.mounts import project_mounts
 from ...tools.runner import Mount, ToolUnavailable
 from ..result import ERROR, FAIL, PASS, StageResult
 
@@ -27,7 +28,7 @@ _RUNNING = re.compile(r"Running '([A-Za-z0-9_.]+)'")
 
 
 def mounts(project) -> list[Mount]:
-    out = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
+    out = project_mounts(project)
     extra = librelane.profile_config(project)
     if extra is not None:
         out += [Mount(host, container, read_only=True) for host, container in extra.mounts]

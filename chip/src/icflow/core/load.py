@@ -272,7 +272,8 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         if not isinstance(t, dict):
             ctx.error("bad-type", "must be a mapping", w)
             continue
-        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data"), w)
+        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data",
+                      "extra_sources"), w)
         n = ctx.string(t, "name", w, pattern=NAME_RE)
         bench = ctx.string(t, "bench", w)
         kind, level = t.get("kind", "sim"), t.get("level", "rtl")
@@ -286,7 +287,7 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             names.add(n)
             tests.append(SimTest(n, bench, level, kind, ctx.idlist(t, "verifies", w),
                                  _strings(ctx, t, "plusargs", w, no_space=True), ctx.number(t, "timeout_s", w, positive=True),
-                                 _strings(ctx, t, "data", w)))
+                                 _strings(ctx, t, "data", w), _strings(ctx, t, "extra_sources", w)))
 
     limits: list[Limit] = []
     lnames: set[str] = set()

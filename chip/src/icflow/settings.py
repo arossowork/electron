@@ -20,6 +20,9 @@ SIM_RUN_TIMEOUT_S = 600
 
 # Mount points inside the container. The project is read-only; `build/<pdk>/` is the only place tools write.
 PROJECT_MOUNT = "/project"
+# The parent of the project folder, mounted read-only (next to the project mount) only when the project uses a file
+# of a sibling project folder. `../shared/x.v` is then `/workspace/shared/x.v`.
+WORKSPACE_MOUNT = "/workspace"
 BUILD_MOUNT = "/work"
 
 # Where LibreLane writes inside `build/<pdk>/`, and the run tag all slices of one build share.

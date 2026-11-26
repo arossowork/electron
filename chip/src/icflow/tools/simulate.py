@@ -3,11 +3,11 @@ and decide from the output. The pass rule is the one documented in docs/chip-yam
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from .. import settings
+from ..core import paths
 from ..core.model import Project, SimTest
-from .runner import Mount, ToolRunner
+from .mounts import project_mounts
+from .runner import ToolRunner
 
 MAX_DETAIL_LINES = 6
 MAX_DETAIL_CHARS = 600
@@ -56,11 +56,11 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     rel = f"sim/{test.name}"
     out_dir = project.build_dir / rel
     out_dir.mkdir(parents=True, exist_ok=True)
-    mounts = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
+    mounts = project_mounts(project)
     cwd = f"{settings.BUILD_MOUNT}/{rel}"
     vvp = f"{cwd}/tb.vvp"
-    includes = sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in project.source_files})
-    bench = f"{settings.PROJECT_MOUNT}/{test.bench}"
+    includes = [paths.container_path(d) for d in paths.include_dirs(project, test)]
+    bench = paths.container_path(paths.bench_rel(project, test))
     comp = runner.run(compile_argv(vvp, defines, [bench, *files], includes), cwd, mounts,
                       timeout=settings.SIM_COMPILE_TIMEOUT_S)
     (out_dir / "compile.log").write_text(comp.stdout + comp.stderr)
@@ -69,7 +69,8 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
         why = "compile timed out" if comp.timed_out else "compile error"
         return {"passed": False, **base, "log": f"{rel}/compile.log",
                 "message": f"{why}: {compile_errors(comp.stderr + chr(10) + comp.stdout)}"}
-    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT)}" for a in test.plusargs]
+    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT).replace('{workspace}', settings.WORKSPACE_MOUNT)}"
+                for a in test.plusargs]
     timeout_run = test.timeout_s or timeout_run
     run = runner.run(["vvp", "-n", vvp, *plusargs], cwd, mounts, timeout=timeout_run)
     (out_dir / "run.log").write_text(run.stdout + run.stderr)

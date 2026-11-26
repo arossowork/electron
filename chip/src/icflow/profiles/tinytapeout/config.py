@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 
+from ...core import paths
 from ...core.model import Project, Target
 from ...core.profiles import ProfileConfig
 from . import tech as tt
@@ -43,7 +44,7 @@ def user_config(project: Project, tiles: str) -> dict:
     tech = tt.TECHS[project.pdk.name]
     return {
         "DESIGN_NAME": project.top,
-        "VERILOG_FILES": [f"/project/{f}" for f in project.source_files],
+        "VERILOG_FILES": [paths.container_path(f) for f in project.source_files],
         "DIE_AREA": tile_die_area(tech.pdk, tiles),
         "FP_DEF_TEMPLATE": f"{tt.MOUNT}/def/{tt.def_template(tech.pdk, tiles).name}",
         "VDD_PIN": "VPWR",
