@@ -1,0 +1,241 @@
+# moe-tile: a tiled mixture-of-experts accelerator, demonstrator on open PDKs
+
+This note is the contract for the demonstrator. Sections 1 to 10 are the architecture (written first; hardware, firmware and golden model all follow it bit for bit). Section 11 holds the measurements and section 12 the extrapolation; both are filled in from builds and simulations, never from memory.
+
+Status words: **fixed** = decided and binding. **to be recorded** = the RTL author fixes it and writes it into the section named.
+
+## 1. The idea in plain words
+
+A mixture-of-experts (MoE) model has many feed-forward experts per layer; for each token a small router picks `k` of `N`. Only the picked experts are read. The weights are huge, the activation vector is small. So the experts stay where they are stored (in the tiles), and only activation vectors travel.
+
+- Many identical small dies ("tiles"), each with a compute unit, a small programmable controller, a fast memory and an interface to a large slow memory.
+- The fast memory holds the hot experts of the tile. It is managed as a cache of the slow memory.
+- One control die routes: router, dispatch of the activation to the tiles that own the picked experts, summation of the results, prefetch requests.
+- Weights are quantized to 2, 4 or 8 bits with one piece of hardware (bit-serial: one weight bit-plane per cycle, so cycles per weight are proportional to the bit width).
+- Real product (context only): fast memory is DRAM, slow memory is flash, bandwidth grows with the number of tiles. In this demonstrator both are modelled with what open PDKs allow: the fast memory is flip-flops, the slow memory is a serial memory model in the testbench.
+
+Out of scope of the tiny model, stated plainly: attention (the compute unit has the operations for it, section 3, and tests them alone, but the tiny model has no attention layer and therefore no KV cache), a language-model head, training. Tokens of the tiny model are independent of each other.
+
+## 2. The tiny model (fixed)
+
+| name | symbol | value | why |
+|---|---|---|---|
+| layers | L | 2 | smallest value that has a "next layer" for prefetch |
+| hidden size | D | 16 | two groups of 8 lanes; a vector is 16 bytes |
+| expert hidden size | F | 8 | one group of 8 lanes for the second matrix |
+| experts per layer | N | 8 | |
+| experts per token and layer | K | 2 | softmax of two is a sigmoid, see 4.6 |
+| tiles | T | 4 | tile `e mod 4` owns expert `e` of every layer: 2 experts per layer, 4 per tile |
+| fast-memory slots per tile | S | 2 | half of the 4 experts a tile owns; hits and evictions both happen |
+| lanes | P | 8 | one weight bit-plane word is 8 bits |
+| vocabulary (embedding rows) | V | 16 | |
+
+An expert is `y = W2 · silu(W1 · x)`, `W1` is F x D (8 x 16), `W2` is D x F (16 x 8): 256 weights. One layer is
+`x' = x + sum over the K picked experts of gate * expert(rmsnorm(x))`. Sizes are chosen so that one expert at 8 bits is 2064 bits of fast memory (258 words of 8 bits), two slots are 4128 flip-flops, and a token takes some thousand cycles: RTL simulation of a few tokens is seconds to minutes.
+
+## 3. Compute unit
+
+### 3.1 Operations and where they run
+
+Frequency is operations per token and layer in the tiny model; "real" is the order of magnitude for a real model with hidden size H, expert hidden size F, k picked experts, one token.
+
+| operation | tiny model | real model | decision |
+|---|---|---|---|
+| matrix-vector product, low-precision weights (MAC) | 2 x 256 MAC per expert, K experts per layer | about 99.9 % of all MACs | dedicated bit-serial array (3.2) |
+| dot product, int8 x int8 | 1 per layer (sum of squares) | one per cached key per head for attention | dedicated, one 8 x 10 multiplier, 1 element per cycle |
+| weighted sum / scale (vector x scalar) | 3 per layer | attention values, normalization, gate weighting | dedicated, same multiplier |
+| vector add (residual, sum of experts) | 2 per layer | 2 to 3 per layer | dedicated, 1 element per cycle |
+| activation function and exponential | 8 table lookups per expert, 0 exponentials in the tiny model | one per hidden element; one exponential per attention score | dedicated ROM tables, 64 entries each (indexing in 3.4) |
+| normalization: sum of squares | 1 DOT per layer | 2 per layer | the dot-product operation |
+| normalization: reciprocal square root | 1 scalar per layer | 2 scalars per layer | too rare for a divider or iterator: a 64-entry table plus a shift (4.5) |
+| top-k selection | 1 per layer over N = 8 values | 1 per layer over N up to a few hundred | control die, 8 values: a few comparators and a sequencer. In a real die with large N it moves to software on a controller (once per layer, against millions of MACs) |
+| table row lookup (embedding) | 1 per token | 1 per token | not a compute operation: the slow-memory loader reads a row (4.9) |
+| cache lookup, eviction, command sequencing | per message | per message | software on the tile controller (5): per message, not per MAC |
+
+### 3.2 Configurable precision (bit-serial)
+
+Weights are signed two's complement integers of `b` bits, `b` in {2, 4, 8}: `w = -2^(b-1) w_{b-1} + sum_{j<b-1} 2^j w_j`. Memory holds weights as bit-plane words: one word is 8 bits, bit `lane` of the word is bit `j` of the weight of lane `lane` for one (row, group). A cycle reads one word, adds the activations `x[g*8+lane]` of the lanes whose bit is set (AND gates, adder tree of 8), shifts the sum by `j` and adds it to the accumulator (subtracts it for `j = b-1`). There is no weight multiplier. A matrix-vector product of R rows and G groups takes `R*G*b` cycles plus a fixed overhead per row: the cycles per weight are proportional to `b` and the hardware is the same for 2, 4 and 8 bits.
+
+Word address of (row `r`, group `g`, plane `j`) is `base + (r*G + g)*b + j`. Plane `j = 0` is the least significant bit.
+
+Weight word layout of one expert record (identical in the slow memory and in a fast-memory slot), `2 + 32*b` words of 8 bits:
+
+| words | content |
+|---|---|
+| 0 | `sh1`: requantization shift of W1 (low 5 bits used, the others 0) |
+| 1 | `sh2`: requantization shift of W2 |
+| 2 .. 2+16b-1 | W1, R = 8 rows, G = 2 groups, `(r*2+g)*b + j` |
+| 2+16b .. 2+32b-1 | W2, R = 16 rows, G = 1 group, `r*b + j` |
+
+Record length: 66 words (2 bits), 130 (4 bits), 258 (8 bits). A fast-memory slot always has 258 words (the 8-bit size). **Consequence, stated as a limit of the demonstrator:** at 2 and 4 bits a slot is only partly used, so the number of cached experts does not grow when the precision falls; what falls is the number of bits read from the slow memory per miss. A packed slot allocator is an obvious next step and is not done.
+
+### 3.3 Number formats (fixed)
+
+All integers are two's complement and exact (no floating point anywhere in the hardware or in the golden model).
+
+- Activations and vector elements: `int8`, [-128, 127]. Orientation only: real value = q / 16.
+- Accumulator `ACC`: 24 bits signed. Largest magnitude: 16 elements x 128 x 128 = 2^18 (matrix-vector, dot); 256 elements x 2^14 = 2^22 (a dot of up to 256 elements, by accumulating several DOT operations): no overflow, no saturation inside the accumulator.
+- `RS(v, s)` = round half up, then arithmetic shift: `RS(v, 0) = v`, `RS(v, s) = (v + 2^(s-1)) >> s` with `>>` the arithmetic (floor) shift.
+- `SAT8(v)` = `min(127, max(-128, v))`.
+- Requantization of an accumulator `a` with shift `sh`: `SAT8(RS(a, sh))`.
+- Scalar operand `s` of SCALE: signed 10 bits, [-512, 511].
+
+Operation definitions (vector length `len` is 1 to 16; index `i` runs over `0 .. len-1`; `A`, `B`, `Dst` are vector registers):
+
+| op | result |
+|---|---|
+| MATVEC(R, G, b, base, sh, A -> Dst) | for each row `r`: `acc = sum over g, lane, with j-planes as in 3.2 of w[r][g*8+lane] * A[g*8+lane]`; `Dst[r] = SAT8(RS(acc, sh))` |
+| DOT(A, B, len, keep) | `ACC = (keep ? ACC : 0) + sum_i A[i]*B[i]` |
+| SCALE(A, s, sh, len -> Dst) | `Dst[i] = SAT8(RS(A[i]*s, sh))` |
+| VADD(A, B, len -> Dst) | `Dst[i] = SAT8(A[i] + B[i])` |
+| LUT(sel, A, len -> Dst) | `Dst[i] = T_sel[idx(A[i])]`, tables and `idx` in 3.4 |
+
+### 3.4 Tables (fixed)
+
+Three tables of 64 entries, generated by the golden model and committed as a Verilog ROM; a test checks that regenerating gives the same file. `R(x) = floor(x + 0.5)`. Input `a` is an int8.
+
+| sel | name | `idx` | entry `i` |
+|---|---|---|---|
+| 0 | SILU | `(a >> 2) + 32` (arithmetic shift), 0..63 | `clamp8(R(16 * silu(v)))`, `v = (i-32)/4`, `silu(v) = v/(1+exp(-v))` |
+| 1 | EXP | `(a >> 2) + 32` | `R(127 * exp(min(0, v)))`, `v = (i-32)/4` (softmax after subtracting the maximum: inputs are <= 0) |
+| 2 | RSQ | `a & 63` (the input is a value 0..63) | `min(255, R(256 / sqrt(max(i,1))))`, read by the consumer as an unsigned byte 0..255 |
+
+### 3.5 Interface and vector registers
+
+`NV` vector registers of 16 x int8 (NV = 4 in the tile, 8 in the control die; register index field 3 bits). The unit has a command port, a vector read and write port, a scalar port (`ACC` out, scalar operand `s` in), a weight-memory read port (address out, 8-bit data in, combinational read, i.e. data is valid in the same cycle as the address) and `busy`. **To be recorded in 3.6 by the compute-unit author:** port list, command encoding, cycle counts per operation.
+
+### 3.6 Compute unit port list, encoding and cycles
+
+*To be recorded.*
+
+## 4. Control die and dataflow
+
+### 4.1 What it does
+
+Per token: ask tile 0 for the embedding row, then for each layer: RMS normalization, router, top-K, gate, dispatch of the normalized vector to the K tiles that own the picked experts, prefetch requests for the next layer, collection of the K results, gate weighting, sum, residual add. After the last layer the vector is the output of the token. It contains one compute unit (NV = 8) used for every vector operation, the router weights, the top-K and gate logic, one link engine per tile and a sequencer. It is a fixed state machine, not a processor: its program never changes for a given model shape; weights change by writing the router memory.
+
+### 4.2 Layer algorithm (fixed; the golden model implements exactly this order)
+
+Let `x` be the int8 residual vector (16).
+
+1. `ss = DOT(x, x, 16)` (ACC), `ms = ss >> 4` (unsigned, <= 16384; `ms = max(ms, 1)`).
+2. Normalization factor (4.5): `n = bitlength(ms)`, `q = max(0, (n - 5) >> 1)`, `m6 = ms >> (2*q)` (0..63; `n <= 6` gives `q = 0`; for `n >= 7`, `m6` is 16..63), `r = RSQ[m6]` (an unsigned byte, via LUT sel 2).
+3. `xn = SCALE(x, r, 3 + q)`, so `xn[i] = SAT8(RS(x[i]*r, 3+q))`. (Calculation: `r ~ 256/sqrt(m6)`, and `/8` gives `32/sqrt(m6)`, then `/2^q` restores the scale: the normalized vector has an RMS of about 32, i.e. 2.0 in real value.)
+4. `logits = MATVEC(router[l], R=8, G=2, b=8, sh=9, xn)`, int8. Shift 9: calculation in 4.7.
+5. Top-2: `a` = index of the largest logit (lowest index wins a tie), `bb` = index of the largest of the other seven (lowest index wins a tie). `dlt = logit[a] - logit[bb]` (0..255).
+6. Gate: `i = min(dlt, 31)`, `ga = SIG[i]`, `gb = 256 - ga`. `SIG[i] = R(256 / (1 + exp(-i/4)))`, i = 0..31, committed as a table. (Softmax over two values is `sigmoid(difference)`: `ga` is the weight of `a`, `ga` + `gb` = 256 exactly.)
+7. Dispatch: send ACT(l, a, xn) to tile `a mod 4` and ACT(l, bb, xn) to tile `bb mod 4`, in this order, `a` first.
+8. Prefetch (4.4).
+9. Collect `ya`, `yb` (int8 x 16 each; the tile replies in the order it received).
+10. `ta = SCALE(ya, ga, 8)`, `tb = SCALE(yb, gb, 8)`, `o = VADD(ta, tb)`, `x = VADD(x, o)`.
+
+Token: `x = embed[token]`, layers 0 and 1 in order, output `x`.
+
+### 4.3 Expert placement
+
+Expert `e` of layer `l` lives in tile `e mod 4`, local record index `n = l*2 + (e >> 2)` (0..3). The slow memory of tile `t` (word addresses, 24 bit): records `n * (2+32b)` for `n = 0..3`; the embedding table in tile 0 only, at word address `0x1000`, row `v` at `0x1000 + 16*v` (16 words, one int8 per word; it does not depend on `b`).
+
+### 4.4 Cache policy and prefetch (fixed)
+
+Each tile has 2 slots, each with a valid bit and a tag `n` (local record index). Messages are processed in arrival order, one at a time.
+
+- ACT(l, e): `n = l*2 + (e>>2)`. Hit (a valid slot has tag `n`): that slot becomes most recently used; no load. Miss: the victim is the lowest-numbered invalid slot, else the least recently used valid slot; the record is loaded into the victim, the tag is set, the victim becomes most recently used. Then compute.
+- PREFETCH(l, e): the same lookup and load, no compute, no reply. A prefetch of a resident record only marks it most recently used.
+- Least recently used with two slots: one bit `mru` (the slot used last).
+- CONFIG(b): sets the precision of the tile, clears both valid bits, resets `mru` to 0.
+- Control die prediction: it remembers, for each layer, the experts picked the last time that layer ran (`last[l]` = `a`, `bb`; empty at start). After step 7 of layer `l`, for the next layer `l' = (l+1) mod L`, for each remembered expert `e` of `l'` whose tile is not one of the two tiles just given an ACT, it sends PREFETCH(l', e). Order: `last[l'].a` first, then `last[l'].bb`. A layer's `last` is updated when its router has decided (step 5 of that layer).
+- Counters the golden model reports and the testbench checks: per tile `act_hit`, `act_miss`, `pf_load` (PREFETCH that loaded), `pf_hit`, `evictions` (loads into a valid slot).
+
+### 4.5 Why a table and a shift for the reciprocal square root
+
+It runs once per layer. An iteration (Newton) would need a multiplier sequence and a start value from a table anyway; a division would need a divider. With a 64-entry table the index step is at most 1/16 of the argument at the low end of the normalized range (index 16), which is a relative error of about 3 % in the reciprocal square root, plus under 1 % from rounding the 8-bit entry (entry 64 at index 16: 0.5/64); the normalized vector only needs to be about the right size. This is a demonstration choice and a source of model error the note does not hide; it does not affect bit-exactness because the golden model uses the same table.
+
+### 4.6 Router and gate details
+
+Router weights are int8 (`b = 8` layout of 3.2), 128 words per layer, 256 words in total, written by a configuration port of the control die. The gate for K = 2 is a sigmoid of the logit difference (above). Larger K needs the EXP table, a sum and a reciprocal: not built, listed as a limit.
+
+### 4.7 Calculations for the constants
+
+- Router shift 9: `xn` has an RMS of about 32 (4.2 step 3); router weights drawn with a standard deviation of about 32; a dot of 16 terms has a standard deviation of about `4 * 32 * 32 = 4096 = 2^12`; shifting by 9 gives about 2^3 = 8 per logit: differences of two or three units, `i` mostly below 31, so the sigmoid is not saturated.
+- Expert shifts: the generator picks `sh1` and `sh2` per expert from a deterministic calibration (golden model) so that fewer than 2 % of outputs saturate on typical inputs; they are stored in the record header.
+
+## 5. Tile controller (decision)
+
+Candidates, compared for this demonstrator:
+
+| | `rv32i_core` + memory-mapped accelerator | RISC-V custom instructions | small custom sequencer |
+|---|---|---|---|
+| area | measured: 4918 cells, 63386 um2, 1058 flip-flops (sky130A, `rv32i_core` README); plus a program ROM | the same plus decoder changes | estimate, not measured: a few hundred to about a thousand cells |
+| flexibility | any program: cache policy, message types, new operation sequences by recompiling | the same, fewer instructions per operation | a new model shape or policy means new microcode or a new state machine |
+| verification effort | core already verified (40 official tests, gate level); new work is the firmware and the accelerator registers | a modified core must be re-verified: decoder, compiler support | new state machine and its own checks, nothing reusable |
+| cost per command | about 2 cycles per instruction (CPI 2.06 measured), a few hundred instructions per message | fewer | fewest |
+| fit with "stay generic as models change" | best | good | worst |
+
+**Choice (fixed): `rv32i_core` (shared by path, not copied) with a memory-mapped accelerator.** Reasons: the lowest verification effort for the most flexibility; the controller's cycles per message are small against the load of an expert from the slow memory (about 1000 cycles for 4 bits) and the compute (100 to 300 cycles), so a CPI of 2 does not matter. What it costs is stated here and measured in section 11: the core's flip-flops (1058) are a minor part of the tile, the larger part is the fast memory. In the product the controller would be the one in the tile's own area budget; custom instructions or a sequencer would be the next area optimization, not needed for the principle.
+
+Program ROM: the firmware is compiled with the container's `riscv64-unknown-elf-gcc` (as in `rv32i_core/fw`) and turned into a Verilog ROM (combinational, no flip-flops). The firmware uses registers and memory-mapped I/O only; there is no data RAM and no stack (hand-written assembly or C without stack use). The memory map and the register list are **to be recorded** in 6 by the tile author.
+
+## 6. Tile
+
+*To be recorded by the tile author: block diagram in words, memory map, MMIO registers, firmware flow, ports.* Fixed requirements:
+
+- Ports: `clk`, `rst_n` (synchronous, active low), link receive and transmit (8.1), slow-memory interface (7), three one-cycle event pulses `evt_act_hit`, `evt_act_miss`, `evt_pf_load` (set by the firmware through memory-mapped writes; they exist so that the testbench counts cache events at gate level too).
+- Contents: compute unit (NV = 4), `rv32i_core`, program ROM, fast memory (2 slots x 258 words x 8 bits, flip-flops), slow-memory loader, link receive and transmit engines, MMIO.
+- Link receive stalls (`ready` low) while the previous message has not been consumed by the firmware: this is the backpressure.
+- A tile does not need its own id.
+
+## 7. Slow-memory interface (fixed)
+
+Serial, one bit per cycle, synchronous to the tile clock (the memory model is in the testbench; a real flash needs its own clock and a divider, which is an assumption of this demonstrator: it models an optimistic serial flash that runs at the tile clock).
+
+Ports of the tile: `sm_cs_n` (out), `sm_mosi` (out), `sm_miso` (in).
+
+- Idle: `sm_cs_n = 1`.
+- Read of `n` words from word address `A` (24 bits): `sm_cs_n` goes low; cycle 0 to 23 of the transaction `sm_mosi` shows `A[23]` down to `A[0]`; cycles 24 to `24 + 8n - 1` the memory drives `sm_miso` with the data bits, word after word, bit 7 of each word first; the tile samples `sm_miso` at the clock edge that ends each of these cycles; then `sm_cs_n` goes high for at least one cycle.
+- Cost: `25 + 8n` cycles including the cycle with `cs_n` high; for a 4-bit expert (130 words) 1065 cycles, for an 8-bit expert (258 words) 2089, for a 2-bit expert (66 words) 553.
+
+## 8. Inter-tile link (fixed)
+
+### 8.1 Physical layer
+
+One link between the control die and each tile. Each direction has `d[7:0]`, `v` (valid), `l` (last byte of a packet), and the opposite direction carries `r` (ready). A byte moves at the clock edge where `v` and `r` are both 1. The sender holds `d`, `v`, `l` unchanged until the byte moves. 11 wires per direction pair plus 11, i.e. 22 per tile.
+
+Clock assumption (stated): in the demonstrator both ends run on the same clock net, so `v/d/l/r` are sampled directly. The packet protocol itself needs no clock-edge relation beyond the byte handshake; crossing a package needs either a source-synchronous clock with a small elastic buffer on each side, or credit-based flow control in place of `r`. Neither is built here.
+
+### 8.2 Packets
+
+Byte 0 is the header: `[7:4]` type, `[3:0]` tag (the sender's sequence number, echoed in the reply). The length is fixed by the type; `l` marks the last byte. A receiver that sees `l` early or late is in error (testbench check).
+
+| type | name | direction | bytes after the header |
+|---|---|---|---|
+| 1 | ACT | control to tile | layer, expert, 16 x int8 `xn` (18 bytes) |
+| 2 | PREFETCH | control to tile | layer, expert (2) |
+| 3 | CONFIG | control to tile | precision `b` (1: value 2, 4 or 8) |
+| 4 | RES | tile to control | layer, expert, 16 x int8 `y` (18) |
+| 5 | EMBED | control to tile 0 | token id (1) |
+| 6 | ROW | tile 0 to control | token id, 16 x int8 (17) |
+| 7 | ACK | tile to control | 0 (header only): reply to CONFIG |
+
+Largest packet 19 bytes; at 1 byte per cycle an ACT takes 19 cycles, a RES 19.
+
+## 9. Host interface of the control die (fixed)
+
+`clk`, `rst_n`; configuration write port (`cfg_we`, `cfg_addr[7:0]` word index into the 256 router words, `cfg_data[7:0]`); `prec[1:0]` (0: 2 bits, 1: 4 bits, 2: 8 bits; sampled when `start` is pulsed); `start` (pulse: send CONFIG to the four tiles, wait for four ACKs); token input (`tok_valid`, `tok_ready`, `tok_id[3:0]`); output (`out_valid`, `out_data[7:0]`, `out_last`, 16 bytes per token, always ready); per-tile links (`T` = 4, buses concatenated). Exact names **to be recorded** by the control-die author.
+
+## 10. Verification plan (summary)
+
+| level | what | bit-exact against |
+|---|---|---|
+| golden model | unit tests for each operation, a token run at 2, 4 and 8 bits, cache simulator | itself, hand-computed cases, properties |
+| compute unit | self-checking bench, each operation, three precisions, random and corner cases | golden operations |
+| tile | link in, expert compute, cache hits, misses, evictions, prefetch, backpressure, three precisions; RTL and gate level | golden tile trace |
+| system | control die plus four tiles, several tokens, three precisions, skewed and uniform routing | golden tokens, golden cache counters |
+| mutation | at least 8 deliberate bugs, each caught | |
+
+## 11. Measurements
+
+*Filled from builds and simulations (milestone 5).*
+
+## 12. Extrapolation
+
+*Filled at milestone 5, clearly labelled as extrapolation.*
