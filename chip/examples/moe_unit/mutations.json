@@ -229,5 +229,12 @@
     "find": "localparam ACC_W = 15 + clog2(((2 * VL > 256) ? 2 * VL : 256) + 1);",
     "replace": "localparam ACC_W = 24;",
     "description": "the accumulator stays 24 bits at VL = 256 (the rounding constant of a row of 256 extreme products overflows)"
+  },
+  {
+    "id": "ws_q_not_reset",
+    "file": "rtl/moe_unit.v",
+    "find": "            ws_q   <= {IW{1'b0}};\n        end else if (accept) begin",
+    "replace": "        end else if (accept) begin",
+    "description": "the weight-address register has no reset: wm_addr is unknown after reset (only the port wm_addr shows it in RTL; the unknown that reaches the results through a mapped counter is seen at gate level only)"
   }
 ]

@@ -278,6 +278,7 @@
                     rst_n = 1'b1;
                     if (busy !== 1'b0) fail("busy after reset", busy, 0);
                     if (acc !== {ACCB{1'b0}}) fail("acc after reset", acc, 0);
+                    if (wm_addr !== 10'd0) fail("wm_addr after reset", wm_addr, 0);
                     read_all(0);
                     for (k = 0; k < 300; k = k + 1) begin
                         step;
@@ -364,6 +365,7 @@
         step;
         if (busy !== 1'b0) fail("busy after reset", busy, 0);
         if (acc !== {ACCB{1'b0}}) fail("acc after reset", acc, 0);
+        if (wm_addr !== 10'd0) fail("wm_addr after reset", wm_addr, 0);
         // every register starts defined
         for (r0 = 0; r0 < NV; r0 = r0 + 1)
             for (i0 = 0; i0 < VLEN; i0 = i0 + 1) vwrite(r0, i0, 8'd0);

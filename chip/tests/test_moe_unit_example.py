@@ -39,8 +39,13 @@ def test_project_checks_clean():
     assert project is not None and issues == []
     assert sorted(project.data_files) == sorted(f"data/tape_{n}.hex" for n in gen.ALL_TAPES)
     levels = {t.name: t.level for t in project.tests}
+    starts = ("mv_b2", "mv_b4", "mv_b8_g1", "dot", "scale", "vadd", "lut")
     assert levels == {"unit_rtl": "rtl", "unit_rtl_nv8": "rtl", "unit_gate": "gate",
-                      **{f"unit_rtl_p{P}_vl{VL}": "rtl" for P, VL in gen.SWEEPS}}
+                      **{f"unit_rtl_p{P}_vl{VL}": "rtl" for P, VL in gen.SWEEPS},
+                      **{f"unit_{lvl}_start_{n}": lvl for n in starts for lvl in ("rtl", "gate")}}
+    # the start-up bench runs the same scenarios on the RTL and on the netlist (R11)
+    plus = {t.name: t.plusargs for t in project.tests}
+    assert all(plus[f"unit_rtl_start_{n}"] == plus[f"unit_gate_start_{n}"] for n in starts)
     sweeps = [t for t in project.tests if t.name.startswith("unit_rtl_p")]
     assert len(sweeps) == len(gen.SWEEPS) and all("R10" in t.verifies for t in sweeps)
     assert {P for P, _ in gen.SWEEPS} >= {8, 32, 128} and (32, 64) in gen.SWEEPS     # the sweep of the width item
@@ -138,6 +143,7 @@ def test_mutation_list_applies_to_the_rtl():
         assert text.count(m["find"]) == m.get("count", 1), m["id"]
         assert m["find"] != m["replace"], m["id"]
     ids = {m["id"] for m in muts}
+    assert "ws_q_not_reset" in ids                                          # wm_addr after reset is 0
     assert {"lane_sum_11_bits", "group_index_1_bit", "acc_width_24_fixed"} <= ids      # bugs that need P != 8 or VL != 16
 
 

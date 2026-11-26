@@ -74,6 +74,79 @@ tests:
     plusargs: ["datadir={project}/data"]
     data: [data/tape_sw_p128_vl256.hex]
     verifies: [R10]
+  # Start-up: the very first command after reset on a unit whose registers were never written (R11), on the RTL and on
+  # the synthesized netlist.
+  - name: unit_rtl_start_mv_b2
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=2", "g=2", "base=2", "rows=8", "sh=3"]
+    verifies: [R11]
+  - name: unit_rtl_start_mv_b4
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=4", "g=2", "base=170", "rows=8", "sh=6"]
+    verifies: [R11]
+  - name: unit_rtl_start_mv_b8_g1
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=8", "g=1", "base=1020", "rows=4", "sh=9"]
+    verifies: [R11]
+  - name: unit_rtl_start_dot
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=1", "base=5"]
+    verifies: [R11]
+  - name: unit_rtl_start_scale
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=2", "base=170"]
+    verifies: [R11]
+  - name: unit_rtl_start_vadd
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=3", "base=1020"]
+    verifies: [R11]
+  - name: unit_rtl_start_lut
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=4", "base=2"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b2
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=2", "g=2", "base=2", "rows=8", "sh=3"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b4
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=4", "g=2", "base=170", "rows=8", "sh=6"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b8_g1
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=8", "g=1", "base=1020", "rows=4", "sh=9"]
+    verifies: [R11]
+  - name: unit_gate_start_dot
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=1", "base=5"]
+    verifies: [R11]
+  - name: unit_gate_start_scale
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=2", "base=170"]
+    verifies: [R11]
+  - name: unit_gate_start_vadd
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=3", "base=1020"]
+    verifies: [R11]
+  - name: unit_gate_start_lut
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=4", "base=2"]
+    verifies: [R11]
+
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R8]}
   - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R8]}

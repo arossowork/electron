@@ -79,6 +79,63 @@ The vector registers keep the flip-flops of the `NV*VL` real bytes only (the pad
 so `VL` = 48 does not pay for 64), and a write is decoded as one compare of `{w_reg, w_idx}` per byte (a decode written
 as two compares cost 100 cells more at the default width).
 
+## Reset and unknowns
+
+Zero-delay gate-level simulation starts every flip-flop at X. The unit has no power-up state, so after `rst_n` low an
+unreset register is X, and what that X can reach in a mapped netlist depends on how the mapper factored the next-state
+logic (a carry chain, a decode shared between a load and an increment), not on the RTL. A first version of this unit reset
+only `busy`, `fin`, `pend` and `ACC`; the weight-address counter and the other sequencer registers had no reset, and the
+tile's gate-level run on gf180mcuD printed an X in the first reply (the RTL run and the sky130A netlist were fine). The
+audit below decides each register by what an X in it can reach; "idle" is `busy = 0` after reset.
+
+| register | bits | reset | where an X in it can go | decision |
+|---|---|---|---|---|
+| `busy_q`, `fin_q`, `pend_q` | 1 each | yes (was) | everything | the state of the protocol |
+| `acc_q` | `ACC_W` | yes (was) | the port `acc`, every result | the port is checked after reset |
+| `ws_q` | `max(WA,10)` | **yes (new)** | the port `wm_addr` (and so `wm_data` of the memory), its own incrementer, `s` of SCALE, `sel` of LUT | address state: reset, `wm_addr` is 0 |
+| `cnt_q` | `EW` | **yes (new)** | element and row counter: the read index of operand B and of the port `vr_data`, the write index, the compare with `n_q` that ends the command (`busy_q`) | counter: reset |
+| `j_q`, `gi_q` | 3, `GW` | **yes (new)** | plane and group counters: `last_plane` and `last_grp` (end of a row, `pend_q`, `fin_q`, `busy_q`), the sign-plane subtract, the group select of the activations (into the accumulator) | counters: reset |
+| `op_q` | 3 | **yes (new)** | decodes every control: the enable of `acc_q`, of the vector write (`iw_en`), of the counters, the row start | control: reset (0 is MATVEC; it does nothing while `busy_q` is low) |
+| `a_q`, `b_q`, `d_q` | 3 each | no | `a_q`: group select of the activations (only used while busy); `b_q` and `d_q`: switched by `busy_q` against the outside's `vr_reg` and `vw_reg` in front of the read and write decode (idle: the outside's address) | loaded at the taking edge, used only through `busy_q`: not reset |
+| `n_q`, `sh_q`, `prec_q`, `g_q`, `keep_q` | `EW`, 5, 2, `GW`, 1 | no | `n_q`, `prec_q`, `g_q`: only in the end-of-row and end-of-command compares, which `busy_q` gates; `sh_q`: the requantization (`req` is written only with `iw_en`, and `acc_q` loads the rounding constant only while busy); `keep_q`: the first DOT element | loaded at the taking edge before the first data cycle: not reset |
+| vector bytes | `NV*VL*8` | no | the port `vr_data` of a byte that was never written; a command that reads a register that was never written gives an unknown result | not reset (512 flip-flops at the defaults): the outside writes a register before it reads it, and the start-up bench writes only the operand |
+
+The cost is a gate on the input of 21 flip-flops at the defaults (sky130A +81 cells, gf180mcuD +183 cells, see Results). The
+command latches are cheaper to leave and cannot be argued the same way as the counters: their X is gated by `busy_q`, which is
+0 after the reset; that holds for the mapped netlists tested, not for every possible mapping, so the check is the gate-level
+run below, repeated for every PDK and every change of the RTL.
+
+### Start-up bench
+
+`tb/tb_moe_unit_start.v` (ports only: it runs on the RTL and on the netlist) resets the unit, checks `busy`, `acc` and
+`wm_addr` are 0, writes only the operand register 0 through the vector port (registers 1 to 3 stay unwritten, so X), and
+then issues the very first command. With `+first=0` that is a MATVEC with the weight memory a hash of the offset from
+`base` (a wrong or unknown address changes the result): b = 2, 4, 8, G = 1 and 2, base 2, 170 and 1020; with
+`+first=1..4` a DOT, SCALE, VADD or LUT comes first and the MATVEC second. Every compare is `!==`: a bit that is X makes it
+print FAIL. The expected values come from a small behavioral model in the bench (not from the tapes). `chip.yaml` runs seven
+scenarios at RTL level (`unit_rtl_start_*`) and the same seven on the routed netlist (`unit_gate_start_*`, in the signoff
+stage, R11).
+
+What was run, on the synthesized netlists (`runs/icflow/final/nl/moe_unit.nl.v` after `--until synth`), each PDK with its own
+cell models (`-DFUNCTIONAL`, as the gate stage of icflow):
+
+| run | sky130A | gf180mcuD |
+|---|---|---|
+| start-up bench, 25 scenarios (5 first commands x 5 base addresses), fixed RTL | 25 PASS | 25 PASS |
+| start-up bench, the same 25, netlist of the RTL before the fix | 25 FAIL (`wm_addr after reset: X`) | 25 FAIL (also on the netlist of the very first version) |
+| all six tapes (the `unit_gate` bench), fixed RTL | PASS | PASS |
+| tile (`moe_tile`, tape `real_b2_uniform_pf0_t0`) without the ten start-up commands, unit before the fix | not run | FAIL: `reply payload byte 0 of message 3: x` (cycle 1404) |
+| the same tile, unit with the reset of `ws_q`, `cnt_q`, `j_q`, `gi_q`, `op_q` | not run | PASS |
+| the same tile, only `ws_q` reset | not run | FAIL: `sm_cs_n is X` (cycle 67) |
+
+So the start-up bench catches the old netlist through the port `wm_addr` (the reset state) on every pre-fix netlist, but it
+does **not** reproduce the tile's failure through the results: with the unit alone, the first MATVEC gives the right result
+on the pre-fix netlists too, on both PDKs (the 25 scenarios pass when the `wm_addr` check is left out), and a tile-like wrapper
+(`cmd_b = 0`, `cmd_keep = 0`, `acc` not used) synthesized on gf180mcuD did not show it either. The X that reached the reply
+needs the context of the tile (the mapper factored the unit into the tile's logic), so the proof that the counters were
+needed comes from the tile netlist: resetting only the address counter is not enough there (the first fix variant showed an X
+in a different place), resetting the address, the counters and `op_q` is.
+
 ## Cycles
 
 | op | busy cycles |
@@ -224,11 +281,15 @@ uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_unit chip/examp
 | `lane_sum_11_bits` | the sum of the lanes is 11 bits wide (enough for 8 lanes), as if the width were not a parameter | unit_rtl_p16_vl48: vector element (tape sw_p16_vl48, line 65:) |
 | `group_index_1_bit` | the group index is 1 bit wide: groups 2 and 3 alias 0 and 1 | unit_rtl_p8_vl32: busy cycles (tape sw_p8_vl32, line 25:) |
 | `acc_width_24_fixed` | the accumulator stays 24 bits at VL = 256 | unit_rtl_p128_vl256: vector element (tape sw_p128_vl256, line 227:) |
+| `ws_q_not_reset` | the weight-address register has no reset | unit_rtl: wm_addr after reset (X, expected 0) |
 
-33 mutations, 33 caught, 0 missed (787 s with 4 jobs). The last three need a width other than the default: with the
+34 mutations, 34 caught, 0 missed (623 s with 4 jobs). The last three need a width other than the default: with the
 default parameters they are not bugs at all (`SW = 11`, `GW = 1`, `ACC_W = 24` are what the formulas give), so only the
 sweep tests catch them; `lane_sum_11_bits` is caught at P = 16 and above, `group_index_1_bit` needs G of 3 or more.
-Fourteen of the 30 older mutations were re-expressed against the parameterized text (same bug, new wording of the
+`ws_q_not_reset` is the one mutation of the reset fix that an RTL test can see, through the port `wm_addr`: the other
+registers that are reset (`op_q`, `cnt_q`, `j_q`, `gi_q`) are written at the taking edge before anything reads them, so no
+RTL test sees a missing reset (the unknown stays inside the unit in RTL; only a mapped netlist can let it out), and no
+mutation was added for them. Fourteen of the 30 older mutations were re-expressed against the parameterized text (same bug, new wording of the
 line). None was missed, so the tapes were not strengthened after this run. One mutation, a 22-bit accumulator, was replaced
 by `dot_acc_23_bits` because the 22-bit one was caught by MATVEC (sh = 23) before the DOT chain test could show that it
 catches it; the bench also has a bound on the wait for a command (a unit that takes a command while busy used to end in
@@ -255,25 +316,27 @@ flow constrains the ports of the block, not only by the logic. In a tile this po
 ## Results
 
 Synthesis numbers are from `icflow build ... --until synth` (Yosys through LibreLane, Verilator lint clean, no latch);
-the rest is from the full builds at 54 ns (verdict PASS on both PDKs). The machine was shared with other jobs (load average up to 40), so wall times are upper bounds. The `sta` stage also reports max-slew and max-cap violations, which `icflow` does not gate on: sky130A 1822 slew / 2 cap, gf180mcuD 275 slew / 10 cap (not zero; not tuned).
+the rest is from the full builds at 54 ns (verdict PASS on both PDKs), which are from the RTL before the reset fix ("Reset and unknowns"): the rows from `die area` on, the slack and the wall times are to be re-measured on the fixed RTL. The machine was shared with other jobs (load average up to 40), so wall times are upper bounds. The `sta` stage also reports max-slew and max-cap violations, which `icflow` does not gate on: sky130A 1822 slew / 2 cap, gf180mcuD 275 slew / 10 cap (not zero; not tuned).
 
 | | sky130A | gf180mcuD |
 |---|---|---|
 | shortest passing period tried / fmax from it | 38 ns / 26 MHz (chip.yaml: 54 ns, slack +13.8) | 54 ns / 18.5 MHz (slack +0.64) |
-| cells after synthesis | 4708 | 6032 |
+| cells after synthesis (after the reset fix) | 4789 | 6215 |
 | flip-flops | 582 (547 with enable, 35 without) | 582 |
-| cell area after synthesis | 44235 um2 | 146751 um2 |
+| cell area after synthesis (after the reset fix) | 44295 um2 | 152639 um2 |
 | die area / final utilization (at 54 ns) | 98467 um2 / 0.605 | 318196 um2 / 0.602 |
 | total power as reported (at 54 ns) | 2.74 mW | 75.52 mW |
 | DRC / LVS / antenna / XOR | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
 | wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 355, 18, 914, 16, 263 | 159, 22, 257, 49, 605 |
 
 The first version of the unit (fixed widths) had 4678 cells and 43921 um2 on sky130A and 6209 cells and 154672 um2 on
-gf180mcuD, with the same 582 flip-flops. The parameterized unit at the defaults has +30 cells (+0.6 %) and +314 um2
-(+0.7 %) on sky130A and -177 cells (-2.9 %) and -7921 um2 (-5.1 %) on gf180mcuD: the flip-flops are identical, the
-registers and the datapath have the same structure, and the difference is the technology mapper's result on slightly
-different expressions of the same logic (the first parameterized version, with the write decode as two compares, had
-4808 cells on sky130A; one 7-bit compare per byte is what brought it back).
+gf180mcuD, with the same 582 flip-flops. The parameterized unit at the defaults had 4708 cells / 44235 um2 and 6032 cells /
+146751 um2: the flip-flops are identical, the registers and the datapath have the same structure, and the difference is
+the technology mapper's result on slightly different expressions of the same logic (a write decode as two compares cost
+100 cells on sky130A; one 7-bit compare per byte is what brought it back). The reset of the control and address state
+(21 flip-flops at the defaults, "Reset and unknowns") then gave 4789 cells / 44295 um2 on sky130A (+81 cells, +1.7 %;
++60 um2, +0.1 %) and 6215 cells / 152639 um2 on gf180mcuD (+183 cells, +3.0 %; +5888 um2, +4.0 %); the flip-flop count
+does not change (a reset is a gate on the input of an existing flip-flop).
 
 ### Width sweep (synthesis only)
 
@@ -284,11 +347,16 @@ No `signed` in any of the six netlists.
 
 | project | P, VL | sky130A cells | area um2 | flip-flops | gf180mcuD cells | area um2 | flip-flops |
 |---|---|---|---|---|---|---|---|
-| `moe_unit` | 8, 16 | 4708 | 44235 | 582 | 6032 | 146751 | 582 |
-| `moe_unit_p32` | 32, 32 | 7507 | 80114 | 1096 | 10960 | 270859 | 1096 |
-| `moe_unit_p128` | 128, 128 | 28229 | 298488 | 4172 | 39771 | 977749 | 4172 |
+| `moe_unit` | 8, 16 | 4789 | 44295 | 582 | 6215 | 152639 | 582 |
+| `moe_unit_p32` | 32, 32 | 7526 | 79578 | 1096 | 10422 | 277482 | 1096 |
+| `moe_unit_p128` | 128, 128 | 28321 | 299004 | 4172 | 37387 | 950686 | 4172 |
 
-Wall time of the synthesis stage (s): 22 / 38 / 181 on sky130A and 33 / 78 / 781 on gf180mcuD. The growth is mostly the
+Before the reset fix the same builds gave 4708 / 44235, 7507 / 80114, 28229 / 298488 cells / um2 on sky130A and
+6032 / 146751, 10960 / 270859, 39771 / 977749 on gf180mcuD. The mapper moves the cell count by a few per cent in both
+directions when the logic changes (at P = 32 and 128 on gf180mcuD the cell count went down while the unit gained the
+reset): differences of this size are not a cost of the reset alone.
+
+Wall time of the synthesis stage (s, after the fix): 20 / 31 / 134 on sky130A and 25 / 48 / 544 on gf180mcuD. The growth is mostly the
 vector registers (`NV * VL * 8` enable flip-flops, one byte write decode each and the read multiplexers over them, which
 grow with `VL`, not with `P`) and the `P`-lane adder tree with its AND gates (grows with `P`); the multiplier, the
 accumulator (24 bits in all three) and the tables do not change.

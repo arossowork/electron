@@ -276,8 +276,18 @@ module moe_unit #(
         end
     end
 
+    // Command latches and counters. The control and address state (op, element counter, plane, group, weight address)
+    // is reset: an X in it can reach `wm_addr` and, through the carry of the counters and the decode of `op`, any state
+    // register in a mapped netlist (README, "Reset and unknowns"). The command fields are loaded at the taking edge,
+    // are used only while busy and are not reset.
     always @(posedge clk) begin
-        if (accept) begin
+        if (!rst_n) begin
+            op_q   <= 3'd0;
+            cnt_q  <= {EW{1'b0}};
+            j_q    <= 3'd0;
+            gi_q   <= {GW{1'b0}};
+            ws_q   <= {IW{1'b0}};
+        end else if (accept) begin
             op_q   <= cmd_op;
             a_q    <= cmd_a;
             b_q    <= cmd_b;
