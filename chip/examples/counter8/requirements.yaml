@@ -1,0 +1,18 @@
+product: 8-bit counter with enable and synchronous reset
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Counts up by one on each rising clock edge while en is high, holds while en is low, wraps from 255 to 0",
+     acceptance: "testbench compares count with a reference model on every clock"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "A high rst clears count to 0 on the next rising clock edge, whatever en is",
+     acceptance: "testbench resets in the middle of a count with en high"}
+  - {id: R3, priority: must, verification: limit,
+     text: "Meets timing at a 20 ns clock period (50 MHz): setup and hold slack not negative",
+     acceptance: "static timing analysis of the routed design"}
+  - {id: R4, priority: must, verification: limit,
+     text: "Layout is DRC clean", acceptance: "zero DRC violations in signoff"}
+  - {id: R5, priority: must, verification: limit,
+     text: "Layout matches the netlist (LVS clean)", acceptance: "zero LVS mismatches in signoff"}
+  - {id: R6, priority: should, verification: simulation,
+     text: "The synthesized netlist behaves like the RTL under the same testbench",
+     acceptance: "gate-level run of the testbench prints PASS"}

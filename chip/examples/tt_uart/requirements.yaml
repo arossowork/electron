@@ -1,0 +1,26 @@
+product: 8N1 UART transmitter on the Tiny Tapeout pins
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Sends the byte on ui_in as one start bit (low), 8 data bits least significant first, one stop bit (high) on uo_out[0] after a one-cycle pulse on uio_in[0]; the idle line is high",
+     acceptance: "testbench receives four bytes and compares them with the bytes sent"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "Each bit lasts CLKS_PER_BIT clock cycles (default 434: 115200 baud from a 50 MHz clock)",
+     acceptance: "testbench samples every bit in the middle of its period and checks that the line changes only on bit boundaries"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "uo_out[1] (busy) is high from the start pulse until the stop bit ends and low otherwise; the other output and bidirectional pins stay low and the bidirectional pins stay inputs (uio_oe = 0)",
+     acceptance: "testbench checks busy before, during and after a frame, and the unused pins after reset"}
+  - {id: R4, priority: must, verification: limit,
+     text: "The top module has exactly the Tiny Tapeout ports (ui_in, uo_out, uio_in, uio_out, uio_oe, ena, clk, rst_n, with the right widths and directions)",
+     acceptance: "port contract check on the synthesized design: zero profile violations after synthesis"}
+  - {id: R5, priority: must, verification: limit,
+     text: "Meets timing at a 20 ns clock period (50 MHz): setup and hold slack not negative",
+     acceptance: "static timing analysis of the routed design"}
+  - {id: R6, priority: must, verification: limit,
+     text: "Layout is DRC clean and matches the netlist (LVS clean)",
+     acceptance: "zero DRC violations and zero LVS mismatches in signoff"}
+  - {id: R7, priority: must, verification: limit,
+     text: "The layout meets the Tiny Tapeout format: the die and the pins of the 1x1 tile, power pins, no use of the fifth metal, the top cell name",
+     acceptance: "zero profile violations in signoff (pin, power pin, forbidden layer, top cell name, cell name checks)"}
+  - {id: R8, priority: should, verification: simulation,
+     text: "The synthesized netlist behaves like the RTL under the same testbench",
+     acceptance: "gate-level run of the testbench prints PASS"}

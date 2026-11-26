@@ -1,0 +1,16 @@
+[project]
+name = "icflow"
+version = "0.1.0"
+description = "Digital chip design flow (RTL to GDSII on open-source PDKs): the chip sibling of hwflow. Deterministic stages, requirement traceability, PASS/FAIL verdict."
+requires-python = ">=3.11"
+dependencies = ["hwflow", "pyyaml>=6"]
+
+[project.scripts]
+icflow = "icflow.cli:main"
+
+[tool.uv.sources]
+hwflow = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11.15,<0.12.0"]
+build-backend = "uv_build"

@@ -1,0 +1,37 @@
+name: tt_uart
+description: UART transmitter, 8 data bits, no parity, 1 stop bit, behind the Tiny Tapeout ports.
+top: tt_um_icflow_uart
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 20}      # 50 MHz
+target:
+  profile: tinytapeout
+  tiles: "1x1"
+  info:
+    title: icflow UART transmitter
+    author: icflow example
+  pinout:
+    "ui[0]": data[0]
+    "ui[1]": data[1]
+    "ui[2]": data[2]
+    "ui[3]": data[3]
+    "ui[4]": data[4]
+    "ui[5]": data[5]
+    "ui[6]": data[6]
+    "ui[7]": data[7]
+    "uo[0]": tx (idle high)
+    "uo[1]": busy
+    "uio[0]": start (one-cycle pulse)
+tests:
+  - {name: tt_uart_rtl, kind: sim, bench: tb/tb_tt_uart.v, level: rtl, verifies: [R1, R2, R3]}
+  - {name: tt_uart_gate, kind: sim, bench: tb/tb_tt_uart.v, level: gate, verifies: [R8]}
+limits:
+  - {name: port_contract, metric: synth.profile_violations, max: 0, verifies: [R4]}
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R5]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R5]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R6]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R6]}
+  - {name: tt_format, metric: signoff.profile_violations, max: 0, verifies: [R7]}

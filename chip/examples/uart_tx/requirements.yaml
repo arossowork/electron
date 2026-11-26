@@ -1,0 +1,20 @@
+product: 8N1 UART transmitter
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Sends a byte as one start bit (low), 8 data bits least significant first, one stop bit (high); idle line is high",
+     acceptance: "testbench receives two bytes and compares them with the bytes sent"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "Each bit lasts CLKS_PER_BIT clock cycles (default 434: 115200 baud from a 50 MHz clock)",
+     acceptance: "testbench samples every bit in the middle of its period"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "busy is high from the start pulse until the stop bit ends and low otherwise",
+     acceptance: "testbench checks busy before, during and after a frame"}
+  - {id: R4, priority: must, verification: limit,
+     text: "Meets timing at a 20 ns clock period (50 MHz): setup and hold slack not negative",
+     acceptance: "static timing analysis of the routed design"}
+  - {id: R5, priority: must, verification: limit,
+     text: "Layout is DRC clean and matches the netlist (LVS clean)",
+     acceptance: "zero DRC violations and zero LVS mismatches in signoff"}
+  - {id: R6, priority: should, verification: simulation,
+     text: "The synthesized netlist behaves like the RTL under the same testbench",
+     acceptance: "gate-level run of the testbench prints PASS"}

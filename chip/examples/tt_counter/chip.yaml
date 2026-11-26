@@ -1,0 +1,35 @@
+name: tt_counter
+description: 8-bit up counter with count enable and synchronous reset, behind the Tiny Tapeout ports.
+top: tt_um_icflow_counter
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 20}      # 50 MHz
+target:
+  profile: tinytapeout
+  tiles: "1x1"
+  info:
+    title: icflow 8-bit counter
+    author: icflow example
+  pinout:
+    "ui[0]": count enable
+    "uo[0]": count[0]
+    "uo[1]": count[1]
+    "uo[2]": count[2]
+    "uo[3]": count[3]
+    "uo[4]": count[4]
+    "uo[5]": count[5]
+    "uo[6]": count[6]
+    "uo[7]": count[7]
+tests:
+  - {name: tt_counter_rtl, kind: sim, bench: tb/tb_tt_counter.v, level: rtl, verifies: [R1, R2]}
+  - {name: tt_counter_gate, kind: sim, bench: tb/tb_tt_counter.v, level: gate, verifies: [R7]}
+limits:
+  - {name: port_contract, metric: synth.profile_violations, max: 0, verifies: [R3]}
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R4]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R4]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R5]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
+  - {name: tt_format, metric: signoff.profile_violations, max: 0, verifies: [R6]}

@@ -1,0 +1,23 @@
+product: 8-bit counter with enable and reset on the Tiny Tapeout pins
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Counts up by one on each rising clock edge while ui_in[0] is high, holds while it is low, wraps from 255 to 0, and shows the count on uo_out",
+     acceptance: "testbench compares uo_out with a reference model on every clock"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "A low rst_n clears the count to 0 on the next rising clock edge, whatever ui_in[0] is; the bidirectional pins stay inputs (uio_oe = 0)",
+     acceptance: "testbench resets in the middle of a count with the enable high, and checks uio_out and uio_oe on every clock"}
+  - {id: R3, priority: must, verification: limit,
+     text: "The top module has exactly the Tiny Tapeout ports (ui_in, uo_out, uio_in, uio_out, uio_oe, ena, clk, rst_n, with the right widths and directions)",
+     acceptance: "port contract check on the synthesized design: zero profile violations after synthesis"}
+  - {id: R4, priority: must, verification: limit,
+     text: "Meets timing at a 20 ns clock period (50 MHz): setup and hold slack not negative",
+     acceptance: "static timing analysis of the routed design"}
+  - {id: R5, priority: must, verification: limit,
+     text: "Layout is DRC clean and matches the netlist (LVS clean)",
+     acceptance: "zero DRC violations and zero LVS mismatches in signoff"}
+  - {id: R6, priority: must, verification: limit,
+     text: "The layout meets the Tiny Tapeout format: the die and the pins of the 1x1 tile, power pins, no use of the fifth metal, the top cell name",
+     acceptance: "zero profile violations in signoff (pin, power pin, forbidden layer, top cell name, cell name checks)"}
+  - {id: R7, priority: should, verification: simulation,
+     text: "The synthesized netlist behaves like the RTL under the same testbench",
+     acceptance: "gate-level run of the testbench prints PASS"}

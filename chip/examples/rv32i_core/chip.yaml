@@ -1,0 +1,33 @@
+name: rv32i_core
+description: Small multi-cycle RV32I core (base integer ISA, no M, C, CSR or interrupts) with one valid/ready memory bus, hardened as a standalone block.
+top: rv32i_core
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 50}      # measured closing point on the slower PDK (gf180mcuD); sky130A closes at 30. Not a product target (README, "Clock")
+die:
+  utilization: 0.5
+tests:
+  # One bench, three bus modes (always ready, random ready, random latency), ISA tests then directed tests.
+  - name: rv32i_rtl
+    bench: tb/tb_rv32i_core.v
+    level: rtl
+    plusargs: ["hexdir={project}/fw/hex"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt]
+    verifies: [R1, R2, R3, R4]
+  - name: rv32i_gate
+    bench: tb/tb_rv32i_core.v
+    level: gate
+    plusargs: ["hexdir={project}/fw/hex"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt]
+    timeout_s: 3000
+    verifies: [R7]
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R5]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R5]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R6]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R6]}
+  - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R6]}
+  - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R6]}

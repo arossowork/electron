@@ -1,0 +1,23 @@
+product: RV32I processor core, first building block of a multi-die system (standalone block, no pad ring, no fixed memory or pinout)
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Executes the RV32I base integer instructions as defined by the riscv-tests rv32ui set: all 40 programs of the set that need nothing outside RV32I (fence_i needs Zifencei and ma_data needs misaligned access: both are outside this version)",
+     acceptance: "the testbench runs each of the 40 programs and every one reports pass through its write to the tohost address; gate-level and RTL results are the same"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "Tolerates a memory of any speed: the core waits on mem_ready, holds mem_valid, mem_instr, mem_addr, mem_wstrb (and mem_wdata of a write) unchanged until the transfer is accepted, and gives the same results with wait states",
+     acceptance: "the 40 programs pass again with random mem_ready and with a random 0 to 7 cycle latency per transfer (fixed seed), and a protocol check on every cycle finds no violation"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "ecall, ebreak, any illegal or unsupported instruction (including CSR, M and compressed encodings and fence.i), and any misaligned load, store or taken jump target set trap and stop the core; trap stays set until reset, the bus is idle while it is set, and a trapping instruction has no side effect (no store, no register write)",
+     acceptance: "directed tests: ecall, ebreak, 24 illegal encodings, misaligned lw/lh/lhu/sw/sh, jal, taken beq and bge, jalr with misaligned targets all trap; code after the trap does not run; a not-taken branch to a misaligned target, lh/lb/sb/sh at aligned or byte addresses and fence do not trap"}
+  - {id: R4, priority: must, verification: simulation,
+     text: "x0 always reads as zero, and the synchronous active-low reset clears trap, abandons a transfer in progress and restarts the fetch at the reset vector (parameter RESET_VECTOR, default 0)",
+     acceptance: "directed tests: writes to x0 by ALU, load, lui, auipc, jal and jalr are lost; a reset while a store waits on the bus gives no write and the program restarts; a reset after a trap clears trap and fetches address 0"}
+  - {id: R5, priority: must, verification: limit,
+     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared 50 ns (20 MHz) is the measured closing point on gf180mcuD (47 ns fails with -0.42 ns setup slack); sky130A closes at 30 ns (28 ns fails with -0.77 ns). It is not a product target: no target is decided yet, and no margin is added",
+     acceptance: "static timing analysis of the routed design, worst over all corners"}
+  - {id: R6, priority: must, verification: limit,
+     text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
+     acceptance: "zero violations in the signoff stage"}
+  - {id: R7, priority: must, verification: simulation,
+     text: "The routed gate-level netlist behaves like the RTL under the same testbench (ISA tests, wait states, directed tests)",
+     acceptance: "the gate-level run of the testbench prints PASS"}

@@ -1,0 +1,134 @@
+# Chip flow (`icflow`)
+
+`icflow` takes a digital design from RTL to a checked GDSII layout on an open-source PDK. Every step is deterministic and runs in one Docker image. No step calls an LLM or the network. The project files are in `docs/chip-yaml.md`.
+
+```
+uv run icflow doctor                         # docker works and the image is present
+uv run icflow build chip/examples/counter8   # all stages; exit 0 only on PASS
+uv run icflow build chip/examples/counter8 --pdk gf180mcuD
+uv run icflow trace chip/examples/counter8   # requirement matrix
+```
+
+## Install
+
+You need Docker and the tool image. The image is pinned by digest in `chip/src/icflow/settings.py`. It takes 16.7 GB on disk.
+
+```
+docker pull hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
+uv run icflow doctor
+```
+
+`doctor` prints the exact pull command when the image is missing. The image holds yosys 0.71, LibreLane v3.1.0.dev6, Icarus Verilog 14, Verilator 5.054, OpenROAD, Magic, Netgen and KLayout 0.30.14, and the PDKs `sky130A` and `gf180mcuD`. A build writes only under `build/<pdk>/`: the project folder is mounted read-only. `build/` is generated, you never edit it.
+
+## How a tool call runs
+
+`docker run --rm --user <you> -e IIC_OSIC_TOOLS_QUIET=1 -v <project>:/project:ro -v <build/pdk>:/work -w <dir> <image> --skip <command>`. `--skip` must be the first argument after the image. Files written to `/work` belong to your user. A call that passes its timeout is killed by container name.
+
+## Stages
+
+The order is `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
+
+| stage | what runs | tool | passes when |
+|---|---|---|---|
+| `check` | schema, files, top module, one clock, links to requirements | none | no error |
+| `sim` | every test with `level: rtl` | Icarus Verilog | each bench follows the PASS rule (`docs/chip-yaml.md`) |
+| `synth` | lint, synthesis, unmapped-cell and netlist checks | Verilator, Yosys, LibreLane | the tool's checkers pass |
+| `pnr` | floorplan, placement, clock tree, global and detailed routing, parasitics | OpenROAD, LibreLane | the flow finishes |
+| `sta` | timing on the routed design with extracted parasitics | OpenSTA in OpenROAD | setup and hold slack are not negative |
+| `signoff` | GDS stream-out, XOR, DRC, LVS, antenna, then the gate-level tests | Magic, KLayout, Netgen, Icarus Verilog | zero DRC, LVS, XOR and antenna violations; gate tests pass |
+| `gds` | copy of the GDS, render and a manifest | none | the GDS exists and is not empty |
+
+The built-in gates of `sta` and `signoff` hold whatever the `limits` in `chip.yaml` say. Limits add requirements on top.
+
+### LibreLane slices
+
+`synth`, `pnr`, `sta` and `signoff` are four calls of one LibreLane flow (`librelane -p <pdk> -s <library> --run-tag icflow -F <first> -T <last> config.json`). They share one run tag, and each starts from the state the previous one left. The step ids belong to this LibreLane version and live in one table, `SLICES` in `settings.py`:
+
+| stage | first step | last step |
+|---|---|---|
+| `synth` | start of the flow (`Verilator.Lint`) | `Checker.NetlistAssignStatements` |
+| `pnr` | `OpenROAD.CheckSDCFiles` | `OpenROAD.RCX` |
+| `sta` | `OpenROAD.STAPostPNR` | `OpenROAD.IRDropReport` |
+| `signoff` | `Magic.StreamOut` | end of the flow (`Misc.ReportManufacturability`) |
+
+The `config.json` is generated from `chip.yaml` (a target profile lays its own variables over it, see below): `DESIGN_NAME`, `VERILOG_FILES` (paths under `/project`), `CLOCK_PORT`, `CLOCK_PERIOD` (ns) and the die. A `die.utilization` becomes `FP_SIZING: relative` with `FP_CORE_UTIL` in percent; `width_um` and `height_um` become `FP_SIZING: absolute` with `DIE_AREA: [0, 0, w, h]`. LibreLane does not read the `PDK` environment variable: the PDK and the cell library go in with `-p` and `-s`.
+
+### Metrics
+
+After each slice the stage reads the metrics from the latest finished step of the run (`runs/icflow/<NN-step>/state_out.json`). They are cumulative. `final/metrics.json` exists only after the last slice, and the step state exists also after a partial or a failed slice. The full raw metrics are saved as `raw/<stage>.metrics.json`. The table from tool keys to the names that limits use is `METRICS` in `chip/src/icflow/tools/metrics.py`; the names are listed in `docs/chip-yaml.md`.
+
+If the flow exits non-zero, the step that stopped it decides. A `Checker.*` step means the design violates a rule (`fail`). Any other step means the tool broke (`error`), and the metrics, which may come from an earlier step, are not used.
+
+### Gate-level tests
+
+After the LibreLane part of `signoff`, every test with `level: gate` is compiled with Icarus Verilog against `runs/icflow/final/nl/<top>.nl.v` (the final netlist, without power ports) and the Verilog models of the cells. The simulation is functional, with zero delay. The defines come from `PDKS` in `settings.py`: `sky130A` takes `-DFUNCTIONAL -DUNIT_DELAY=`, `gf180mcuD` takes `-DFUNCTIONAL` (without it the models do not compile in Icarus).
+
+## Outputs
+
+All under `build/<pdk>/`:
+
+| path | content |
+|---|---|
+| `status.json`, `REPORT.md` | every stage, metrics, messages, whole seconds per stage, requirement summary, verdict |
+| `config.json` | the LibreLane config |
+| `logs/<stage>.log` | tool output of the stage |
+| `raw/<stage>.metrics.json` | all tool metrics at the end of the stage |
+| `sim/<test>/` | compile and run logs of each test |
+| `runs/icflow/` | the LibreLane run: step directories, reports, `final/` views |
+| `out/<top>.gds`, `out/<top>.png`, `out/manifest.json` | the result. The manifest has the sha256 of the GDS, PDK, cell library, image digest, tool versions and the project hash |
+| `out/tinytapeout/` | only with the profile `tinytapeout`: see "Target profile tinytapeout" |
+| `tool_versions.json` | versions asked from the container once, cached per image |
+
+`uv run icflow trace <proj>` lists every requirement as verified, failing or unverified. A requirement is done only when it is verified and the verdict is PASS.
+
+## Target profile `tinytapeout`
+
+A profile is data plus hooks (`icflow.core.profiles.Profile`): extra `check` rules, a die it fixes, LibreLane variables and read-only mounts, named checks after a stage, and extra outputs in `gds`. The core flow has no Tiny Tapeout special case. The Tiny Tapeout profile is the package `icflow/profiles/tinytapeout/`; its vendored data and the upstream commit and license are in `data/SOURCE.md` there (tt-support-tools `21568ef7dc77`, Apache License 2.0).
+
+**What a pass means.** The project meets the Tiny Tapeout format and passes icflow's re-implementation of the checks listed below. It does not mean "accepted by Tiny Tapeout": their CI hardens with LibreLane 3.0.14 and runs the full precheck, our image has LibreLane 3.1.0.dev6, and the real submission still goes through their GitHub action.
+
+### Generated configuration
+
+The variables are the ones `tt-support-tools/project.py` `create_user_config` writes (`DESIGN_NAME`, `VERILOG_FILES`, `DIE_AREA` from `tile_sizes.yaml`, `FP_DEF_TEMPLATE`, `VDD_PIN: VPWR`, `GND_PIN: VGND`, `RT_MAX_LAYER`: `met4` or `Metal4`, and for `gf180mcuD` the tech extras of `tech.py`), merged over the template `src/config.json` of the Tiny Tapeout project template (density 60 %, margins, `FP_PDN_VPITCH`, no power rings, `MAGIC_WRITE_LEF_PINONLY`, ...) as `config_utils.override_config` does. `FP_DEF_TEMPLATE` is the vendored DEF of the tile, mounted read-only at `/profile/tinytapeout/def/`. Where icflow differs on purpose:
+
+- The project's clock (`CLOCK_PORT`, `CLOCK_PERIOD`) replaces the template's `CLOCK_PERIOD: 20`; the template tells users to change that value.
+- icflow's own signoff stays on. The template sets `RUN_KLAYOUT_XOR: 0` and `RUN_KLAYOUT_DRC: 0` to save time; the config writer forces `RUN_MAGIC_DRC`, `RUN_KLAYOUT_DRC`, `RUN_KLAYOUT_XOR` and `RUN_LVS` on after any profile (`SIGNOFF_SWITCHES` in `tools/librelane.py`). A violation is reported, not silenced.
+
+Differences on LibreLane 3.1.0.dev6 (measured by running it):
+
+- The `gf180mcuD` extras use 3.0 names. `LIB` is replaced by `CELL_LIBS`; `LIB_SYNTH`, `LIB_FASTEST`, `LIB_SLOWEST` are unknown keys and `VDD_PIN_VOLTAGE` "has been removed" (the voltage is read from the liberty files). The PDK of the image keeps its liberty files gzipped, so a path `...__tt_025C_3v30.lib` does not exist and the run stops while loading the config. `for_pinned_librelane` in `config.py` translates them: the same three 3.3 V corner libraries (`tt_025C_3v30`, `ss_125C_3v00`, `ff_n40C_3v60`), `DEFAULT_CORNER` and the nine `STA_CORNERS` stay, the libraries are the `.lib.gz` files and the four dropped keys are left out.
+- `FP_PDN_MULTILAYER`, `FP_PDN_VPITCH`, `FP_IO_VLENGTH` and `FP_IO_HLENGTH` are deprecated names: LibreLane warns and applies them (`resolved.json` shows `PDN_MULTILAYER` false, `PDN_VPITCH` 38.87, `IO_PIN_*_LENGTH` 2). The names are kept as upstream writes them.
+
+### `check` and the port contract
+
+The `check` rules are in `docs/chip-yaml.md`. The port contract needs the elaborated design, so it runs in `synth`: the Yosys JSON header LibreLane writes (step `Yosys.JsonHeader`, the same `hierarchy -top; proc; write_json` view upstream reads in `check_ports`) must show exactly `input clk`, `input ena`, `input rst_n`, `input [7:0] ui_in`, `input [7:0] uio_in`, `output [7:0] uio_oe`, `output [7:0] uio_out`, `output [7:0] uo_out`. The message names what is missing, extra (power ports in the RTL are named as such), the wrong width or the wrong direction. Check name: `top-ports`.
+
+### Signoff checks (re-implemented from `precheck/`)
+
+Run after the `signoff` slice on `final/gds`, `final/lef` and `final/pnl` (the powered netlist). Plain Python: a small GDSII reader (`tools/gds.py`), LEF and DEF readers. Each is a named check in `signoff.profile_checks`, counted in `signoff.profile_violations`:
+
+| check | what it does | upstream |
+|---|---|---|
+| `pin-check` | LEF origin (0, 0) and size equal the tile; every pin of the DEF template is in the LEF with the same layer and rectangle; no unexpected pin; `VGND` and `VPWR` (read as `VDPWR`) on the top metal, at least 1.2 um wide (`sky130A`) or 0.8 um (`gf180mcuD`), within 10 um of the bottom and top edge and inside the die; no overlapping or abutting pins; every LEF port lies in a shape of the pin layer (`met1-4.pin`, `Metal1-4_label`) of the top cell | `pin_check.py` `pin_check` |
+| `power-pin-check` | the powered netlist and the LEF contain `VGND` and `VDPWR` (after reading `VPWR` as `VDPWR`), no `VAPWR`, every supply pin has `USE POWER` or `USE GROUND` | `precheck.py` `power_pin_check` |
+| `forbidden-layers` | no shape on the fifth metal (`met5` drawing, pin, label; `Metal5`, `Metal5_Label`) | `precheck.py` `klayout_checks` |
+| `top-cell-name` | the only top cell of the GDS is the top module | `precheck.py` `klayout_checks` |
+| `cell-name-chars` | cell names use only `A-Z a-z 0-9 _ $ -` | `precheck.py` `cell_name_check` |
+
+Simplifications against upstream: the shapes of a pin are merged only when they form a rectangle; the GDS pin test requires each corner of the port (1 nm inside) to lie in some shape of the pin layer, upstream merges the shapes first. Layer numbers (`met5` 72/20, 72/16, 72/5; `Metal5` 81/0, `Metal5_Label` 81/10; pin layers) are the ones of the PDK's KLayout layer properties, read in the image.
+
+**Precheck items covered:** Pin check, Power pin check, the forbidden layer and the top macro name parts of "KLayout Checks", Cell name check; and from the Tiny Tapeout tools, the port check of `project.py` and the rules of `project_info.py` for the generated `info.yaml`.
+
+**Precheck items NOT covered** (the real precheck still runs them): Magic DRC with the precheck's `magic_drc.tcl`; the KLayout FEOL, BEOL and offgrid decks (`sky130A`); the unified `gf180mcu.drc` run with `decks: all,-density,-antenna` and the separate antenna deck (`gf180mcuD`); "pin label overlapping drawing"; zero area; the prBoundary layer check of "KLayout Checks"; the Boundary check (bounding box of the top cell and the prBoundary rectangle against the die); the Layer check against the list of valid layers; urpm/nwell, hvtp/nwell and lvtn/nwell (`sky130A`); the analog pin check (void for a digital project); the Verilog syntax check of the powered netlist; the `.oas` conversion; the warning for fewer than 20 cells. icflow's own signoff (LibreLane's Magic DRC, KLayout DRC with the PDK deck, XOR, LVS, antenna) is on and zero on every Tiny Tapeout build, but it is not the same set of decks.
+
+### VPWR and VDPWR
+
+`VDD_PIN: VPWR` is LibreLane's name for the supply net of a digital design, on both PDKs: the power grid, the LEF pin and the powered netlist all call it `VPWR`, and the supply pins of the cells (`VPWR` and `VPB` on `sky130A`, `VDD` and `VNW` on `gf180mcuD`) are wired to it. `VDPWR` is the name the Tiny Tapeout shuttle uses for the digital core supply ("1.8V digital core voltage" in its analog spec). The precheck bridges the two: `power_pin_check` replaces the text `VPWR` by `VDPWR` in the netlist and the LEF before it looks for `VDPWR`, `pin_check` has `compat_pins = {"VPWR": "VDPWR"}`, and `project.py` `check_ports` renames a `VPWR` port to `VDPWR` before it counts ports. So there is no conflict: the flow writes `VPWR`, the precheck reads it as `VDPWR`, and icflow does the same. Writing both names in one design is an error in upstream.
+
+### Outputs
+
+`out/tinytapeout/` is shaped like the folder `create_tt_submission` builds: `<top>.gds`, `<top>.lef`, `<top>.v` (the powered netlist), `<top>.{nom,min,max}.spef`, `stats/metrics.csv`, `stats/synthesis-stats.txt`, `resolved.json`, `src/` (the sources, flat) and a generated `info.yaml` (`yaml_version: 6`; `clock_hz` is derived from the clock period; title, author, discord, language and the pin descriptions come from `target`). The `info.yaml` is checked against a re-implementation of the rules of `project_info.py` before it is written. Not written: the `.oas` copy (needs KLayout), `pdk.json` and `commit_id.json` (they describe the Tiny Tapeout CI run). `out/manifest.json` has a `profile` entry with the sha256 of each file and the meaning of a pass.
+
+## Limits of this version
+
+One clock. No macros, pads or IO placement control. Timing, DRC and LVS are the tool's defaults for the PDK. The only profile is `tinytapeout`: digital tiles (no `micro`, no analog pins, no `uses_vapwr`), the PDKs `sky130A` and `gf180mcuD`.

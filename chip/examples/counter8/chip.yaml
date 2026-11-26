@@ -1,0 +1,19 @@
+name: counter8
+description: 8-bit up counter with count enable and synchronous reset.
+top: counter8
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 20}      # product target: 50 MHz
+die:
+  utilization: 0.5
+tests:
+  - {name: counter8_rtl, kind: sim, bench: tb/tb_counter8.v, level: rtl, verifies: [R1, R2]}
+  - {name: counter8_gate, kind: sim, bench: tb/tb_counter8.v, level: gate, verifies: [R6]}
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R3]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R4]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
