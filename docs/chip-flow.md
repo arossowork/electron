@@ -73,12 +73,12 @@ Measured on the pinned image (shared machine, load 20 to 25, so read the ratios,
 
 | workload | simulator | build | run | total | result |
 |---|---|---|---|---|---|
-| 40 ISA programs + directed tests (`rv32i_rtl`, 26 k cycles in mode 0) | Icarus | 0.5 s | 6.6 s | 7.1 s | PASS |
+| 40 ISA programs + directed tests (`rv32i_rtl`, 26 k cycles in mode 0) | Icarus | not split | not split | 7.1 s | PASS |
 | | Verilator | 21.6 s | 0.7 s | 22.3 s | PASS |
-| long program `fw/long` (`rv32i_long`, 390 k instructions, 840 k cycles in mode 0) | Icarus | 0.5 s | 134.8 s | 135.3 s | PASS |
+| long program `fw/long` (`rv32i_long`, 390 k instructions, 840 k cycles in mode 0) | Icarus | not split | not split | 135.3 s | PASS |
 | | Verilator | 24.6 s | 3.0 s | 27.6 s | PASS |
 
-Verilator is slower than Icarus on a short test (the C++ build dominates) and runs the long one about 45 times faster (4.9 times including the build). The break-even is at about 30 s of Icarus run time. The example runs both simulators on the short suite (`rv32i_rtl_verilator`) and the long program on Verilator only (`rv32i_long_verilator`). The program is `fw/long/loop.S`; `fw/long/build.sh` rebuilds its hex file and the expected checksum comes from a Python model of the loop (noted in the script).
+Icarus wall time is the whole call (compile and run, not split). Verilator is slower than Icarus on a short test (the C++ build dominates) and on the long one its run takes 3.0 s against at most 135.3 s: at least 45 times faster on the run, 4.9 times including the build. The break-even is at about 25 s of Icarus time. The example runs both simulators on the short suite (`rv32i_rtl_verilator`) and the long program on Verilator only (`rv32i_long_verilator`). The program is `fw/long/loop.S`; `fw/long/build.sh` rebuilds its hex file and the expected checksum comes from a Python model of the loop (noted in the script).
 
 ## Outputs
 
