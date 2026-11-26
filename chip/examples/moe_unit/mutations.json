@@ -9,36 +9,36 @@
   {
     "id": "rounding_constant",
     "file": "rtl/moe_unit.v",
-    "find": "(23'd1 << (sh_q - 5'd1))",
-    "replace": "(23'd1 << (sh_q - 5'd2))",
+    "find": "<< (sh_q - 5'd1));",
+    "replace": "<< (sh_q - 5'd2));",
     "description": "requantization rounds with 2^(sh-2) instead of 2^(sh-1)"
   },
   {
     "id": "no_rounding",
     "file": "rtl/moe_unit.v",
-    "find": "wire signed [23:0] init   = is_dot ? 24'sd0 : {1'b0, rnd};",
-    "replace": "wire signed [23:0] init   = 24'sd0;",
+    "find": "wire signed [ACC_W-1:0] init   = is_dot ? {ACC_W{1'b0}} : {1'b0, rnd};",
+    "replace": "wire signed [ACC_W-1:0] init   = {ACC_W{1'b0}};",
     "description": "requantization truncates (rounding constant dropped)"
   },
   {
     "id": "sat_neg_off_by_one",
     "file": "rtl/moe_unit.v",
-    "find": "(shv[23] ? 8'h80 : 8'h7f)",
-    "replace": "(shv[23] ? 8'h81 : 8'h7f)",
+    "find": "(shv[ACC_W-1] ? 8'h80 : 8'h7f)",
+    "replace": "(shv[ACC_W-1] ? 8'h81 : 8'h7f)",
     "description": "negative saturation gives -127 instead of -128"
   },
   {
     "id": "sat_pos_off_by_one",
     "file": "rtl/moe_unit.v",
-    "find": "(shv[23] ? 8'h80 : 8'h7f)",
-    "replace": "(shv[23] ? 8'h80 : 8'h7e)",
+    "find": "(shv[ACC_W-1] ? 8'h80 : 8'h7f)",
+    "replace": "(shv[ACC_W-1] ? 8'h80 : 8'h7e)",
     "description": "positive saturation gives 126 instead of 127"
   },
   {
     "id": "plane_order_reversed",
     "file": "rtl/moe_unit.v",
-    "find": "wire signed [17:0] lsh = lsx << j_q;",
-    "replace": "wire signed [17:0] lsh = lsx << (~j_q);",
+    "find": "lsh = lsx << j_q;",
+    "replace": "lsh = lsx << (~j_q);",
     "description": "MATVEC: plane j is weighted by 2^(7-j) (reversed order at 8 bits)"
   },
   {
@@ -58,36 +58,36 @@
   {
     "id": "group_select_wrong",
     "file": "rtl/moe_unit.v",
-    "find": "wire        gsel = is_mv ? gi_q : cnt_q[3];",
-    "replace": "wire        gsel = cnt_q[3];",
+    "find": "wire [GW-1:0]  gsel   = is_mv ? gi_q : gsel_e;",
+    "replace": "wire [GW-1:0]  gsel   = gsel_e;",
     "description": "MATVEC reads group 0 of the activations for both groups"
   },
   {
     "id": "row_restart_each_group",
     "file": "rtl/moe_unit.v",
-    "find": "wire        start = is_mv ? (gi_q == 1'b0 && j_q == 3'd0)",
-    "replace": "wire        start = is_mv ? (j_q == 3'd0)",
+    "find": "(gi_q == {GW{1'b0}} && j_q == 3'd0)",
+    "replace": "(j_q == 3'd0)",
     "description": "MATVEC: the accumulator restarts at group 1 (group 0 is lost)"
   },
   {
     "id": "address_step_two",
     "file": "rtl/moe_unit.v",
-    "find": "ws_q <= ws_q + 10'd1;",
-    "replace": "ws_q <= ws_q + 10'd2;",
+    "find": "(ws_q + {{(IW-1){1'b0}}, 1'b1})",
+    "replace": "(ws_q + {{(IW-2){1'b0}}, 2'd2})",
     "description": "weight address advances by 2 words per cycle"
   },
   {
     "id": "sh_24_to_27_not_zero",
     "file": "rtl/moe_unit.v",
-    "find": "wire        shbig = sh_q[4] & sh_q[3];",
-    "replace": "wire        shbig = sh_q[4] & sh_q[3] & sh_q[2];",
+    "find": "({27'd0, sh_q} >= ACC_W);",
+    "replace": "({27'd0, sh_q} >= ACC_W + 4);",
     "description": "sh = 24..27 gives the sign (-1) instead of 0 for a negative accumulator"
   },
   {
     "id": "dot_keep_ignored",
     "file": "rtl/moe_unit.v",
-    "find": "(cnt_q == 4'd0 && !keep_q)",
-    "replace": "(cnt_q == 4'd0)",
+    "find": "(cnt_q == {EW{1'b0}} && !keep_q)",
+    "replace": "(cnt_q == {EW{1'b0}})",
     "description": "DOT: keep is ignored (always restarts)"
   },
   {
@@ -100,8 +100,8 @@
   {
     "id": "scale_shift_off_by_one",
     "file": "rtl/moe_unit.v",
-    "find": "wire signed [23:0] shv  = acc_q >>> sh_q;",
-    "replace": "wire signed [23:0] shv  = acc_q >>> (is_scale ? sh_q + 5'd1 : sh_q);",
+    "find": "= acc_q >>> sh_q;",
+    "replace": "= acc_q >>> (is_scale ? sh_q + 5'd1 : sh_q);",
     "description": "SCALE shifts by sh+1"
   },
   {
@@ -156,8 +156,8 @@
   {
     "id": "reset_keeps_acc",
     "file": "rtl/moe_unit.v",
-    "find": "            acc_q  <= 24'sd0;\n",
-    "replace": "",
+    "find": "            pend_q <= 1'b0;\n            acc_q  <= {ACC_W{1'b0}};\n",
+    "replace": "            pend_q <= 1'b0;\n",
     "description": "reset does not clear ACC"
   },
   {
@@ -191,8 +191,8 @@
   {
     "id": "sat_detect_misses_128",
     "file": "rtl/moe_unit.v",
-    "find": "wire        ovf   = ~((&shv[23:7]) | ~(|shv[23:7]));",
-    "replace": "wire        ovf   = ~((&shv[23:8]) | ~(|shv[23:8]));",
+    "find": "ovf   = ~((&shv[ACC_W-1:7]) | ~(|shv[ACC_W-1:7]));",
+    "replace": "ovf   = ~((&shv[ACC_W-1:8]) | ~(|shv[ACC_W-1:8]));",
     "description": "saturation does not see +128 (bit 7 set, upper bits 0)"
   },
   {
@@ -205,8 +205,29 @@
   {
     "id": "shift_amount_4_bits",
     "file": "rtl/moe_unit.v",
-    "find": "wire signed [23:0] shv  = acc_q >>> sh_q;",
-    "replace": "wire signed [23:0] shv  = acc_q >>> sh_q[3:0];",
+    "find": "= acc_q >>> sh_q;",
+    "replace": "= acc_q >>> sh_q[3:0];",
     "description": "requantization shift uses 4 bits of sh (sh >= 16 wraps)"
+  },
+  {
+    "id": "lane_sum_11_bits",
+    "file": "rtl/moe_unit.v",
+    "find": "localparam SW    = 8 + clog2(PE);",
+    "replace": "localparam SW    = 11;",
+    "description": "the sum of the lanes is 11 bits wide (enough for 8 lanes, not for 16 or more): it wraps at P = 16 and above"
+  },
+  {
+    "id": "group_index_1_bit",
+    "file": "rtl/moe_unit.v",
+    "find": "localparam GW    = (GM > 1) ? clog2(GM) : 1;",
+    "replace": "localparam GW    = 1;",
+    "description": "the group index is 1 bit wide: groups 2 and 3 of a vector that is 3 or 4 groups long alias groups 0 and 1 (P = 8 with VL = 32, P = 16 with VL = 48)"
+  },
+  {
+    "id": "acc_width_24_fixed",
+    "file": "rtl/moe_unit.v",
+    "find": "localparam ACC_W = 15 + clog2(((2 * VL > 256) ? 2 * VL : 256) + 1);",
+    "replace": "localparam ACC_W = 24;",
+    "description": "the accumulator stays 24 bits at VL = 256 (the rounding constant of a row of 256 extreme products overflows)"
   }
 ]

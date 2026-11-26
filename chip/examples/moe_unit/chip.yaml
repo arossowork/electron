@@ -6,7 +6,7 @@ pdk:
   name: sky130A
   cell_library: sky130_fd_sc_hd
 clocks:
-  - {port: clk, period_ns: 40}      # placeholder, not a measured closing point (README, "Clock")
+  - {port: clk, period_ns: 20}      # placeholder, not a measured closing point (README, "Clock")
 die:
   utilization: 0.5
 tests:
@@ -15,22 +15,65 @@ tests:
     bench: tb/tb_moe_unit.v
     level: rtl
     plusargs: ["datadir={project}/data"]
-    data: [data/*.hex]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
     verifies: [R1, R2, R3, R4, R5, R6]
   # The same tapes with NV = 8: registers 4..7 work and do not disturb 0..3.
   - name: unit_rtl_nv8
     bench: tb/tb_moe_unit_nv8.v
     level: rtl
     plusargs: ["datadir={project}/data"]
-    data: [data/*.hex]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
     verifies: [R5]
   - name: unit_gate
     bench: tb/tb_moe_unit.v
     level: gate
     plusargs: ["datadir={project}/data"]
-    data: [data/*.hex]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
     timeout_s: 3000
     verifies: [R7]
+  # Other widths (RTL only: the netlist has no parameters; the gate-level test stays at the default P = 8, VL = 16).
+  - name: unit_rtl_p8_vl32
+    bench: tb/tb_moe_unit_p8_vl32.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p8_vl32.hex]
+    verifies: [R10]
+  - name: unit_rtl_p16_vl48
+    bench: tb/tb_moe_unit_p16_vl48.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p16_vl48.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl16
+    bench: tb/tb_moe_unit_p32_vl16.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl16.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl32
+    bench: tb/tb_moe_unit_p32_vl32.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl32.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl64
+    bench: tb/tb_moe_unit_p32_vl64.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl64.hex]
+    verifies: [R10]
+  - name: unit_rtl_p128_vl128
+    bench: tb/tb_moe_unit_p128_vl128.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p128_vl128.hex]
+    verifies: [R10]
+  - name: unit_rtl_p128_vl256
+    bench: tb/tb_moe_unit_p128_vl256.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p128_vl256.hex]
+    verifies: [R10]
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R8]}
   - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R8]}

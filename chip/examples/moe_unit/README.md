@@ -2,7 +2,9 @@
 
 The compute unit of the moe-tile demonstrator (`docs/moe-tile.md`, section 3), hardened as a standalone block: no pad
 ring, no wrapper, die sized by `die.utilization`. The same block is copied into every tile (`NV = 4`) and into the
-control die (`NV = 8`). It is the first of the three blocks of the demonstrator (unit, tile, system).
+control die (`NV = 8`). It is the first of the three blocks of the demonstrator (unit, tile, system). The width is
+modular (parameters `P`, `VL`, `WA`, section "Width parameters"); the defaults are the unit of the tile, and two sibling
+projects, `chip/examples/moe_unit_p32/` and `chip/examples/moe_unit_p128/`, harden the unit at wider widths.
 
 ```
 uv run icflow build chip/examples/moe_unit                    # sky130A
@@ -51,6 +53,32 @@ multiplier for the weights, in-place MATVEC (the destination must differ from th
   MATVEC, SCALE and DOT (so MATVEC and SCALE overwrite `ACC`); the weight-address counter holds `s` of SCALE and `sel`
   of LUT; the 10-bit field `cmd_imm` is the base address, `s` or `sel`.
 
+## Width parameters
+
+`moe_unit #(.NV(4), .P(8), .VL(16), .WA(10))`: the defaults give the unit of the tile, bit-exact and with the same ports
+(the tapes of the default tests are byte-identical to the ones of the first version). Formulas and port widths:
+`docs/moe-tile.md` 3.3 (accumulator), 3.5 (parameters) and 3.6 (ports, cycles).
+
+| parameter | rule | what it sets |
+|---|---|---|
+| `P` | power of 2, 2 or more | lanes of the adder tree, bits of `wm_data`; `G = ceil(VL/P)` groups per row |
+| `VL` | 2 or more, any value | elements per register, `EW = clog2(VL)` bits of `cmd_n`, `vw_idx`, `vr_idx`; lanes past `VL` read 0 |
+| `WA` | `WA >= clog2(base + R*G*b)` | bits of `wm_addr`, wrap of the address counter; `cmd_imm` has `max(WA, 10)` bits |
+| derived | `ACC_W = 15 + clog2(max(2*VL, 256) + 1)` | accumulator and `acc` port: 24 bits up to `VL` = 255, 25 at `VL` = 256 |
+
+Built the same at every width: one 8 x 10 multiplier, one accumulator, one element per cycle for DOT, SCALE, VADD and
+LUT; only MATVEC gets faster with `P` (`R*G*b + 1` cycles, `G` falls to 1 at `P >= VL`). **What could not be made
+modular, and why:** the multiplier and the one-element-per-cycle datapath (a wider element datapath is a different
+design, not a parameter); `WA` other than 10 is built but not simulated (the tapes load at most 1024 words);
+`P` must be a power of 2 (the lane index is the low bits of the element counter); `cmd_n` at or above `VL` when `VL` is
+not a power of 2 is not defined; the lookup tables (`rtl/moe_tables.v`) are fixed. The Verilog-2001 source uses the
+non-ANSI port style (names in the header, widths in the body) because the widths are functions of the parameters;
+`acc` is **declared unsigned** (see "Netlist and `signed`").
+
+The vector registers keep the flip-flops of the `NV*VL` real bytes only (the padding up to a power of 2 is constant 0,
+so `VL` = 48 does not pay for 64), and a write is decoded as one compare of `{w_reg, w_idx}` per byte (a decode written
+as two compares cost 100 cells more at the default width).
+
 ## Cycles
 
 | op | busy cycles |
@@ -62,7 +90,8 @@ multiplier for the weights, in-place MATVEC (the destination must differ from th
 | LUT | `len` |
 
 A command is taken in the first cycle `busy` is low and `cmd_valid` is high, so command to command is one more. The
-bench checks the busy cycles of every command in the tapes against these formulas.
+bench checks the busy cycles of every command in the tapes against these formulas. With the width parameters, MATVEC is
+`R*ceil(VL/P)*b + 1`; the other four do not depend on `P`.
 
 ## Verification
 
@@ -71,7 +100,7 @@ line. A tape is a program for the bench: load weight words, load a vector regist
 cycles expected), check a register, check `acc`, idle, mark the end of the quick subset. They are written by
 `model/gen_vectors.py`, which keeps a model of the registers, the accumulator and the weight memory and takes every
 expected value from the golden operations (`moe_ops.py`: `matvec_planes`, `dot`, `scale`, `vadd`, `lut`,
-`expert_forward`, `rmsnorm`, `gate`). The files are committed (355 KB); a fast test regenerates them and compares.
+`expert_forward`, `rmsnorm`, `gate`). The files are committed (355 KB for the six default tapes, 550 KB with the sweep tapes); a fast test regenerates them and compares.
 
 ```
 uv run python chip/examples/moe_unit/model/gen_vectors.py gen       # rewrite data/
@@ -114,7 +143,40 @@ Plusargs: `+datadir=<folder of the tapes>` (`chip.yaml` sets `{project}/data`), 
 less than 3 minutes (98 s on the synthesized netlist), so there is no gate-level subset. By hand, from this folder:
 `iverilog -g2012 -Itb -o /tmp/tb.vvp tb/tb_moe_unit.v rtl/*.v && vvp -n /tmp/tb.vvp +datadir=data`.
 
-Time: 7 s (RTL, NV = 4), 9 s (RTL, NV = 8), 98 s (gate level, synthesized netlist).
+Time: 7 s (RTL, NV = 4), 9 s (RTL, NV = 8), 98 s (gate level, synthesized netlist); the seven sweep tests take a few minutes together (the P = 128 tapes are the longest).
+
+### Width sweeps
+
+The same bench body, parameterized by macros (`BENCH_P`, `BENCH_VL`, `BENCH_TAPE`, `BENCH_DUT`), runs at other widths:
+`tb/tb_moe_unit_p<P>_vl<VL>.v` on `moe_unit` itself and `tb_moe_unit_p32w.v`, `tb_moe_unit_p128w.v` on the wrappers of the
+sibling projects. Tapes `data/tape_sw_p<P>_vl<VL>.hex` come from the same generator (`Gen(name, lanes=P, vl=VL)`; the
+golden model's `lanes` argument; the layout formula `base + (r*G + g)*b + j` is unchanged). RTL only: the gate level
+stays at the default width. `chip.yaml` has one RTL test per configuration (`unit_rtl_p8_vl32`, `p16_vl48`, `p32_vl16`,
+`p32_vl32`, `p32_vl64`, `p128_vl128`, `p128_vl256`, all `verifies: [R10]`).
+
+| P | VL | G | what the tape does |
+|---|---|---|---|
+| 8 | 32 | 4 | MATVEC at 2, 4, 8 bits with G = 1 to 4 (extreme and random weights), a DOT chain, SCALE, VADD, LUT, a random program |
+| 16 | 48 | 3 | the same with G = 1 to 3 |
+| 32 | 16 | 1 | `P > VL`: lanes 16..31 carry no activation, their weight bits are noise the unit must ignore |
+| 32 | 32 | 1 | G = 1 only |
+| 32 | 64 | 2 | G = 1 and 2 |
+| 128 | 128 | 1 | G = 1; sums of 128 products (2^21 at 8 bits) |
+| 128 | 256 | 2 | `ACC_W` = 25: rows of 256 extreme products plus the rounding constant, shifts around 22 to 31 |
+
+Each tape also has a "many rows" case, a DOT chain (up to `max(2*VL, 256)` products), SCALE, VADD and LUT at several
+lengths, and a random program. The vectors of the default tapes are unchanged.
+
+### Netlist and `signed`
+
+OpenSTA reads the Yosys netlist and stops at `output signed [23:0] acc;` ("syntax error"). The `acc` port is therefore
+declared `output [ACC_W-1:0] acc` and driven by `assign acc = acc_q`; the benches read it with `$signed(acc)`; a block
+that uses the number (tile, control die) needs `$signed` or a sign extension from bit `ACC_W-1` on read, nothing else
+changes (the value on the wires is the same). A fast test (`test_no_port_or_wire_of_the_rtl_is_declared_signed`) fails
+if a port is declared `signed` in the RTL of the three projects, and the slow synthesis tests fail if the word `signed`
+is in the synthesized netlist `build/<pdk>/runs/icflow/final/nl/*.nl.v`; the netlist cannot be produced without the
+tool container, so that second check is not in the fast tier. Checked by hand (`grep -c signed` on `nl.v`): 0 for
+`P` = 8, 32 and 128 on sky130A and gf180mcuD.
 
 ### Mutation testing
 
@@ -159,12 +221,22 @@ uv run python chip/examples/moe_tile/mutate.py chip/examples/moe_unit chip/examp
 | `sat_detect_misses_128` | saturation does not see +128 (bit 7 set, upper bits 0) | unit_rtl: vector element (tape matvec, line 115:) |
 | `rsq_index_wrong` | RSQ index is a >> 1 instead of a & 63 | unit_rtl: vector element (tape lut, line 136:) |
 | `shift_amount_4_bits` | requantization shift uses 4 bits of sh (sh >= 16 wraps) | unit_rtl: vector element (tape matvec, line 1630:) |
+| `lane_sum_11_bits` | the sum of the lanes is 11 bits wide (enough for 8 lanes), as if the width were not a parameter | unit_rtl_p16_vl48: vector element (tape sw_p16_vl48, line 65:) |
+| `group_index_1_bit` | the group index is 1 bit wide: groups 2 and 3 alias 0 and 1 | unit_rtl_p8_vl32: busy cycles (tape sw_p8_vl32, line 25:) |
+| `acc_width_24_fixed` | the accumulator stays 24 bits at VL = 256 | unit_rtl_p128_vl256: vector element (tape sw_p128_vl256, line 227:) |
 
-30 mutations, 30 caught, 0 missed. None was missed, so the tapes were not strengthened after this run; the first version of the list (26 mutations) was all caught too. One mutation, a 22-bit accumulator, was replaced by `dot_acc_23_bits` because the 22-bit one was caught by MATVEC (sh = 23) before the DOT chain test could show that it catches it; the bench now also has a bound on the wait for a command (a unit that takes a command while busy used to end in the watchdog).
+33 mutations, 33 caught, 0 missed (787 s with 4 jobs). The last three need a width other than the default: with the
+default parameters they are not bugs at all (`SW = 11`, `GW = 1`, `ACC_W = 24` are what the formulas give), so only the
+sweep tests catch them; `lane_sum_11_bits` is caught at P = 16 and above, `group_index_1_bit` needs G of 3 or more.
+Fourteen of the 30 older mutations were re-expressed against the parameterized text (same bug, new wording of the
+line). None was missed, so the tapes were not strengthened after this run. One mutation, a 22-bit accumulator, was replaced
+by `dot_acc_23_bits` because the 22-bit one was caught by MATVEC (sh = 23) before the DOT chain test could show that it
+catches it; the bench also has a bound on the wait for a command (a unit that takes a command while busy used to end in
+the watchdog).
 
 ## Clock
 
-`period_ns: 40` is a placeholder (the rv32i_core closes at 30 ns on sky130A and 50 ns on gf180mcuD), not a measured
+`period_ns` in `chip.yaml` is a placeholder (the rv32i_core closes at 30 ns on sky130A and 50 ns on gf180mcuD), not a measured
 closing point and not a product target. The orchestrator measures it.
 
 ## Results
@@ -175,10 +247,35 @@ the rest is filled from the full builds.
 | | sky130A | gf180mcuD |
 |---|---|---|
 | shortest passing period / fmax from it | TBD | TBD |
-| cells after synthesis | 4678 | 6209 |
+| cells after synthesis | 4708 | 6032 |
 | flip-flops | 582 (547 with enable, 35 without) | 582 |
-| cell area after synthesis | 43921 um2 | 154672 um2 |
+| cell area after synthesis | 44235 um2 | 146751 um2 |
 | die area / final utilization | TBD | TBD |
 | total power as reported | TBD | TBD |
 | DRC / LVS / antenna / XOR | TBD | TBD |
 | wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | TBD | TBD |
+
+The first version of the unit (fixed widths) had 4678 cells and 43921 um2 on sky130A and 6209 cells and 154672 um2 on
+gf180mcuD, with the same 582 flip-flops. The parameterized unit at the defaults has +30 cells (+0.6 %) and +314 um2
+(+0.7 %) on sky130A and -177 cells (-2.9 %) and -7921 um2 (-5.1 %) on gf180mcuD: the flip-flops are identical, the
+registers and the datapath have the same structure, and the difference is the technology mapper's result on slightly
+different expressions of the same logic (the first parameterized version, with the write decode as two compares, had
+4808 cells on sky130A; one 7-bit compare per byte is what brought it back).
+
+### Width sweep (synthesis only)
+
+`icflow build <project> --pdk <pdk> --until synth`; `moe_unit` is `P` = 8, `VL` = 16; `moe_unit_p32` and `moe_unit_p128`
+are `VL = P`. Flip-flops are the vector registers (`4 * VL * 8`) plus 70 to 76 of control and accumulator. The timing of
+a path is a result of the sta stage, which is not run here (no pnr, sta, signoff); the synthesis step reports none.
+No `signed` in any of the six netlists.
+
+| project | P, VL | sky130A cells | area um2 | flip-flops | gf180mcuD cells | area um2 | flip-flops |
+|---|---|---|---|---|---|---|---|
+| `moe_unit` | 8, 16 | 4708 | 44235 | 582 | 6032 | 146751 | 582 |
+| `moe_unit_p32` | 32, 32 | 7507 | 80114 | 1096 | 10960 | 270859 | 1096 |
+| `moe_unit_p128` | 128, 128 | 28229 | 298488 | 4172 | 39771 | 977749 | 4172 |
+
+Wall time of the synthesis stage (s): 22 / 38 / 181 on sky130A and 33 / 78 / 781 on gf180mcuD. The growth is mostly the
+vector registers (`NV * VL * 8` enable flip-flops, one byte write decode each and the read multiplexers over them, which
+grow with `VL`, not with `P`) and the `P`-lane adder tree with its AND gates (grows with `P`); the multiplier, the
+accumulator (24 bits in all three) and the tables do not change.

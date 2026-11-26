@@ -15,12 +15,14 @@ Tape format (one tape = one file, one entry per line, 40 hex digits = 160 bits, 
     [159:152] kind   [151:128] header   [127:0] data
 
     kind 0 END      end of the tape
-         1 WMEM     weight memory: header[9:0] word address, header[13:10] count-1 (1..16 bytes); data byte i is the
-                    word at address + i (mod 1024)
-         2 VWR      write a whole vector register through the vector port: header[2:0] register, data byte i = element i
+         1 WMEM     weight memory: header[9:0] word address, header[13:10] count-1 (1..16 words, at most 128 / P); data
+                    word i (P bits at P*i) is the word at address + i (modulo 2^WA)
+         2 VWR      write 16 elements of a vector register through the vector port: header[2:0] register, header[23:16]
+                    chunk c (elements 16c .. 16c+15), data byte i = element 16c + i; a register is VL / 16 entries
          3 CMD      issue a command (fields below), then go on with the next entry; a following CMD is presented at
                     once, so it is taken in the first cycle the unit is not busy (back to back)
-         4 CHKV     wait until not busy, read header[7:4]+1 bytes of register header[2:0] and compare with data
+         4 CHKV     wait until not busy, read header[7:4]+1 bytes of chunk header[23:16] of register header[2:0] and
+                    compare with data
          5 CHKACC   wait until not busy, compare acc with the signed 24-bit data[23:0]
          6 IDLE     header[15:0] cycles with no command
          7 QEND     end of the quick subset (+quick=1 stops here)
@@ -28,7 +30,8 @@ Tape format (one tape = one file, one entry per line, 40 hex digits = 160 bits, 
          [43:35] busy cycles to check (0: none), [44] hostile (while busy the bench drives random commands and vector
          writes), [45] reject (present the command for one cycle only; busy must stay low), [46] wr_same (a vector
          write in the cycle the command is taken: [49:47] register, [53:50] element, [61:54] byte), [70:62] reset
-         after that many busy cycles (0: none)
+         after that many busy cycles (0: none); wide configurations (VL > 16, G > 2, cycles >= 512) add: [78:71] n[11:4],
+         [80:79] g[2:1], [86:81] cycles[14:9]; the fields are 0 for the default unit (P = 8, VL = 16)
 """
 
 import argparse
@@ -52,6 +55,7 @@ END, WMEM, VWR, CMD, CHKV, CHKACC, IDLE, QEND = range(8)
 OP_MATVEC, OP_DOT, OP_SCALE, OP_VADD, OP_LUT = range(5)
 PREC = {2: 0, 4: 1, 8: 2}
 TAPES = ("matvec", "dot", "scale", "vadd", "lut", "seq")
+SWEEPS = ((8, 32), (16, 48), (32, 16), (32, 32), (32, 64), (128, 128), (128, 256))      # (P, VL) of the width tapes
 
 
 def s8(v):
@@ -75,13 +79,17 @@ class WrapMem:
 class Gen:
     """One tape and the model of the unit state behind it."""
 
-    def __init__(self, name):
+    def __init__(self, name, lanes=8, vl=16):
+        assert vl % 16 == 0 and lanes & (lanes - 1) == 0 and 2 <= lanes <= 128
         self.name = name
+        self.P, self.VL = lanes, vl
+        self.GM = -(-vl // lanes)
+        self.accw = ops.acc_width(vl)
         self.rng = Rng(SEED, "moe_unit", name)
         self.lines = []
         self.desc = []
         self.label = ""
-        self.regs = [[None] * 16 for _ in range(NREG)]     # unsigned bytes, None = unknown
+        self.regs = [[None] * vl for _ in range(NREG)]     # unsigned bytes, None = unknown
         self.acc = 0                       # None = unknown
         self.wmem = [0] * WM
         self.cycles = 0                    # estimated total cycles of the commands and the vector transfers
@@ -101,24 +109,33 @@ class Gen:
     def pack_bytes(vals):
         return sum(u8(v) << (8 * i) for i, v in enumerate(vals))
 
+    def pack_words(self, vals):
+        return sum((v & ((1 << self.P) - 1)) << (self.P * i) for i, v in enumerate(vals))
+
     # ---- weight memory
     def load_words(self, base, words):
         for k, w in enumerate(words):
             self.wmem[(base + k) % WM] = w
-        for i in range(0, len(words), 16):
-            chunk = words[i:i + 16]
-            self.emit(WMEM, ((len(chunk) - 1) << 10) | ((base + i) % WM), self.pack_bytes(chunk), f"weights @{base + i}")
+        per = 128 // self.P
+        for i in range(0, len(words), per):
+            chunk = words[i:i + per]
+            self.emit(WMEM, ((len(chunk) - 1) << 10) | ((base + i) % WM), self.pack_words(chunk), f"weights @{base + i}")
 
     # ---- vector registers
     def vwr(self, r, vec):
-        assert len(vec) == 16
+        assert len(vec) == self.VL
         self.regs[r] = [u8(v) for v in vec]
-        self.emit(VWR, r, self.pack_bytes(vec), f"load r{r}")
-        self.cycles += 17
+        for c in range(self.VL // 16):
+            self.emit(VWR, r | c << 16, self.pack_bytes(vec[16 * c:16 * c + 16]), f"load r{r}")
+        self.cycles += self.VL + 1
 
-    def chk(self, r, n=16):
+    def chk(self, r, n=None):
+        n = self.VL if n is None else n
         assert self.regs[r] is not None and None not in self.regs[r][:n], f"r{r} is unknown"
-        self.emit(CHKV, r | ((n - 1) << 4), self.pack_bytes(self.regs[r][:n]), f"check r{r}[0:{n}]")
+        for c in range(0, n, 16):
+            m = min(16, n - c)
+            self.emit(CHKV, r | (m - 1) << 4 | (c // 16) << 16, self.pack_bytes(self.regs[r][c:c + m]),
+                      f"check r{r}[{c}:{c + m}]")
         self.cycles += n
 
     def chkacc(self):
@@ -134,17 +151,20 @@ class Gen:
 
     def sentinel(self, r, tag):
         """Fill register r with bytes the operation must not touch (or must overwrite)."""
-        self.vwr(r, [(self.rng.below(256) - 128) for _ in range(16)])
+        self.vwr(r, [(self.rng.below(256) - 128) for _ in range(self.VL)])
 
-    def vals(self, r, n=16):
+    def vals(self, r, n=None):
+        n = self.VL if n is None else n
         """Register r as signed values; an unknown byte stays None (the golden function then fails if it uses it)."""
         return [None if v is None else s8(v) for v in self.regs[r][:n]]
 
     # ---- commands
     def cmd(self, op, cycles, a=0, b=0, d=0, n=0, sh=0, imm=0, prec=0, g=0, keep=0, hostile=0, reject=0,
             wr=None, rst_after=0, text=""):
-        data = (op | a << 3 | b << 6 | d << 9 | n << 12 | sh << 16 | (imm & 0x3FF) << 21 | prec << 31 | g << 33
-                | keep << 34 | cycles << 35 | hostile << 44 | reject << 45)
+        assert n < 4096 and g < 8 and cycles < 1 << 15
+        data = (op | a << 3 | b << 6 | d << 9 | (n & 15) << 12 | sh << 16 | (imm & 0x3FF) << 21 | prec << 31
+                | (g & 1) << 33 | keep << 34 | (cycles & 511) << 35 | hostile << 44 | reject << 45)
+        data |= (n >> 4) << 71 | (g >> 1) << 79 | (cycles >> 9) << 81
         if wr is not None:
             r, i, v = wr
             data |= 1 << 46 | r << 47 | i << 50 | u8(v) << 54
@@ -155,15 +175,15 @@ class Gen:
 
     def matvec(self, R, G, b, base, sh, a, d, **kw):
         """MATVEC R rows, G groups, b bits from the weight memory (already loaded), register a to d (d != a)."""
-        assert a != d and 1 <= R <= 16 and G in (1, 2) and b in PREC
-        res = ops.matvec_planes(WrapMem(self.wmem), base, R, G, b, sh, self.vals(a))
+        assert a != d and 1 <= R <= self.VL and 1 <= G <= self.GM and b in PREC
+        res = ops.matvec_planes(WrapMem(self.wmem), base, R, G, b, sh, self.vals(a), lanes=self.P, acc_bits=self.accw)
         cycles = R * G * b + 1
         self.cmd(OP_MATVEC, cycles, a=a, d=d, n=R - 1, sh=sh, imm=base, prec=PREC[b], g=G - 1,
                  text=f"MATVEC R={R} G={G} b={b} base={base} sh={sh} r{a}->r{d}", **kw)
         self.after(d, res, kw, clobbers_acc=True)
 
     def dot(self, a, b, length, keep, **kw):
-        res = ops.dot(self.vals(a), self.vals(b), length, self.acc if keep else 0, bool(keep))
+        res = ops.dot(self.vals(a), self.vals(b), length, self.acc if keep else 0, bool(keep), self.accw)
         self.cmd(OP_DOT, length, a=a, b=b, n=length - 1, keep=keep, text=f"DOT len={length} keep={keep} r{a}.r{b}", **kw)
         self.acc = 0 if kw.get("rst_after") else res
 
@@ -189,7 +209,7 @@ class Gen:
         """State after an operation: the first len bytes of the destination are the results, the rest as it was. A
         reset in the middle leaves the destination unknown and ACC at 0; MATVEC and SCALE otherwise leave ACC unknown."""
         if kw.get("rst_after"):
-            self.regs[d] = [None] * 16
+            self.regs[d] = [None] * self.VL
             self.acc = 0
             return
         self.regs[d] = [u8(v) for v in res] + self.regs[d][len(res):]
@@ -255,10 +275,10 @@ def fit_shift(W, x):
 # ---- tape: MATVEC --------------------------------------------------------------------------------------------------
 def matvec_case(g, R, G, b, W, x, sh, base, a=0, d=1, label="", **kw):
     g.case(label or f"matvec R={R} G={G} b={b}")
-    words = ops.pack_matrix(W, R, G, b)
-    assert ops.unpack_matrix(words, R, G, b) == W
+    words = ops.pack_matrix(W, R, G, b, lanes=g.P)
+    assert ops.unpack_matrix(words, R, G, b, lanes=g.P) == W
     g.load_words(base, words)
-    xs = list(x) + [g.rng.below(256) - 128 for _ in range(16 - len(x))]    # the unused half is noise
+    xs = list(x) + [g.rng.below(256) - 128 for _ in range(g.VL - len(x))]    # the unused half is noise
     g.vwr(a, xs)
     g.sentinel(d, "dst")
     g.matvec(R, G, b, base, sh, a, d, **kw)
@@ -742,11 +762,139 @@ def tape_seq():
     return g
 
 
+# ---- tapes: other widths --------------------------------------------------------------------------------------------
+def sweep_name(P, VL):
+    return f"sw_p{P}_vl{VL}"
+
+
+def tape_sweep(P, VL):
+    """A small tape for the unit with P lanes and vectors of VL elements: MATVEC at 2, 4 and 8 bits for every group
+    count G = 1..ceil(VL/P) (weights past the vector end are random: the lanes past VL must not count), extreme and
+    random operands, every other operation on whole vectors, a DOT chain and a short random program."""
+    g = Gen(sweep_name(P, VL), P, VL)
+    rng = g.rng
+    GM = g.GM
+    shifts = (0, 5, 10, 14, 18, 22, 23, 24, 31)
+    n = 0
+
+    def case(R, G, b, wk, xk, sh, base, a=0, d=1, label=""):
+        nonlocal n
+        W = wmat(rng, R, G * P, b, wk)
+        x = xvec(rng, xk, VL)
+        matvec_case(g, R, G, b, W, x, sh, base, a=a, d=d, label=label or f"P={P} VL={VL} R={R} G={G} b={b} {wk}/{xk}")
+        n += 1
+
+    lite = VL >= 256                    # ACC_W = 25: only what the wider accumulator changes
+    for b in (2, 4, 8) if not lite else ():
+        for G in range(1, GM + 1):
+            R = min(VL, 2 if P >= 64 else 8)
+            W = wmat(rng, R, G * P, b, "gauss")
+            x = xvec(rng, "gauss", VL)
+            matvec_case(g, R, G, b, W, x, fit_shift(W, x), 7 * b + G,
+                        label=f"P={P} VL={VL} gauss R={R} G={G} b={b}")
+        for wk, xk in (("rand", "rand"), ("min", "min"), ("max", "min"), ("m1", "max")):
+            case(min(VL, 2 if P >= 64 else 4), GM, b, wk, xk, shifts[n % len(shifts)], 300 + 11 * n, a=n % 4, d=(n + 1) % 4)
+    if lite:
+        # sums of 2^22 and rounding constants of 2^22 and 2^23 together: 25 bits are needed, shifts 24 and 25 are the edge
+        for sh in (0, 22, 23, 24, 25, 31):
+            case(2, GM, 8, "min", "min", sh, 5, a=0, d=1, label=f"largest products sh={sh}")
+        case(2, GM, 8, "max", "min", 24, 5, a=0, d=1, label="largest negative products sh=24")
+    else:
+        # all rows of the register (R = VL when the words fit the memory image of a sweep case, else as many as fit)
+        case(min(VL, 256 // (2 * GM)), GM, 2, "rand", "rand", 10, 100, label=f"P={P} VL={VL} many rows G={GM} b=2")
+        case(min(VL, 2), 1, 8, "min", "min", 0, 5, label="largest products, G = 1")
+        case(min(VL, 2), GM, 8, "min", "min", 22, 6, label="largest products, large shift")
+    g.quick_end()
+
+    # whole-vector operations
+    g.case(f"dot VL={VL}")
+    g.vwr(0, xvec(rng, "min", VL))
+    g.vwr(1, xvec(rng, "min", VL))
+    g.vwr(2, xvec(rng, "rand", VL))
+    g.dot(0, 1, VL, 0)
+    g.chkacc()
+    g.dot(2, 2, VL, 0)
+    g.chkacc()
+    g.dot(2, 1, VL - 1, 0)
+    g.chkacc()
+    for i in range(max(2, 256 // VL)):                   # a chain of 256 elements of -128 * -128: 2^22
+        g.dot(0, 1, VL, 0 if i == 0 else 1)
+    g.chkacc()
+    if lite:
+        return g
+    g.case(f"scale VL={VL}")
+    for s_, sh in ((-512, 0), (511, 8), (256, 9), (3, 1), (-1, 3)):
+        g.vwr(3, xvec(rng, "rand" if sh != 0 else "min", VL))
+        g.sentinel(1, "dst")
+        g.scale(3, 1, VL, s_, sh)
+        g.chk(1)
+    g.case(f"vadd VL={VL}")
+    g.vwr(0, xvec(rng, "rand", VL))
+    g.vwr(1, xvec(rng, "rand", VL))
+    g.vadd(0, 1, 2, VL)
+    g.chk(2)
+    g.vwr(0, [127] * (VL // 2) + [-128] * (VL - VL // 2))
+    g.vwr(1, [127, -128] * (VL // 2))
+    g.vadd(0, 1, 0, VL)
+    g.chk(0)
+    g.case(f"lut VL={VL}")
+    ramp = [-128 + (256 * i) // VL for i in range(VL)]
+    g.vwr(0, ramp)
+    for sel in (0, 1):
+        g.sentinel(1, "dst")
+        g.lut(sel, 0, 1, VL)
+        g.chk(1)
+    g.vwr(0, [i % 64 for i in range(VL)])
+    g.lut(2, 0, 2, VL)
+    g.chk(2)
+
+    # a short program of commands back to back, with two weight images
+    g.case(f"random program P={P} VL={VL}")
+    images = []
+    for i, base in enumerate((0, 520)):
+        b = (2, 4, 8)[(i + P) % 3]
+        G = 1 + (i % GM)
+        R = min(VL, 2 if P >= 64 else 4)
+        W = wmat(rng, R, G * P, b, "gauss")
+        g.load_words(base, ops.pack_matrix(W, R, G, b, lanes=P))
+        images.append((R, G, b, base))
+    for r in range(NREG):
+        g.vwr(r, xvec(rng, "gauss", VL))
+    for _ in range(24):
+        k = rng.below(5)
+        a, d, bb = rng.below(NREG), rng.below(NREG), rng.below(NREG)
+        length = 1 + rng.below(VL)
+        if k == 0:
+            R, G, b, base = images[rng.below(2)]
+            if a == d:
+                d = (d + 1) % NREG
+            g.matvec(R, G, b, base, rng.below(24), a, d)
+        elif k == 1:
+            g.dot(a, bb, length, 1 if (g.acc is not None and rng.below(2)) else 0)
+        elif k == 2:
+            g.scale(a, d, length, rng.below(1024) - 512, rng.below(14))
+        elif k == 3:
+            g.vadd(a, bb, d, length)
+        else:
+            g.lut(rng.below(2), a, d, length)
+    for r in range(NREG):
+        g.chk(r)
+    return g
+
+
 BUILDERS = {"matvec": tape_matvec, "dot": tape_dot, "scale": tape_scale, "vadd": tape_vadd, "lut": tape_lut,
             "seq": tape_seq}
 
 
+ALL_TAPES = TAPES + tuple(sweep_name(P, VL) for P, VL in SWEEPS)
+
+
 def build(name):
+    for P, VL in SWEEPS:
+        if name == sweep_name(P, VL):
+            g = tape_sweep(P, VL)
+            g.emit(END, 0, 0, "end")
+            return g
     g = BUILDERS[name]()
     g.emit(END, 0, 0, "end")
     return g
@@ -754,7 +902,7 @@ def build(name):
 
 def generate():
     """{file name: text} of every committed file."""
-    return {f"tape_{name}.hex": "\n".join(build(name).lines) + "\n" for name in TAPES}
+    return {f"tape_{name}.hex": "\n".join(build(name).lines) + "\n" for name in ALL_TAPES}
 
 
 def write(out):
@@ -778,7 +926,7 @@ def main(argv=None):
         return 1 if bad else 0
     if ns.cmd == "stats":
         total_lines = total_cycles = total_bytes = 0
-        for name in TAPES:
+        for name in ALL_TAPES:
             g = build(name)
             size = sum(len(x) + 1 for x in g.lines)
             print(f"{name:8s} lines {len(g.lines):6d}  bytes {size:7d}  cases {g.cases:5d}  cycles ~{g.cycles}")
