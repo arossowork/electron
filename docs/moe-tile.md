@@ -246,12 +246,103 @@ Program ROM: the firmware is compiled with the container's `riscv64-unknown-elf-
 
 ## 6. Tile
 
-*To be recorded by the tile author: block diagram in words, memory map, MMIO registers, firmware flow, ports.* Fixed requirements:
+Recorded from the RTL `chip/examples/moe_tile/rtl/` (top module `moe_tile`), the firmware `chip/examples/moe_tile/fw/moe_tile_fw.S` and the measurements of `chip/examples/moe_tile/measure.py`; project, tapes, bench and mutation list: `chip/examples/moe_tile/` (README). Requirements fixed before the build, all met:
 
 - Ports: `clk`, `rst_n` (synchronous, active low), link receive and transmit (8.1), slow-memory interface (7), three one-cycle event pulses `evt_act_hit`, `evt_act_miss`, `evt_pf_load` (set by the firmware through memory-mapped writes; they exist so that the testbench counts cache events at gate level too).
 - Contents: compute unit (NV = 4), `rv32i_core`, program ROM, fast memory (2 slots x 258 words x 8 bits, flip-flops), slow-memory loader, link receive and transmit engines, MMIO.
 - Link receive stalls (`ready` low) while the previous message has not been consumed by the firmware: this is the backpressure.
-- A tile does not need its own id.
+- A tile does not need its own id: what a tile holds is decided by its slow-memory image (tile 0 holds the embedding table, 4 records of every tile are at `n * (2 + 32b)`).
+
+### 6.1 Block diagram, in words
+
+`rv32i_core` (shared by path from `chip/examples/rv32i_core/rtl`, 1058 flip-flops, one valid/ready bus) fetches its instructions from a combinational ROM (`moe_tile_rom.v`, 256 words, generated from the firmware hex by `fw/mkrom.py`) and reaches everything else through memory-mapped registers (`moe_tile.v`). There is no data RAM and no stack: state lives in the core's registers (the two tags, `mru` and the precision of the cache are in registers `s1` to `s4`). Blocks:
+
+- **Receive engine** (`moe_tile_rx.v`): takes a packet byte by byte (a byte moves at the edge where `rx_v` and `rx_r` are 1), keeps byte 0 (type, tag), byte 1 and byte 2 for the firmware, and writes bytes 3 to 18 (the 16 `xn` of an ACT) into vector register 0 of the compute unit, one byte per cycle through the unit's vector port. `l` sets `pending` and deasserts `rx_r`; `rx_r` stays low until the firmware writes POP. The packet length is not checked here.
+- **Transmit engine** (`moe_tile_tx.v`): on TX_GO sends a RES (header, layer, expert, 16 bytes of register 2), a ROW (header, token, 16 bytes of register 3) or an ACK (header only). Header tag, layer, expert and token are the received bytes (the receive registers stay valid until POP, so the engine has no copy of them). It reads the registers through the unit's vector read port, so the unit must be idle while it runs (TX_GO and POP wait for this, below). `tx_d`, `tx_v`, `tx_l` do not change until the byte moved.
+- **Slow-memory loader** (`moe_tile_sm.v`): one transaction of note 7 per SM_GO: 24 cycles of address (bits 23 to 16 are sent as 0), then `8n` data cycles, sampled at the edge that ends each cycle, then one cycle with `sm_cs_n` high; busy for exactly `25 + 8n` cycles. A completed word is written one cycle later to the fast memory (slot 0 or 1, word `w` at `slot*258 + w`) or to element `w mod 16` of vector register 3 of the unit (an embedding row).
+- **Fast memory** (`moe_tile_fmem.v`): 516 words of 8 bits in flip-flops (4128 of them), one write port (the loader), the unit's weight-memory read port (`wm_addr[9:0]`, combinational data, addresses above 515 read 0) and the peek of the four header words (below).
+- **Compute unit** `moe_unit` (NV = 4, section 3.6, by path from `chip/examples/moe_unit/rtl`). Register use by the firmware: 0 activations `xn` (written by the receive engine), 1 the hidden vector (MATVEC W1 writes it, SILU works in place on it), 2 the result `y` (MATVEC W2, sent as RES), 3 the embedding row (written by the loader, sent as ROW).
+- **MMIO block** (`moe_tile.v`): address decode, the three event registers, the vector write port shared by the loader (register 3) and the receive engine (register 0; they never run at the same time), and the waits (6.3).
+
+### 6.2 Ports
+
+| name | dir, width | meaning |
+|---|---|---|
+| `clk`, `rst_n` | in | one clock; synchronous reset, active low: resets the core (restart at address 0), the unit, the loader (`sm_cs_n` = 1), the engines and the event registers; the fast memory has no reset |
+| `rx_d[7:0]`, `rx_v`, `rx_l` | in | link from the control die (8.1): byte, valid, last byte of the packet |
+| `rx_r` | out | ready: 0 while a received message has not been consumed (POP), else 1 |
+| `tx_d[7:0]`, `tx_v`, `tx_l` | out | link to the control die; held until the byte moved |
+| `tx_r` | in | the control die's ready |
+| `sm_cs_n`, `sm_mosi` | out | slow-memory chip select and address (note 7) |
+| `sm_miso` | in | slow-memory data |
+| `evt_act_hit`, `evt_act_miss`, `evt_pf_load` | out | one-cycle pulses: ACT that hit, ACT that missed, PREFETCH that loaded (a PREFETCH of a resident record raises nothing); they are raised by the firmware (EVT write) after the lookup of the message |
+
+### 6.3 Memory map and MMIO registers
+
+Instruction fetches (`mem_instr` = 1) read the ROM: reset vector 0, 256 words (address bits 9:2 are decoded). Data accesses with `mem_addr[31:28] = 4` go to the MMIO block (address bits 7:2 select the register, bits 27:8 are not decoded: `0x4000_0000` is the base the firmware uses); any other data access reads 0 and its write is lost. All accesses are 32-bit; read values are zero-extended. The bus of the core has no wait state except where a register says "waits" (`mem_ready` low, the core stays in its bus cycle).
+
+| address | name | access | meaning |
+|---|---|---|---|
+| `0x00` | `RX_HDR` | R | header byte of the pending message, `[7:4]` type (1 ACT, 2 PREFETCH, 3 CONFIG, 5 EMBED), `[3:0]` tag. **Waits until a message is pending**: this is how the firmware sees the `pending` flag |
+| `0x04` | `RX_B1` | R | byte 1: layer (ACT, PREFETCH), precision `b` (CONFIG), token id (EMBED) |
+| `0x08` | `RX_B2` | R | byte 2: expert (ACT, PREFETCH); stale for CONFIG and EMBED |
+| `0x10` | `POP` | W | the message is consumed: `pending` = 0, `rx_r` rises. **Waits while the transmitter is busy** (the reply is read from the receive registers and the unit) |
+| `0x14` | `TX_GO` | W | `[2:0]` type of the reply: 4 RES, 6 ROW, 7 ACK; starts the transmitter. **Waits while the unit is busy** (the last MATVEC must have finished) or the transmitter is busy |
+| `0x18` | `CMD` | W | command word of the unit (below), taken at the edge where the unit is not busy. **Waits while the unit is busy**: the command is taken in the first free cycle, back to back |
+| `0x1C` | `SM_GO` | W | command word of the loader (below); starts the transaction. **Waits while the loader is busy** |
+| `0x20` | `SM_WAIT` | R | reads 0. **Waits while the loader is busy** (the load, and the last word written, are finished) |
+| `0x24` | `EVT` | W | bits 0, 1, 2: a one-cycle pulse on `evt_act_hit`, `evt_act_miss`, `evt_pf_load` (the cycle after the write) |
+| `0x40 + 8s + 4k` | `PEEK` | R | word `k` of slot `s` of the fast memory: `k` = 0 `sh1`, `k` = 1 `sh2` (the header of the record, 3.2), `s` in {0, 1}. Addresses `0x40` to `0x4F` |
+
+`CMD` word (the unit's `cmd_b` and `cmd_keep` are 0: the firmware uses MATVEC and LUT only; `cmd_prec` as in 3.6): `[2:0]` op, `[5:3]` a, `[8:6]` d, `[12:9]` n, `[17:13]` sh, `[27:18]` imm, `[29:28]` prec (`b / 4`: 0, 1, 2), `[30]` g.
+
+`SM_GO` word: `[15:0]` word address `A` (bits 23 to 16 are sent as 0: the images of the demonstrator are below 64 Ki words), `[24:16]` number of words `n` (1 to 511), `[26:25]` destination: 0 slot 0, 1 slot 1, 2 vector register 3 of the unit (element `w mod 16`).
+
+### 6.4 Firmware
+
+`fw/moe_tile_fw.S`, RV32I, 124 words, no stack and no data section (`fw/build.sh` builds `fw/hex/moe_tile_fw.hex` and the ROM with the container's `riscv64-unknown-elf-gcc`, `-march=rv32i -mabi=ilp32 -nostdlib`; both are committed). Registers: `s0` MMIO base, `s1` and `s2` tag `n` of slot 0 and 1 (-1: invalid), `s3` `mru`, `s4` `p = b/4`, `s5` and `s6` the MATVEC command words of W1 and W2 without `sh` and base (they hold the precision), `s7` `16b` (the offset of W2 in a record).
+
+Main loop: read `RX_HDR` (waits for a message), `RX_B1`, `RX_B2`; compute `n = layer*2 + (expert >> 2)`; dispatch on the type; every handler ends with POP (waits for the reply to be sent) and a jump back. An unknown type is dropped.
+
+- **Lookup** (ACT and PREFETCH, 4.4): hit if `n` equals a tag; the slot becomes `mru`. Miss: victim = slot 0 if invalid, else slot 1 if invalid, else the slot that is not `mru`; the tag is set, the victim becomes `mru`, and SM_GO starts the load of the record: word address `(n << 1) + (n << (6 + p))` (= `n * (2 + 32b)` for b = 2, 4, 8, no multiplier), `64 << p` + 2 words, into the victim slot.
+- **ACT**: lookup; EVT (1 on a hit, 2 on a miss); SM_WAIT (the load is finished); read `sh1` and `sh2` of the slot with PEEK; CMD MATVEC W1 (register 0 to 1, R = 8, G = 2, base `slot*258 + 2`, `sh1`); CMD LUT SILU (register 1, in place, 8 elements); CMD MATVEC W2 (register 1 to 2, R = 16, G = 1, base `slot*258 + 2 + 16b`, `sh2`); TX_GO 4 (waits for W2); POP.
+- **PREFETCH**: lookup; on a miss EVT 4 and SM_WAIT (the next message must not see a half-loaded slot); POP. No reply. A resident record is only marked most recently used.
+- **CONFIG**: `p = b >> 2`, both tags -1, `mru` 0, the command words `s5`, `s6`, `s7` for the precision; TX_GO 7 (ACK); POP. The slow-memory image of a tile is the one of the precision of the run: the control die is responsible for the CONFIG matching the images.
+- **EMBED**: SM_GO of the 16 words at `0x1000 + 16 token` into vector register 3; SM_WAIT; TX_GO 6 (ROW); POP. The cache is not used. A tile whose image has no table reads zeros.
+
+At reset the firmware initializes its registers (about 100 cycles); a message that arrives meanwhile waits pending.
+
+### 6.5 Cycles per message (measured, RTL simulation, link without gaps and backpressure)
+
+`chip/examples/moe_tile/measure.py` runs the tile bench with `+stat=1` on the real-model tapes (tiles 0 and 1, 2, 4, 8 bits, both routing patterns, prefetch on and off; n = number of messages of that class) and on the directed tape for CONFIG. **reply** = cycles from the cycle in which the first byte of the message is accepted to the cycle in which the last byte of its reply is accepted, both cycles counted (so a message of `r` bytes with a reply of `t` bytes spends at least `r + t` of them on the link). **occupancy** = cycles from the first byte of the message to the first byte of the next message when the sender has it ready (receiver busy time; the only measure of a PREFETCH, which has no reply). The gate-level netlist gives the same numbers (same clock, zero-delay simulation).
+
+| message | bits | n | reply cycles | occupancy | load `25 + 8n` | unit busy | rx + tx bytes | firmware etc. |
+|---|---|---|---|---|---|---|---|---|
+| CONFIG | 2, 4, 8 | 1 each | 67 | 71 | 0 | 0 | 3 | 64 |
+| EMBED | 2 | 30 | 225 | 226 | 153 | 0 | 20 | 52 |
+| EMBED | 4 | 28 | 225 | 226 | 153 | 0 | 20 | 52 |
+| EMBED | 8 | 30 | 225 | 226 | 153 | 0 | 20 | 52 |
+| ACT hit | 2 | 46 | 189..191 | 190..192 | 0 | 74 | 38 | 77 |
+| ACT hit | 4 | 41 | 253..255 | 254..256 | 0 | 138 | 38 | 77 |
+| ACT hit | 8 | 36 | 381..383 | 382..384 | 0 | 266 | 38 | 77 |
+| ACT miss | 2 | 24 | 764..768 | 765..769 | 553 | 74 | 38 | 101 |
+| ACT miss | 4 | 28 | 1340..1344 | 1341..1345 | 1065 | 138 | 38 | 101 |
+| ACT miss | 8 | 26 | 2492..2496 | 2493..2497 | 2089 | 266 | 38 | 101 |
+| PREFETCH, resident | 2, 4, 8 | 31, 30, 25 | - | 44..46 | 0 | 0 | 3 | 41 |
+| PREFETCH, loads | 2 | 2 | - | 631..633 | 553 | 0 | 3 | 76 |
+| PREFETCH, loads | 4 | 3 | - | 1145 | 1065 | 0 | 3 | 77 |
+| PREFETCH, loads | 8 | 4 | - | 2167 | 2089 | 0 | 3 | 75 |
+
+"Unit busy" is the sum of the busy cycles of the three commands (74, 138, 266: section 3.6); "firmware etc." is what is left: reply (or occupancy minus the receive bytes for a PREFETCH) minus the link bytes, the load and the unit's busy cycles. It contains the firmware's instructions that run while nothing else does (header read, lookup, building the command words: CPI of the core 2.06 at 2 cycles per instruction, 3 for a load or store), the three command cycles of the unit and the cycles of the MMIO waits. A miss costs 24 more cycles of firmware (the load command) than a hit; the cost of a miss is the load: 553, 1065 or 2089 cycles. A hit at 8 bits takes 383 cycles, of which 266 are the unit's. The link is not the bottleneck: 19 + 19 cycles of an ACT against 189 to 383.
+
+### 6.6 Limits and choices
+
+- No message is received while the previous one is not completely handled (POP comes after the reply): the receive of the next message and the send of the previous reply do not overlap, and a PREFETCH holds the receiver until its load is finished. This is the backpressure of the note, and it costs 19 cycles per message at most.
+- The cache is the one of 4.4 only for 2 slots and 258-word slots (3.2): a record of 2 or 4 bits uses a part of its slot.
+- The loader sends address bits 23 to 16 as 0 and cannot address images above 64 Ki words; a transaction is at most 511 words.
+- The receive engine writes the payload into register 0 whatever the packet type (an ACT is the only one with more than 3 bytes) and does not check the length; a sender that violates the protocol of 8.2 is not handled.
+- `trap` of the core is not brought out: a trapped core would show as a tile that does not answer. The firmware has no illegal instruction, no misaligned access and no `ecall`.
+- Verification of the tile and the numbers of the synthesis: `chip/examples/moe_tile/README.md`.
 
 ## 7. Slow-memory interface (fixed)
 
