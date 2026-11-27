@@ -1,0 +1,11 @@
+product: Width sweep of the moe-tile compute unit (P = 128 lanes, VL = 128), measured for area and period; the block is not used in the demonstrator
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "The wrapper moe_unit_p128 (moe_unit with P = 128, VL = 128) computes MATVEC, DOT, SCALE, VADD and LUT bit-exactly as the golden model, with the busy cycles of docs/moe-tile.md 3.6",
+     acceptance: "the testbench runs the tape tape_sw_p128_vl128.hex of chip/examples/moe_unit/data: MATVEC at 2, 4 and 8 bits, extreme and random weights, a DOT chain, SCALE, VADD, LUT and a random program, and prints PASS"}
+  - {id: R2, priority: must, verification: limit,
+     text: "Meets timing at the declared clock period (a placeholder): setup and hold slack not negative in all corners",
+     acceptance: "static timing analysis of the routed design, worst over all corners"}
+  - {id: R3, priority: must, verification: limit,
+     text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
+     acceptance: "zero violations in the signoff stage"}

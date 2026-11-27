@@ -7,8 +7,10 @@ import re
 from pathlib import Path
 
 from .. import settings
+from ..core import paths
 from ..core.model import Project, SimTest
 from . import sdf
+from .mounts import project_mounts
 from .runner import Mount, ToolRunner
 
 MAX_DETAIL_LINES = 6
@@ -56,15 +58,16 @@ def compile_argv(vvp: str, defines: tuple[str, ...], files: list[str], include_d
 
 
 def sim_mounts(project: Project) -> list[Mount]:
-    """The project (read-only), the build directory, and icflow's data folder with `icflow_check.vh` (read-only)."""
+    """The mounts of the project (project, build and, for a sibling-folder file, workspace: `tools.mounts`) and icflow's
+    data folder with `icflow_check.vh` (read-only)."""
     data = Path(__file__).resolve().parent.parent / "data"
-    return [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT),
-            Mount(data, settings.CHECK_HEADER_MOUNT, read_only=True)]
+    return [*project_mounts(project), Mount(data, settings.CHECK_HEADER_MOUNT, read_only=True)]
 
 
-def include_dirs(project: Project) -> list[str]:
-    return [*sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in project.source_files}),
-            settings.CHECK_HEADER_MOUNT]
+def include_dirs(project: Project, test: SimTest | None = None) -> list[str]:
+    """Container folders a simulator searches for `include files: the bench's folder, the project, the folders of the
+    sources and of the test's extra sources (`core.paths.include_dirs`), then icflow's own `icflow_check.vh` folder."""
+    return [*(paths.container_path(d) for d in paths.include_dirs(project, test)), settings.CHECK_HEADER_MOUNT]
 
 
 def clock_define(project: Project) -> str:
@@ -88,9 +91,8 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     mounts = sim_mounts(project)
     cwd = f"{settings.BUILD_MOUNT}/{rel}"
     vvp = f"{cwd}/tb.vvp"
-    bench = f"{settings.PROJECT_MOUNT}/{test.bench}"
-    # `include "x.v"` in a source or in the bench finds files next to the sources and next to the bench
-    includes = list(dict.fromkeys([*include_dirs(project), str(Path(bench).parent)]))
+    includes = include_dirs(project, test)
+    bench = paths.container_path(paths.bench_rel(project, test))
     defines = (*defines, clock_define(project))
     comp = runner.run(compile_argv(vvp, defines, [bench, *files], includes), cwd, mounts,
                       timeout=settings.SIM_COMPILE_TIMEOUT_S)
@@ -100,7 +102,8 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
         why = "compile timed out" if comp.timed_out else "compile error"
         return {"passed": False, **base, "log": f"{rel}/compile.log",
                 "message": f"{why}: {compile_errors(comp.stderr + chr(10) + comp.stdout)}"}
-    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT)}" for a in test.plusargs]
+    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT).replace('{workspace}', settings.WORKSPACE_MOUNT)}"
+                for a in test.plusargs]
     timeout_run = test.timeout_s or timeout_run
     run = runner.run(["vvp", "-n", vvp, *plusargs], cwd, mounts, timeout=timeout_run)
     (out_dir / "run.log").write_text(run.stdout + run.stderr)
@@ -189,15 +192,16 @@ def run_sdf_test(runner: ToolRunner, project: Project, test: SimTest, netlist: s
     if missing:
         return {"passed": False, **base, "message": f"no SDF for corner {', '.join(missing)} in the run "
                 f"(corners it has: {', '.join(have) or 'none'})"}
-    bench_text = (project.dir / test.bench).read_text(errors="replace")
+    bench_text = (project.dir / paths.bench_rel(project, test)).read_text(errors="replace")
     try:
         top_mod, scope = bench_scope(bench_text, project.top, test.dut)
     except ValueError as e:
         return {"passed": False, **base, "message": str(e)}
     mounts = sim_mounts(project)
-    bench = f"{settings.PROJECT_MOUNT}/{test.bench}"
-    includes = include_dirs(project)
-    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT)}" for a in test.plusargs]
+    bench = paths.container_path(paths.bench_rel(project, test))
+    includes = include_dirs(project, test)
+    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT).replace('{workspace}', settings.WORKSPACE_MOUNT)}"
+                for a in test.plusargs]
     timeout_run = test.timeout_s or timeout_run
     defines = (clock_define(project),)
     for corner in corners:

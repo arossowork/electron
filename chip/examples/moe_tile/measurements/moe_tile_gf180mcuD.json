@@ -1,0 +1,106 @@
+{
+ "clock_period_ns": 72.0,
+ "flip_flops": 5875,
+ "latches": 0,
+ "note": "search points 62, 66, 70 are from the older unit RTL (68 also passed); the final RTL was built once, at 72",
+ "pdk": "gf180mcuD",
+ "period_search": [
+  {
+   "period_ns": 62.0,
+   "setup_slack_ns": -4.54
+  },
+  {
+   "period_ns": 66.0,
+   "setup_slack_ns": -0.54
+  },
+  {
+   "period_ns": 70.0,
+   "setup_slack_ns": 3.46
+  }
+ ],
+ "project": "moe_tile",
+ "requirements": {
+  "covered": 11,
+  "failing": 0,
+  "total": 11,
+  "unverified": 0,
+  "unverified_must": 0
+ },
+ "stages": {
+  "check": {
+   "metrics": {
+    "errors": 0,
+    "warnings": 0
+   },
+   "status": "pass",
+   "wall_s": 0
+  },
+  "gds": {
+   "metrics": {
+    "gds_bytes": 48292766
+   },
+   "status": "pass",
+   "wall_s": 2
+  },
+  "pnr": {
+   "metrics": {
+    "die_area_um2": 1981360.0,
+    "instance_count": 102232,
+    "route_drc_errors": 0,
+    "utilization": 0.619043
+   },
+   "status": "pass",
+   "wall_s": 648
+  },
+  "signoff": {
+   "metrics": {
+    "antenna_violations": 0,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "xor_differences": 0
+   },
+   "status": "pass",
+   "wall_s": 2079
+  },
+  "sim": {
+   "metrics": {
+    "tests_failed": 0,
+    "tests_run": 44
+   },
+   "status": "pass",
+   "wall_s": 57
+  },
+  "sta": {
+   "metrics": {
+    "hold_slack_ns": 0.24518721080771058,
+    "max_cap_violations": 490,
+    "max_slew_violations": 1655,
+    "power_total_w": 0.1649090051651001,
+    "setup_slack_ns": 4.206725753477857,
+    "setup_tns_ns": 0.0
+   },
+   "status": "pass",
+   "wall_s": 136
+  },
+  "synth": {
+   "metrics": {
+    "area_um2": 959440.6976,
+    "cell_count": 30843
+   },
+   "status": "pass",
+   "wall_s": 108
+  }
+ },
+ "verdict_ok": true,
+ "verdict_reasons": [],
+ "worst_setup_path": {
+  "corner": "max_ss_125C_4v50",
+  "end": "_49964_",
+  "end_kind": "rising edge-triggered flip-flop clocked by clk",
+  "hold_fix_delay_cells": 0,
+  "start": "_51669_",
+  "start_kind": "rising edge-triggered flip-flop clocked by clk"
+ }
+}

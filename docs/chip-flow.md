@@ -22,7 +22,7 @@ uv run icflow doctor
 
 ## How a tool call runs
 
-`docker run --rm --user <you> -e IIC_OSIC_TOOLS_QUIET=1 -v <project>:/project:ro -v <build/pdk>:/work -w <dir> <image> --skip <command>`. `--skip` must be the first argument after the image. Files written to `/work` belong to your user. A call that passes its timeout is killed by container name.
+`docker run --rm --user <you> -e IIC_OSIC_TOOLS_QUIET=1 -v <project>:/project:ro -v <build/pdk>:/work [-v <workspace>:/workspace:ro] -w <dir> <image> --skip <command>`. `--skip` must be the first argument after the image. The workspace mount (the parent of the project folder) is added only when the project uses a file of a sibling project folder; a file `../other/rtl/a.v` is then `/workspace/other/rtl/a.v`, while every path inside the project stays under `/project` and `{project}` in plusargs stays `/project` (`{workspace}` is `/workspace`). Both mounts are read-only, and the paths of `VERILOG_FILES`, the bench, the extra sources and the `-I` folders of the simulator are the container paths. Files written to `/work` belong to your user. A call that passes its timeout is killed by container name.
 
 ## Stages
 
@@ -136,7 +136,7 @@ and bond wire, or the decoupling on the board.
 | `sta` | `OpenROAD.STAPostPNR` | `OpenROAD.IRDropReport` |
 | `signoff` | `Magic.StreamOut` | end of the flow (`Misc.ReportManufacturability`) |
 
-The `config.json` is generated from `chip.yaml` (a target profile lays its own variables over it, see below): `DESIGN_NAME`, `VERILOG_FILES` (paths under `/project`), `CLOCK_PORT`, `CLOCK_PERIOD` (ns) and the die. A `die.utilization` becomes `FP_SIZING: relative` with `FP_CORE_UTIL` in percent; `width_um` and `height_um` become `FP_SIZING: absolute` with `DIE_AREA: [0, 0, w, h]`. LibreLane does not read the `PDK` environment variable: the PDK and the cell library go in with `-p` and `-s`.
+The `config.json` is generated from `chip.yaml` (a target profile lays its own variables over it, see below): `DESIGN_NAME`, `VERILOG_FILES` (container paths, under `/project` or `/workspace`), `VERILOG_INCLUDE_DIRS` (only when a source has an `` `include `` line), `CLOCK_PORT`, `CLOCK_PERIOD` (ns) and the die. A `die.utilization` becomes `FP_SIZING: relative` with `FP_CORE_UTIL` in percent; `width_um` and `height_um` become `FP_SIZING: absolute` with `DIE_AREA: [0, 0, w, h]`. LibreLane does not read the `PDK` environment variable: the PDK and the cell library go in with `-p` and `-s`.
 
 ### Metrics
 

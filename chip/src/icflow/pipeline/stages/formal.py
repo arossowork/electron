@@ -15,11 +15,12 @@ every task passed; `unverified` fails it, with a message that says so."""
 from __future__ import annotations
 
 import shutil
-from pathlib import Path
 
 from ... import settings
+from ...core import paths
+from ...tools.mounts import project_mounts
 from ...tools import sby
-from ...tools.runner import Mount, ToolUnavailable
+from ...tools.runner import ToolUnavailable
 from ..result import ERROR, FAIL, PASS, StageResult
 
 OUT = "formal"
@@ -28,7 +29,7 @@ OUT = "formal"
 def run(ctx) -> StageResult:
     project = ctx.project
     tasks = project.formal.tasks
-    mounts = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
+    mounts = project_mounts(project)
     results: dict[str, dict] = {}
     msgs: list[str] = []
     arts: list[str] = []
@@ -36,8 +37,9 @@ def run(ctx) -> StageResult:
         rel = f"{OUT}/{t.name}"
         work = project.build_dir / rel
         work.mkdir(parents=True, exist_ok=True)
-        files = [f"{settings.PROJECT_MOUNT}/{f}" for f in (*project.source_files, *t.files)]
-        includes = sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in (*project.source_files, *t.files)})
+        rels = (*project.source_files, *t.files)
+        files = [paths.container_path(f) for f in rels]
+        includes = paths.container_dirs(rels)
         (work / f"{t.name}.sby").write_text(sby.sby_text(t, t.top or project.top, files, includes))
         w = f"{settings.BUILD_MOUNT}/{rel}"
         shutil.rmtree(work / "out", ignore_errors=True)

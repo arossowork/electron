@@ -9,8 +9,10 @@ import hashlib
 import json
 
 from ... import settings
+from ...core import paths
+from ...tools.mounts import project_mounts
 from ...tools import fpga as tf
-from ...tools.runner import Mount, ToolUnavailable
+from ...tools.runner import ToolUnavailable
 from ..result import ERROR, FAIL, PASS, StageResult
 
 OUT = "fpga"
@@ -27,10 +29,10 @@ def run(ctx) -> StageResult:
     out = project.build_dir / OUT
     out.mkdir(parents=True, exist_ok=True)
     cwd = f"{settings.BUILD_MOUNT}/{OUT}"
-    mounts = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
+    mounts = project_mounts(project)
     arts = [f"{OUT}/synth.log"]
-    files = [f"{settings.PROJECT_MOUNT}/{f}" for f in project.source_files]
-    includes = " ".join(f"-I{settings.PROJECT_MOUNT}/{d}" for d in sorted({f.rsplit('/', 1)[0] for f in project.source_files if "/" in f}))
+    files = [paths.container_path(f) for f in project.source_files]
+    includes = " ".join(f"-I{d}" for d in paths.container_dirs(project.source_files))
     script = (f"read_verilog -sv {includes} {' '.join(files)}; "
               f"synth_ecp5 -top {project.top} -json {cwd}/design.json")
     try:
@@ -59,7 +61,7 @@ def run(ctx) -> StageResult:
         (out / "pins.lpf").write_text(tf.lpf_text(spec.pins))
         lpf, arts = f"{cwd}/pins.lpf", arts + [f"{OUT}/pins.lpf"]
     else:
-        lpf = f"{settings.PROJECT_MOUNT}/{spec.constraints}"
+        lpf = paths.container_path(spec.constraints)
 
     freq = target_mhz(project)
     argv = ["nextpnr-ecp5", f"--{spec.device}", "--package", spec.package, "--speed", str(spec.speed),

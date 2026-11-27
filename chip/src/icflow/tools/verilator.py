@@ -10,9 +10,8 @@ from __future__ import annotations
 import json
 import re
 import time
-from pathlib import Path
-
 from .. import settings
+from ..core import paths
 from ..core.model import Project, SimTest
 from .runner import ToolRunner
 
@@ -43,8 +42,8 @@ def uses_four_state(text: str) -> bool:
 
 
 def third_party(files: list[str]) -> list[str]:
-    """The files outside the project and its build folder: the PDK cell models."""
-    own = (f"{settings.PROJECT_MOUNT}/", f"{settings.BUILD_MOUNT}/")
+    """The files outside the project, its sibling folders and its build folder: the PDK cell models."""
+    own = (f"{settings.PROJECT_MOUNT}/", f"{settings.WORKSPACE_MOUNT}/", f"{settings.BUILD_MOUNT}/")
     return [f for f in files if not f.startswith(own)]
 
 
@@ -84,10 +83,10 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     out_dir.mkdir(parents=True, exist_ok=True)
     mounts = sim_mounts(project)
     cwd = f"{settings.BUILD_MOUNT}/{rel}"
-    bench_rel = test.bench
-    bench = f"{settings.PROJECT_MOUNT}/{bench_rel}"
-    # the same include path as the Icarus path: the sources, the bench folder and the read-only icflow_check.vh folder
-    includes = list(dict.fromkeys([*include_dirs(project), str(Path(bench).parent)]))
+    bench_rel = paths.bench_rel(project, test)
+    bench = paths.container_path(bench_rel)
+    # the same include path as the Icarus path: the bench folder, the sources, the extra sources and icflow_check.vh
+    includes = include_dirs(project, test)
     defines = (*defines, clock_define(project))
     top = bench_top((project.dir / bench_rel).read_text(errors="replace"))
     base = {"level": test.level, "log": f"{rel}/run.log", "simulator": "verilator"}
@@ -106,7 +105,8 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
                 "\nVerilator is 2-state and lints strictly: fix the code, or waive a warning with `simulator_args` "
                 "(for example -Wno-WIDTH), or run this test with `simulator: iverilog`")
         return {"passed": False, **base, "log": f"{rel}/compile.log", "message": f"{why}: {problems(log)}{hint}"}
-    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT)}" for a in test.plusargs]
+    plusargs = [f"+{a.replace('{project}', settings.PROJECT_MOUNT).replace('{workspace}', settings.WORKSPACE_MOUNT)}"
+                for a in test.plusargs]
     timeout_run = test.timeout_s or timeout_run
     t1 = time.monotonic()
     run = runner.run([f"{cwd}/{OBJ}/{EXE}", *plusargs], cwd, mounts, timeout=timeout_run)

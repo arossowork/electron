@@ -13,9 +13,11 @@ import json
 from pathlib import Path
 
 from ... import settings
+from ...core import paths
+from ...tools.mounts import project_mounts
 from ...tools import equiv as te
 from ...tools import librelane, mutants
-from ...tools.runner import Mount, ToolUnavailable
+from ...tools.runner import ToolUnavailable
 from ..result import ERROR, FAIL, PASS, StageResult
 
 OUT = "equiv"
@@ -56,11 +58,11 @@ def check_netlist(runner, project, label: str, netlist: Path, reference: Path | 
     gate = _prepare(project, label, netlist)
     if reference is None:
         gold_kind = "rtl"
-        gold = [f"{settings.PROJECT_MOUNT}/{f}" for f in project.source_files]
+        gold = [paths.container_path(f) for f in project.source_files]
     else:
         gold_kind, gold = "netlist", [_prepare(project, f"{label}-reference", reference)]
-    includes = sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in project.source_files})
-    mounts = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
+    includes = paths.container_dirs(project.source_files)
+    mounts = project_mounts(project)
     clock = project.clocks[0].port
 
     def yosys(name: str, text: str) -> tuple[object, str]:

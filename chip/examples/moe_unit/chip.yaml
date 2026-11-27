@@ -1,0 +1,156 @@
+name: moe_unit
+description: Compute unit of the moe-tile demonstrator (docs/moe-tile.md section 3), hardened as a standalone block - bit-serial matrix-vector product with 2, 4 and 8-bit weights, dot product, scale, vector add and table lookup on NV vector registers of 16 x int8.
+top: moe_unit
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 62}      # measured closing point on the slower PDK (gf180mcuD: 58 fails, 62 passes); not a product target (README, "Clock")
+die:
+  utilization: 0.5
+tests:
+  # One bench, driven by the tape files of data/ (written by model/gen_vectors.py from the golden operations).
+  - name: unit_rtl
+    bench: tb/tb_moe_unit.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
+    verifies: [R1, R2, R3, R4, R5, R6]
+  # The same tapes with NV = 8: registers 4..7 work and do not disturb 0..3.
+  - name: unit_rtl_nv8
+    bench: tb/tb_moe_unit_nv8.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
+    verifies: [R5]
+  - name: unit_gate
+    bench: tb/tb_moe_unit.v
+    level: gate
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_matvec.hex, data/tape_dot.hex, data/tape_scale.hex, data/tape_vadd.hex, data/tape_lut.hex, data/tape_seq.hex]
+    timeout_s: 3000
+    verifies: [R7]
+  # Other widths (RTL only: the netlist has no parameters; the gate-level test stays at the default P = 8, VL = 16).
+  - name: unit_rtl_p8_vl32
+    bench: tb/tb_moe_unit_p8_vl32.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p8_vl32.hex]
+    verifies: [R10]
+  - name: unit_rtl_p16_vl48
+    bench: tb/tb_moe_unit_p16_vl48.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p16_vl48.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl16
+    bench: tb/tb_moe_unit_p32_vl16.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl16.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl32
+    bench: tb/tb_moe_unit_p32_vl32.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl32.hex]
+    verifies: [R10]
+  - name: unit_rtl_p32_vl64
+    bench: tb/tb_moe_unit_p32_vl64.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p32_vl64.hex]
+    verifies: [R10]
+  - name: unit_rtl_p128_vl128
+    bench: tb/tb_moe_unit_p128_vl128.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p128_vl128.hex]
+    verifies: [R10]
+  - name: unit_rtl_p128_vl256
+    bench: tb/tb_moe_unit_p128_vl256.v
+    level: rtl
+    plusargs: ["datadir={project}/data"]
+    data: [data/tape_sw_p128_vl256.hex]
+    verifies: [R10]
+  # Start-up: the very first command after reset on a unit whose registers were never written (R11), on the RTL and on
+  # the synthesized netlist.
+  - name: unit_rtl_start_mv_b2
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=2", "g=2", "base=2", "rows=8", "sh=3"]
+    verifies: [R11]
+  - name: unit_rtl_start_mv_b4
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=4", "g=2", "base=170", "rows=8", "sh=6"]
+    verifies: [R11]
+  - name: unit_rtl_start_mv_b8_g1
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=0", "b=8", "g=1", "base=1020", "rows=4", "sh=9"]
+    verifies: [R11]
+  - name: unit_rtl_start_dot
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=1", "base=5"]
+    verifies: [R11]
+  - name: unit_rtl_start_scale
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=2", "base=170"]
+    verifies: [R11]
+  - name: unit_rtl_start_vadd
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=3", "base=1020"]
+    verifies: [R11]
+  - name: unit_rtl_start_lut
+    bench: tb/tb_moe_unit_start.v
+    level: rtl
+    plusargs: ["first=4", "base=2"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b2
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=2", "g=2", "base=2", "rows=8", "sh=3"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b4
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=4", "g=2", "base=170", "rows=8", "sh=6"]
+    verifies: [R11]
+  - name: unit_gate_start_mv_b8_g1
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=0", "b=8", "g=1", "base=1020", "rows=4", "sh=9"]
+    verifies: [R11]
+  - name: unit_gate_start_dot
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=1", "base=5"]
+    verifies: [R11]
+  - name: unit_gate_start_scale
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=2", "base=170"]
+    verifies: [R11]
+  - name: unit_gate_start_vadd
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=3", "base=1020"]
+    verifies: [R11]
+  - name: unit_gate_start_lut
+    bench: tb/tb_moe_unit_start.v
+    level: gate
+    plusargs: ["first=4", "base=2"]
+    verifies: [R11]
+
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R8]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R8]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R9]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R9]}
+  - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R9]}
+  - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R9]}

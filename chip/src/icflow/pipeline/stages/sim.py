@@ -3,7 +3,7 @@ Metrics: tests.<name>.passed, tests_run, tests_failed."""
 
 from __future__ import annotations
 
-from ... import settings
+from ...core import paths
 from ...tools import simulate
 from ...tools.runner import ToolUnavailable
 from ..result import ERROR, FAIL, PASS, StageResult
@@ -12,12 +12,12 @@ from ..result import ERROR, FAIL, PASS, StageResult
 def run(ctx) -> StageResult:
     project = ctx.project
     tests = [t for t in project.tests if t.level == "rtl"]
-    files = [f"{settings.PROJECT_MOUNT}/{f}" for f in project.source_files]
     results: dict[str, dict] = {}
     msgs: list[str] = []
     try:
         for t in tests:
-            results[t.name] = simulate.run_test(ctx.runner, project, t, files, ())
+            results[t.name] = simulate.run_test(ctx.runner, project, t,
+                                                 [paths.container_path(f) for f in paths.compile_files(project, t)], ())
             if not results[t.name]["passed"]:
                 msgs.append(f"test {t.name} failed: {results[t.name]['message']}")
     except ToolUnavailable as e:

@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .. import settings
+from . import paths
 from .load import load_project
 from .model import AUTO_METHODS, MANUAL_METHODS, Issue, Project, active_stages
 from .profiles import PROFILES
@@ -13,22 +14,10 @@ from .profiles import PROFILES
 SOURCE_SUFFIXES = (".v", ".sv", ".vh", ".svh")
 
 
-def resolve_sources(project_dir: Path, patterns: tuple[str, ...]) -> tuple[list[str], list[Issue]]:
-    """Expand the `sources` paths and globs (relative to the project) to a sorted, de-duplicated file list."""
-    files: set[str] = set()
-    issues: list[Issue] = []
-    root = project_dir.resolve()
-    for i, pat in enumerate(patterns):
-        where = f"sources[{i}]"
-        if Path(pat).is_absolute() or ".." in Path(pat).parts:
-            issues.append(Issue("error", "bad-path", f"'{pat}' must be relative to the project and stay inside it", where))
-            continue
-        hits = [p for p in sorted(root.glob(pat)) if p.is_file()]
-        if not hits:
-            issues.append(Issue("error", "missing-file", f"'{pat}' matches no file", where))
-        for p in hits:
-            files.add(p.resolve().relative_to(root).as_posix())
-    return sorted(files), issues
+def resolve_sources(project_dir: Path, patterns: tuple[str, ...], field: str = "sources") -> tuple[list[str], list[Issue]]:
+    """Expand the `sources` paths and globs (relative to the project folder, `../sibling/...` allowed, see
+    `core.paths`) to a sorted, de-duplicated file list."""
+    return paths.resolve_patterns(project_dir, patterns, field)
 
 
 def _strip_comments(text: str) -> str:
@@ -48,6 +37,30 @@ def find_module(files: list[Path], top: str) -> str | None:
 
 def _has_input(module_text: str, port: str) -> bool:
     return re.search(rf"\binput\b[^;)]*?\b{re.escape(port)}\b", module_text, re.S) is not None
+
+
+def _includes(project: Project) -> list[Issue]:
+    """Fill `project.include_files` (files reached by `include from sources, benches and extra sources) and warn about
+    an include that no folder the simulator searches holds."""
+    out: list[Issue] = []
+    found: set[str] = set()
+    missing: set[tuple[str, str]] = set()
+    runs = [(None, [*project.source_files])] if not project.tests else []
+    runs += [(t, [*project.source_files, paths.bench_rel(project, t), *project.extra_files.get(t.name, ())])
+             for t in project.tests]
+    for t, roots in runs:
+        roots = [r for r in roots if (project.dir / r).is_file()]
+        f, m = paths.find_includes(project.dir, roots, paths.include_dirs(project, t))
+        found |= f
+        missing |= set(m)
+    project.include_files = tuple(sorted(found))
+    own = Path(__file__).resolve().parent.parent / "data"      # icflow's own headers (icflow_check.vh) are on every bench's path
+    for f, name in sorted(missing):
+        if (own / name).is_file():
+            continue
+        out.append(Issue("warning", "include-not-found", f"`include \"{name}\" in '{f}' is not found in the folders the "
+                         "simulator searches (bench, project, sources); the simulation may fail", f))
+    return out
 
 
 def validate(project: Project) -> list[Issue]:
@@ -77,41 +90,58 @@ def validate(project: Project) -> list[Issue]:
                              f"clocks[{i}].port"))
 
     data: set[str] = set()
+    extra: dict[str, tuple[str, ...]] = {}
+    benches: dict[str, str] = {}
     for i, t in enumerate(project.tests):
-        found, issues = resolve_sources(project.dir, t.data)
-        for iss in issues:
-            out.append(Issue(iss.severity, iss.code, iss.message, iss.where.replace("sources[", f"tests[{i}].data[")))
+        found, issues = paths.resolve_patterns(project.dir, t.data, f"tests[{i}].data")
+        out += issues
         data.update(found)
+        if t.extra_sources and t.level != "rtl":
+            out.append(Issue("error", "extra-sources-level", "extra_sources needs level: rtl; a gate-level test compiles the "
+                             "project's own netlist and the cell models, so extra RTL files have no place in it",
+                             f"tests[{i}].extra_sources"))
+        else:
+            found, issues = paths.resolve_patterns(project.dir, t.extra_sources, f"tests[{i}].extra_sources")
+            out += issues
+            for f in found:
+                if not f.endswith(SOURCE_SUFFIXES):
+                    out.append(Issue("warning", "source-suffix", f"'{f}' is not a Verilog or SystemVerilog file",
+                                     f"tests[{i}].extra_sources"))
+            if found:
+                extra[t.name] = tuple(found)
+        rel, issues = paths.resolve_file(project.dir, t.bench, f"tests[{i}].bench")
+        out += issues
+        if rel is not None:
+            benches[t.name] = rel
     project.data_files = tuple(sorted(data))
+    project.extra_files = extra
+    project.bench_files = benches
 
     for i, t in enumerate(project.tests):
-        p = Path(t.bench)
-        if p.is_absolute() or ".." in p.parts:
-            out.append(Issue("error", "bad-path", f"'{t.bench}' must be relative to the project", f"tests[{i}].bench"))
-        elif not (project.dir / p).is_file():
-            out.append(Issue("error", "missing-file", f"bench '{t.bench}' does not exist", f"tests[{i}].bench"))
-        elif t.simulator == "verilator":
+        rel = benches.get(t.name)
+        if rel is not None and t.simulator == "verilator":
             from ..tools.verilator import uses_four_state
-            if uses_four_state((project.dir / p).read_text(errors="replace")):
+            if uses_four_state((project.dir / rel).read_text(errors="replace")):
                 out.append(Issue("warning", "two-state", f"bench '{t.bench}' has x or z literals: Verilator is 2-state "
                                  "and turns them into 0, so a check on them does not see what Icarus sees",
                                  f"tests[{i}].simulator"))
 
-    extra: set[str] = set()
+    aux: set[str] = set()
     wanted = [(("fpga.constraints",), (project.fpga.constraints,))] if project.fpga and project.fpga.constraints else []
     wanted += [((f"formal.tasks[{i}].files",), t.files) for i, t in enumerate(project.formal.tasks)] if project.formal else []
     for (where,), pats in wanted:
         found, issues = resolve_sources(project.dir, pats)
         for iss in issues:
             out.append(Issue(iss.severity, iss.code, iss.message, where))
-        extra.update(found)
-    project.extra_files = tuple(sorted(extra))
+        aux.update(found)
+    project.aux_files = tuple(sorted(aux))
     active = set(active_stages(project))
     for i, lim in enumerate(project.limits):
         stage = lim.metric.split(".")[0]
         if stage not in active:
             out.append(Issue("error", "stage-not-enabled", f"metric '{lim.metric}' belongs to the optional stage '{stage}', "
                              "which this project did not ask for in chip.yaml", f"limits[{i}].metric"))
+    out += _includes(project)
 
     ids = {q.id for q in project.requirements}
     tested: dict[str, list[str]] = {}

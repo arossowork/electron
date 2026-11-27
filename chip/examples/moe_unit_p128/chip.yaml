@@ -1,0 +1,25 @@
+name: moe_unit_p128
+description: Width sweep of the moe-tile compute unit - moe_unit with P = 128 lanes and vectors of 128 elements, hardened as a standalone block for area and period measurements (chip/examples/moe_unit).
+top: moe_unit_p128
+sources: [rtl/*.v, ../moe_unit/rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 40}      # placeholder, not a measured closing point
+die:
+  utilization: 0.5
+tests:
+  - name: sweep_rtl
+    bench: ../moe_unit/tb/tb_moe_unit_p128w.v
+    level: rtl
+    plusargs: ["datadir={workspace}/moe_unit/data"]
+    data: [../moe_unit/data/tape_sw_p128_vl128.hex]
+    verifies: [R1]
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R2]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R2]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R3]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R3]}
+  - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R3]}
+  - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R3]}

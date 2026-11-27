@@ -10,12 +10,12 @@ import yaml
 
 from ..pdk import PDK_NAME
 from .model import (ALL_STAGE_NAMES, DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, SIMULATORS, TEST_KINDS, TEST_LEVELS,
-                    TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project, Requirement, SimTest, Target)
+                    TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Pnr, Project, Requirement, SimTest, Target)
 from .profiles import PROFILES
 from .specs import load_formal, load_fpga, load_spice
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "max_ir_drop_pct",
-            "fpga", "formal", "spice")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "pnr", "target", "tests", "limits",
+            "max_ir_drop_pct", "fpga", "formal", "spice")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -268,6 +268,23 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         else:
             die = Die(u, wd, ht)
 
+    pnr = Pnr()
+    pd = ctx.mapping(raw.get("pnr"), "pnr", required=False)
+    if pd is not None:
+        ctx.keys(pd, ("antenna_repair_iterations", "antenna_repair_margin_pct"), "pnr")
+        it = ctx.number(pd, "antenna_repair_iterations", "pnr", positive=True)
+        if it is not None and (it != int(it) or it > 20):
+            ctx.error("bad-value", f"antenna_repair_iterations is a whole number from 1 to 20, got {it:g}",
+                      "pnr.antenna_repair_iterations")
+        mg = ctx.number(pd, "antenna_repair_margin_pct", "pnr")
+        if mg is not None and not 0 <= mg < 100:
+            ctx.error("bad-value", f"antenna_repair_margin_pct is a percentage in [0, 100), got {mg:g}",
+                      "pnr.antenna_repair_margin_pct")
+            mg = None
+        if it is not None and (it != int(it) or it > 20):
+            it = None
+        pnr = Pnr(int(it) if it is not None else None, mg)
+
     tests: list[SimTest] = []
     names: set[str] = set()
     for i, t in enumerate(ctx.seq(raw.get("tests"), "tests")):
@@ -276,7 +293,7 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             ctx.error("bad-type", "must be a mapping", w)
             continue
         ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data", "timing", "corners", "dut",
-                     "simulator", "simulator_args"), w)
+                     "simulator", "simulator_args", "extra_sources"), w)
         n = ctx.string(t, "name", w, pattern=NAME_RE)
         bench = ctx.string(t, "bench", w)
         kind, level = t.get("kind", "sim"), t.get("level", "rtl")
@@ -312,7 +329,8 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             names.add(n)
             tests.append(SimTest(n, bench, level, kind, ctx.idlist(t, "verifies", w),
                                  _strings(ctx, t, "plusargs", w, no_space=True), ctx.number(t, "timeout_s", w, positive=True),
-                                 _strings(ctx, t, "data", w), timing, corners, dut, simulator, sim_args))
+                                 _strings(ctx, t, "data", w), timing, corners, dut, simulator, sim_args,
+                                 _strings(ctx, t, "extra_sources", w)))
 
     limits: list[Limit] = []
     lnames: set[str] = set()
@@ -348,7 +366,7 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
     if any(i.severity == "error" for i in ctx.issues) and not (name and top and pname):
         return None, ctx.issues
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
-                      pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
+                      pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, pnr=pnr, target=target, tests=tuple(tests),
                       limits=tuple(limits), requirements=tuple(reqs), product=product,
                       max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit,
                       fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")),

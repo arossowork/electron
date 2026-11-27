@@ -100,7 +100,7 @@ def test_constraint_file_must_exist_and_counts_for_the_hash(example):
     (p / "fpga").mkdir()
     (p / "fpga/pins.lpf").write_text("LOCATE COMP \"clk\" SITE \"P6\";\n")
     project, issues = check_project(p)
-    assert [i for i in issues if i.severity == "error"] == [] and "fpga/pins.lpf" in project.extra_files
+    assert [i for i in issues if i.severity == "error"] == [] and "fpga/pins.lpf" in project.aux_files
     before = project_hash(project)
     (p / "fpga/pins.lpf").write_text("LOCATE COMP \"clk\" SITE \"P7\";\n")
     assert project_hash(check_project(p)[0]) != before

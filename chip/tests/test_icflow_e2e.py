@@ -91,3 +91,34 @@ def test_impossible_clock_fails_sta_for_a_real_reason(tmp_path, capsys):
     capsys.readouterr()
     main(["trace", str(p)])
     assert "R3    FAIL" in capsys.readouterr().out
+
+
+@requires_tools
+def test_sources_from_a_sibling_folder_through_sim_and_synth(tmp_path):
+    """The sources, an included header and an extra source of a system bench live in a sibling folder; the real
+    simulator and LibreLane both see them (the workspace folder is mounted read-only)."""
+    p = copy("counter8", tmp_path / "counter8")
+    shared = tmp_path / "shared"
+    (shared / "rtl").mkdir(parents=True)
+    (shared / "rtl" / "width.vh").write_text("`define CW 8\n")
+    src = (p / "rtl" / "counter8.v").read_text().replace("[7:0]", "[`CW-1:0]")
+    (shared / "rtl" / "counter8.v").write_text('`include "width.vh"\n' + src)
+    (shared / "rtl" / "probe.v").write_text("module probe (input wire [7:0] a, output wire par);\n"
+                                            "  assign par = ^a;\nendmodule\n")
+    (shared / "tb").mkdir()
+    (shared / "tb" / "tb_sys.v").write_text(
+        "module tb_sys;\n  reg clk = 0, rst = 1, en = 1; wire [7:0] c; wire p;\n"
+        "  counter8 u (.clk(clk), .rst(rst), .en(en), .count(c));\n  probe pr (.a(c), .par(p));\n"
+        "  always #5 clk = ~clk;\n"
+        "  initial begin repeat (3) @(negedge clk); rst = 0; repeat (5) @(negedge clk);\n"
+        '    if (c == 8\'d5 && p == 1\'b0) $display("PASS"); else $display("FAIL");\n    $finish; end\nendmodule\n')
+    shutil.rmtree(p / "rtl")
+    def edit(d):
+        d["sources"] = ["../shared/rtl/counter8.v"]
+        d["tests"] = [{"name": "sys", "bench": "../shared/tb/tb_sys.v", "extra_sources": ["../shared/rtl/probe.v"],
+                       "verifies": ["R1", "R2", "R6"]}]
+    edit_yaml(p / "chip.yaml", edit)
+    assert main(["build", str(p), "--until", "synth"]) == 1                    # until synth is never a PASS
+    st = status(p, "sky130A")
+    assert [s["status"] for s in st["stages"][:3]] == ["pass", "pass", "pass"]
+    assert st["stages"][1]["metrics"]["tests"]["sys"]["passed"]

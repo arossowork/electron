@@ -1,0 +1,852 @@
+[
+ {
+  "id": "lru_updated_on_miss_only",
+  "description": "a hit does not mark its slot most recently used (mru changes on a miss only)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lk_hit0: li   a3, 0\n        li    s3, 0\n",
+    "replace": "lk_hit0: li   a3, 0\n"
+   },
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lk_hit1: li   a3, 1\n        li    s3, 1\n",
+    "replace": "lk_hit1: li   a3, 1\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "victim_slot0_when_slot1_invalid",
+  "description": "with slot 0 valid and slot 1 invalid the victim is slot 0 (a valid record is evicted)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "bltz  s2, lk_v1",
+    "replace": "bltz  s2, lk_v0"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "victim_is_mru",
+  "description": "with both slots valid the victim is the most recently used slot instead of the least recently used",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "xori  a3, s3, 1",
+    "replace": "mv    a3, s3"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "tag_is_expert_not_n",
+  "description": "the cache tag is the expert number, not n = layer*2 + (expert >> 2) (records of the two layers collide)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "add   a2, t3, t4",
+    "replace": "mv    a2, a1"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "record_length_truncated_to_8_bits",
+  "description": "the load length is cut to 8 bits (an 8-bit record of 258 words loads 2)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        addi  t5, t5, 2                 # words\n        slli  t5, t5, 16\n",
+    "replace": "        addi  t5, t5, 2                 # words\n        andi  t5, t5, 0xff\n        slli  t5, t5, 16\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "flush_on_config_forgotten",
+  "description": "CONFIG reads the index but does not clear the valid bits and mru",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    s1, -1                    # both slots invalid, mru = 0\n        li    s2, -1\n        li    s3, 0\n        lw    zero, SM_WAIT(s0)         # the load has finished\n",
+    "replace": "        lw    zero, SM_WAIT(s0)         # the load has finished\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "pf_load_event_missing",
+  "description": "a PREFETCH that loads raises no evt_pf_load",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, 4                     # evt_pf_load\n        sw    t3, EVT(s0)\n",
+    "replace": ""
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "resident_prefetch_raises_event",
+  "description": "a PREFETCH of a resident record raises evt_pf_load and waits for a load that did not start",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        bnez  a4, done                  # resident: only marked most recently used\n",
+    "replace": "        nop\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "sh2_read_from_slot_0",
+  "description": "the shift sh2 is always read from slot 0",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lw    t5, PEEK+4(t3)",
+    "replace": "lw    t5, PEEK+4(s0)"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "prefetch_replies",
+  "description": "a PREFETCH that loads is answered with an ACK",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        lw    zero, SM_WAIT(s0)         # the next message must not see a half-loaded slot\n",
+    "replace": "        lw    zero, SM_WAIT(s0)\n        li    t3, 7\n        sw    t3, TX_GO(s0)\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "ack_missing",
+  "description": "CONFIG is not answered",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, 7                     # ACK\n        sw    t3, TX_GO(s0)\n",
+    "replace": ""
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "hit_and_miss_events_swapped",
+  "description": "evt_act_hit and evt_act_miss are raised the wrong way round",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, 1                     # evt_act_hit\n",
+    "replace": "        li    t3, 2\n"
+   },
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, 2                     # evt_act_miss\n",
+    "replace": "        li    t3, 1\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "silu_skipped",
+  "description": "the SILU command between the two MATVEC is left out",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, C_LUT\n        sw    t3, CMD(s0)               # SILU on the 8 hidden elements, in place\n",
+    "replace": ""
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "w2_base_without_offset",
+  "description": "MATVEC W2 reads its weights from the base of W1",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "add   t6, t6, t2                # base of W2 = base of W1 + 16 b",
+    "replace": "add   t6, t6, zero"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "embed_row_address_8_per_token",
+  "description": "the embedding row of token v is read at 0x1000 + 8 v",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        slli  t3, a0, 4\n        lui   t4, 1\n",
+    "replace": "        slli  t3, a0, 3\n        lui   t4, 1\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "rx_accepts_next_packet_while_pending",
+  "description": "the receiver keeps rx_r high and takes the next packet while a message is pending (backpressure broken)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_rx.v",
+    "find": "assign r       = ~pend_q;",
+    "replace": "assign r       = 1'b1;"
+   },
+   {
+    "file": "rtl/moe_tile_rx.v",
+    "find": "wire take = v & ~pend_q;",
+    "replace": "wire take = v;"
+   }
+  ]
+ },
+ {
+  "id": "last_flag_missing_on_res",
+  "description": "`l` is not asserted on the last byte of a RES packet",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_tx.v",
+    "find": "assign l      = lastb;",
+    "replace": "assign l      = lastb & ~is_res;"
+   }
+  ]
+ },
+ {
+  "id": "miso_sampled_one_cycle_late",
+  "description": "the loader samples sm_miso one cycle late",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "    reg        vec_q;\n",
+    "replace": "    reg        vec_q;\n    reg        miso_d;\n    always @(posedge clk) miso_d <= sm_miso;\n"
+   },
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "sr_q  <= {sr_q[6:0], sm_miso};",
+    "replace": "sr_q  <= {sr_q[6:0], miso_d};"
+   }
+  ]
+ },
+ {
+  "id": "loaded_word_bit_order_reversed",
+  "description": "a loaded word is written into the fast memory with its bits reversed",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "assign fm_data = sr_q;",
+    "replace": "assign fm_data = {sr_q[0], sr_q[1], sr_q[2], sr_q[3], sr_q[4], sr_q[5], sr_q[6], sr_q[7]};"
+   }
+  ]
+ },
+ {
+  "id": "slot_1_base_address_256",
+  "description": "slot 1 starts at word 256 instead of 258 (its first two words overlap the end of slot 0)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "10'd258 : 10'd0",
+    "replace": "10'd256 : 10'd0"
+   }
+  ]
+ },
+ {
+  "id": "transaction_one_word_short",
+  "description": "the loader ends the transaction one word early (cs_n goes high after n-1 words)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "if (nw_q == 9'd1) begin",
+    "replace": "if (nw_q == 9'd2) begin"
+   }
+  ]
+ },
+ {
+  "id": "address_phase_one_cycle_short",
+  "description": "the address phase lasts 23 cycles instead of 24",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "if (cnt_q == 5'd23) begin",
+    "replace": "if (cnt_q == 5'd22) begin"
+   }
+  ]
+ },
+ {
+  "id": "address_sent_lsb_first",
+  "description": "the address is sent least significant bit first",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_sm.v",
+    "find": "assign sm_mosi = asr_q[23];",
+    "replace": "assign sm_mosi = asr_q[16];"
+   }
+  ]
+ },
+ {
+  "id": "pop_does_not_wait_for_reply",
+  "description": "POP does not wait until the reply has been sent (the receiver is freed too early)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "(w_pop & tx_busy) | ",
+    "replace": ""
+   }
+  ]
+ },
+ {
+  "id": "payload_index_off_by_one",
+  "description": "the ACT payload byte i is written to element i-1 of register 0 (rotated)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_rx.v",
+    "find": "wire [4:0] pidx = cnt_q - 5'd3;",
+    "replace": "wire [4:0] pidx = cnt_q - 5'd2;"
+   }
+  ]
+ },
+ {
+  "id": "reply_tag_not_echoed",
+  "description": "the tag of the reply header is 0 instead of the tag of the message",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_tx.v",
+    "find": "{1'b0, typ_q, tag}",
+    "replace": "{1'b0, typ_q, 4'd0}"
+   }
+  ]
+ },
+ {
+  "id": "row_loaded_into_register_2",
+  "description": "an embedding row is loaded into vector register 2, the ROW is sent from register 3",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "wire [2:0] vw_reg  = sm_vw_en ? 3'd3 : 3'd0;",
+    "replace": "wire [2:0] vw_reg  = sm_vw_en ? 3'd2 : 3'd0;"
+   }
+  ]
+ },
+ {
+  "id": "cmd_write_does_not_wait_for_unit",
+  "description": "a CMD write is not held while the unit is busy (the command is lost)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "(w_cmd & unit_busy) | ",
+    "replace": ""
+   }
+  ]
+ },
+ {
+  "id": "tx_starts_while_unit_busy",
+  "description": "TX_GO does not wait for the unit: the reply reads the vector registers while MATVEC writes them",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "(w_txgo & (unit_busy | tx_busy))",
+    "replace": "(w_txgo & tx_busy)"
+   }
+  ]
+ },
+ {
+  "id": "sm_wait_does_not_block",
+  "description": "SM_WAIT returns at once: the unit starts on a half-loaded slot",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": " | (rd_smw & sm_busy)",
+    "replace": ""
+   }
+  ]
+ },
+ {
+  "id": "rx_hdr_read_does_not_wait",
+  "description": "the RX_HDR read does not wait for a pending message (the firmware reads a stale header)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "(rd_hdr & ~rx_pending) | ",
+    "replace": ""
+   }
+  ]
+ },
+ {
+  "id": "peek_slot_inverted",
+  "description": "the header words sh1 and sh2 of the wrong slot are read",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": ".pk_slot(mem_addr[4])",
+    "replace": ".pk_slot(~mem_addr[4])"
+   }
+  ]
+ },
+ {
+  "id": "pf_event_on_wrong_bit",
+  "description": "the evt_pf_load output is bit 1 of the event register (shared with evt_act_miss)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "assign evt_pf_load  = evt_q[2];",
+    "replace": "assign evt_pf_load  = evt_q[1];"
+   }
+  ]
+ },
+ {
+  "id": "sh1_read_from_slot_0",
+  "description": "the shift sh1 is always read from slot 0",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lw    t4, PEEK(t3)",
+    "replace": "lw    t4, PEEK(s0)"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "prefetch_hit_does_not_touch_mru",
+  "description": "a PREFETCH of a resident record does not mark it most recently used (an ACT hit does)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lk_hit0: li   a3, 0\n        li    s3, 0\n",
+    "replace": "lk_hit0: li   a3, 0\n        li    t5, 2\n        beq   t0, t5, lk_h0x\n        li    s3, 0\nlk_h0x:\n"
+   },
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "lk_hit1: li   a3, 1\n        li    s3, 1\n",
+    "replace": "lk_hit1: li   a3, 1\n        li    t5, 2\n        beq   t0, t5, lk_h1x\n        li    s3, 1\nlk_h1x:\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "tag_ignores_layer",
+  "description": "the cache tag is expert >> 2 (the records of layer 0 and 1 of one tile collide)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        slli  t4, a0, 1\n        add   a2, t3, t4\n",
+    "replace": "        add   a2, t3, zero\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "slot_1_base_in_command_256",
+  "description": "the MATVEC base address of slot 1 is 256 + 2 (the slot has 258 words)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        add   t6, t6, t3\n        addi  t6, t6, 2",
+    "replace": "        addi  t6, t6, 2"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "tx_ignores_ready",
+  "description": "the transmitter moves to the next byte whether or not tx_r was high (bytes are lost under backpressure)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile_tx.v",
+    "find": "end else if (act_q && r) begin",
+    "replace": "end else if (act_q) begin"
+   }
+  ]
+ },
+ {
+  "id": "activation_written_to_register_1",
+  "description": "the received activations go to vector register 1 instead of register 0",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": "wire [2:0] vw_reg  = sm_vw_en ? 3'd3 : 3'd0;",
+    "replace": "wire [2:0] vw_reg  = sm_vw_en ? 3'd3 : 3'd1;"
+   }
+  ]
+ },
+ {
+  "id": "record_offset_missing_2n",
+  "description": "the address of record n is 64 P_n without the 2 words of every record before it (n*2 missing)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        add   t4, t4, t5                # address\n",
+    "replace": "        nop                             # address\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "index_words_0_and_1_swapped",
+  "description": "CONFIG reads the index words 0 and 1 in the wrong order (the precision codes of records 0 and 1 are swapped)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        lw    t0, PEEK(s0)              # pc of the records 0 .. 3\n        lw    t1, PEEK+4(s0)\n",
+    "replace": "        lw    t0, PEEK+4(s0)\n        lw    t1, PEEK(s0)\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "offset_sum_after_8_bit_record_wrong",
+  "description": "the offset of record 3 adds the length of record 2 as if it had the precision of record 1 (wrong after an 8-bit record)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        sll   t6, t4, t2\n        add   t5, t5, t6                # P_3",
+    "replace": "        sll   t6, t4, t1\n        add   t5, t5, t6                # P_3"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "pc_decoded_from_bits_5_4",
+  "description": "the precision code of a loaded record is taken from bits [5:4] of header word 0 instead of [6:5] (bit 4 belongs to sh1)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        srli  t4, t4, 5\n",
+    "replace": "        srli  t4, t4, 4\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "record_length_ignores_pc",
+  "description": "a miss always loads 258 words, the length of an 8-bit record, whatever the index says",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        sll   t5, t5, t3\n        addi  t5, t5, 2                 # words",
+    "replace": "        slli  t5, t5, 2\n        addi  t5, t5, 2                 # words"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "index_kept_from_first_config",
+  "description": "CONFIG reads the index again but keeps the offsets and precisions of the first one (not re-read)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "do_config:                              # the payload byte is reserved (0); reads the index table of the slow memory\n",
+    "replace": "do_config:\n        mv    a5, s4\n"
+   },
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        li    t3, 7                     # ACK\n        sw    t3, TX_GO(s0)\n        j     done\n\n#",
+    "replace": "        beqz  a5, cfg_new\n        mv    s4, a5\ncfg_new:\n        li    t3, 7                     # ACK\n        sw    t3, TX_GO(s0)\n        j     done\n\n#"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "index_word_3_ignored",
+  "description": "the precision code of record 3 is taken as 0 (2 bits): its length is 66 words whatever the index says",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        slli  t6, t3, 4\n        or    t6, t6, t5\n        slli  t6, t6, 24\n",
+    "replace": "        slli  t6, zero, 4\n        or    t6, t6, t5\n        slli  t6, t6, 24\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "offset_field_3_bits_wide",
+  "description": "the offset sum P_n is masked to 3 bits (a record after 12 units of 64 words, 3 records of 8 bits, gets a wrong address)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        andi  t4, t3, 15                # P_n\n",
+    "replace": "        andi  t4, t3, 7                 # P_n\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "sh1_not_masked",
+  "description": "sh1 is taken from the whole header word 0 (the precision code, bits [6:5], leaks into the command)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        andi  t0, t4, 31                # sh1\n",
+    "replace": "        mv    t0, t4                    # sh1\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "w1_precision_missing",
+  "description": "MATVEC W1 always runs at 2 bits (the precision field of its command is left out)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        or    t0, t0, s5\n        or    t0, t0, t1\n",
+    "replace": "        or    t0, t0, s5\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "w2_precision_missing",
+  "description": "MATVEC W2 always runs at 2 bits (the precision field of its command is left out)",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        or    t5, t5, s6\n        or    t5, t5, t1\n",
+    "replace": "        or    t5, t5, s6\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "w2_offset_always_8_bits",
+  "description": "the base of W2 is base of W1 + 128 (the 8-bit value) whatever the precision of the record",
+  "edits": [
+   {
+    "file": "fw/moe_tile_fw.S",
+    "find": "        sll   t2, t2, t4                # 16 b = 32 << pc\n",
+    "replace": "        slli  t2, t2, 2                 # 16 b = 32 << pc\n"
+   }
+  ],
+  "post": [
+   [
+    "sh",
+    "{project}/fw/build.sh",
+    "--inside",
+    "{project}"
+   ]
+  ]
+ },
+ {
+  "id": "peek_word_index_one_bit",
+  "description": "the peek of the fast memory decodes one bit of the word number (index words 2 and 3 read as 0 and 1)",
+  "edits": [
+   {
+    "file": "rtl/moe_tile.v",
+    "find": ".pk_word(mem_addr[3:2])",
+    "replace": ".pk_word({1'b0, mem_addr[2]})"
+   }
+  ]
+ }
+]

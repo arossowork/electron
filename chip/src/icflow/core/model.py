@@ -63,6 +63,13 @@ class Die:
 
 
 @dataclass(frozen=True)
+class Pnr:
+    """Optional place and route tuning. An absent key leaves the LibreLane default."""
+    antenna_repair_iterations: int | None = None     # GRT_ANTENNA_REPAIR_ITERS
+    antenna_repair_margin_pct: float | None = None   # GRT_ANTENNA_REPAIR_MARGIN
+
+
+@dataclass(frozen=True)
 class Target:
     profile: str
     options: dict = field(default_factory=dict)   # profile specific keys, validated by the profile ("tiles")
@@ -83,6 +90,7 @@ class SimTest:
     dut: str | None = None                  # sdf only: hierarchical path of the design instance in the bench ("tb.dut")
     simulator: str = "iverilog"             # one of SIMULATORS
     simulator_args: tuple[str, ...] = ()    # extra arguments of the verilator command (waivers such as -Wno-WIDTH)
+    extra_sources: tuple[str, ...] = ()     # paths or globs of Verilog files compiled with the sources and the bench (rtl only)
 
 
 @dataclass(frozen=True)
@@ -130,10 +138,14 @@ class Project:
     source_files: tuple[str, ...] = ()      # `sources` resolved, project relative, sorted
     data_files: tuple[str, ...] = ()        # the `data` of all tests resolved, project relative, sorted
     max_ir_drop_pct: float = DEFAULT_MAX_IR_DROP_PCT   # blocking limit of the sta stage, percent of the supply
-    extra_files: tuple[str, ...] = ()       # formal property files and FPGA constraints: they count for the hash
+    aux_files: tuple[str, ...] = ()         # formal property files and FPGA constraints: they count for the hash
     fpga: object = None                     # core.specs.FpgaSpec, when the project asks for the fpga stage
     formal: object = None                   # core.specs.FormalSpec: the formal and equiv stages
     spice: object = None                    # core.specs.SpiceSpec: the spice stage
+    extra_files: dict[str, tuple[str, ...]] = field(default_factory=dict)   # test name -> its `extra_sources` resolved
+    bench_files: dict[str, str] = field(default_factory=dict)               # test name -> its bench, normalized
+    include_files: tuple[str, ...] = ()     # files reached by `include from the sources, benches and extra sources
+    pnr: Pnr = field(default_factory=Pnr)
 
     @property
     def build_dir(self) -> Path:

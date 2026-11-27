@@ -1,0 +1,142 @@
+[
+  {
+    "id": "sys_act_to_partner_tile",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_DA: begin iss_go = 1'b1; iss_tile = a_q[1:0];",
+    "replace": "S_DA: begin iss_go = 1'b1; iss_tile = a_q[1:0] ^ 2'd1;",
+    "description": "tile id wiring: the ACT of the first expert goes to the neighbour tile (tile e xor 1 instead of e mod 4)"
+  },
+  {
+    "id": "sys_prefetch_to_partner_tile",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_PF2: begin iss_go = 1'b1; iss_tile = lb_n[1:0];",
+    "replace": "S_PF2: begin iss_go = 1'b1; iss_tile = lb_n[1:0] ^ 2'd1;",
+    "description": "the PREFETCH of the second remembered expert goes to the neighbour tile (it loads a record that is not its own, the right tile never gets it)"
+  },
+  {
+    "id": "sys_prefetch_layer_not_next",
+    "file": "rtl/moe_ctrl.v",
+    "find": "S_PF1: begin iss_go = 1'b1; iss_tile = la_n[1:0]; iss_type = T_PF; iss_arg = {~layer_q, la_n}; end",
+    "replace": "S_PF1: begin iss_go = 1'b1; iss_tile = la_n[1:0]; iss_type = T_PF; iss_arg = {layer_q, la_n}; end",
+    "description": "the first PREFETCH of a layer names the layer just dispatched instead of the next one (the tile loads the wrong record)"
+  },
+  {
+    "id": "sys_prefetch_before_acts",
+    "edits": [
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "                    st_q <= S_DA;\n                end\n                S_DA:",
+        "replace": "                    st_q <= (pf_q & lv_n) ? S_PF1 : S_DA;\n                end\n                S_DA:"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "S_PF2: if (iss_take) st_q <= S_COL;",
+        "replace": "S_PF2: if (iss_take) st_q <= S_DA;"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "st_q <= (pf_q & lv_n) ? S_PF1 : S_COL;",
+        "replace": "st_q <= S_COL;"
+      }
+    ],
+    "description": "the PREFETCH messages are sent before the two ACT messages of the layer (the tile loads the next layer's records before it serves the ACT)"
+  },
+  {
+    "id": "sys_tag_swapped_on_tile_2",
+    "file": "rtl/moe_ctrl.v",
+    "find": ".i_tag(seq_q),",
+    "replace": ".i_tag((t == 2) ? (seq_q ^ 4'd1) : seq_q),",
+    "description": "tag wiring: the transmit engine of tile 2 puts a different tag in the header than the one the die remembers (the tile echoes it, the answer matches nothing)"
+  },
+  {
+    "id": "sys_row_expected_from_tile_1",
+    "file": "rtl/moe_ctrl.v",
+    "find": ".row_exp((t == 0) & (st_q == S_ROW))",
+    "replace": ".row_exp((t == 1) & (st_q == S_ROW))",
+    "description": "tile id wiring: the die waits for the ROW on link 1 although the embedding table is in tile 0"
+  },
+  {
+    "id": "sys_res_wait_gives_up_after_1024",
+    "edits": [
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    reg [3:0]  ack_q;\n",
+        "replace": "    reg [3:0]  ack_q;\n    reg [10:0] tmo_q;\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_COL) ? tmo_q + 11'd1 : 11'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "S_COL: if (gota_q & gotb_q) st_q <= S_SA;",
+        "replace": "S_COL: if ((gota_q & gotb_q) | tmo_q[10]) st_q <= S_SA;"
+      }
+    ],
+    "description": "timing assumption: the die stops waiting for the two RES after 1024 cycles and goes on with what is in its registers (a record load from the slow memory takes more)"
+  },
+  {
+    "id": "sys_row_wait_gives_up_after_128",
+    "edits": [
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    reg [3:0]  ack_q;\n",
+        "replace": "    reg [3:0]  ack_q;\n    reg [7:0]  tmo_q;\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 8'd1 : 8'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "S_ROW: if (row_q) begin layer_q <= 1'b0; st_q <= S_DOT; end",
+        "replace": "S_ROW: if (row_q | tmo_q[7]) begin layer_q <= 1'b0; st_q <= S_DOT; end"
+      }
+    ],
+    "description": "timing assumption: the die stops waiting for the ROW of the embedding table after 128 cycles (the tile needs 153 cycles for the slow-memory read alone)"
+  },
+  {
+    "id": "sys_row_wait_gives_up_after_512",
+    "edits": [
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    reg [3:0]  ack_q;\n",
+        "replace": "    reg [3:0]  ack_q;\n    reg [9:0]  tmo_q;\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 10'd1 : 10'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "S_ROW: if (row_q) begin layer_q <= 1'b0; st_q <= S_DOT; end",
+        "replace": "S_ROW: if (row_q | tmo_q[9]) begin layer_q <= 1'b0; st_q <= S_DOT; end"
+      }
+    ],
+    "description": "timing assumption: the die stops waiting for the ROW after 512 cycles (the normal answer takes about 226, but a tile 0 that is still loading a prefetched record answers after up to 2100 more)"
+  },
+  {
+    "id": "sys_second_res_wait_gives_up_after_512",
+    "edits": [
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    reg [3:0]  ack_q;\n",
+        "replace": "    reg [3:0]  ack_q;\n    reg [9:0]  tmo_q;\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= ((st_q == S_COL) & (gota_q ^ gotb_q)) ? tmo_q + 10'd1 : 10'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
+      },
+      {
+        "file": "rtl/moe_ctrl.v",
+        "find": "S_COL: if (gota_q & gotb_q) st_q <= S_SA;",
+        "replace": "S_COL: if ((gota_q & gotb_q) | tmo_q[9]) st_q <= S_SA;"
+      }
+    ],
+    "description": "timing assumption: the die waits at most 512 cycles for the second RES after the first one arrived (two experts on one tile are served one after the other, a record load takes up to 2100 cycles)"
+  }
+]
