@@ -40,6 +40,9 @@ EST = {
     "die_overhead": 1.0 / 0.62,           # MEASURED: placed utilization 0.60 to 0.62 in the builds (die area over cell area)
 }
 GB = 1e9
+UTIL_4BIT = 128 / 138.0     # MEASURED (note 3.6): an expert of 256 MACs takes 138 busy cycles at 4 bits on P = 8 lanes; ideal is 4 x 256 / 8 = 128
+EXPERT_CYCLES = {2: 74, 4: 138, 8: 266}     # MEASURED busy cycles of an expert on the unit (note 3.6)
+EXPERT_MACS = 256
 
 
 def load_measure(name):
@@ -116,7 +119,7 @@ def evaluate(bits, skew, unit, pdk_for_area="sky130A", p_lanes=128, f_hz=None, n
     node_gain = node_gain or EST["node_density_gain"]
     silicon_usd = silicon_usd or EST["silicon_usd_per_mm2"]
     flash = (flash_gbs or EST["flash_gbs"]) * GB
-    util = 32 / 32.0 * (32 * 4 / (32 * 4 + 10)) if False else 0.93   # MEASURED: expert of 256 MAC takes 32b+10 busy cycles (unit README) -> 128/138 at 4 bits
+    util = UTIL_4BIT
     rows = []
     for fam, n, h in configs():
         cap = n * h["gb"] * GB
@@ -130,14 +133,20 @@ def evaluate(bits, skew, unit, pdk_for_area="sky130A", p_lanes=128, f_hz=None, n
         t_all_hbm = B / (USER["bw_use"] * bw)                    # speed if everything were in HBM
         t_tok = max(t_hbm, t_flash)
         tps = 1.0 / t_tok
-        lanes = lanes_needed(tps, bits, f_hz, util)
         a = unit[pdk_for_area][p_lanes]["area_um2"] / p_lanes + tile_overhead_um2 / p_lanes     # um2 per lane at the measured node
+        lanes = lanes_needed(tps, bits, f_hz, util)
+        lanes_mem = lanes_needed(1.0 / t_all_hbm, bits, f_hz, util)      # lanes to keep up with the HBM if every weight were in HBM
+        # hit rate needed for 10 / 30 / 100 token/s: (1 - h) * B / flash <= 1 / S  ->  h >= 1 - flash / (S * B), and the HBM must keep up
+        need = {S: (1 - flash / (S * B)) if S <= 1.0 / t_all_hbm else None for S in (10, 30, 100)}
+        resident_gparams = cap / (bits / 8.0) / 1e9
         si_mm2 = lanes * a * EST["die_overhead"] / node_gain / 1e6
         cost_hbm = n * h["usd"][price_idx]
-        cost = cost_hbm + USER["package_usd"][pkg_idx] + USER["other_usd"] + si_mm2 * silicon_usd
+        a_mem = lanes_mem * a * EST["die_overhead"] / node_gain / 1e6
+        cost = cost_hbm + USER["package_usd"][pkg_idx] + USER["other_usd"] + a_mem * silicon_usd     # logic silicon sized for the HBM speed
         rows.append({"cfg": f"{fam} x{n}", "stacks": n, "cap_gb": cap / GB, "bw_tbs": bw / 1e12, "share_model": share, "hit_rate": hit,
                      "tps_memory_only": 1.0 / t_all_hbm, "tps": tps, "limit": "flash/hit rate" if t_flash > t_hbm else "HBM bandwidth",
-                     "lanes": lanes, "si_mm2": si_mm2, "cost_usd": cost, "cost_hbm": cost_hbm,
+                     "lanes": lanes, "lanes_mem": lanes_mem, "si_mm2": si_mm2,
+                     "si_mem_mm2": lanes_mem * a * EST["die_overhead"] / node_gain / 1e6, "need_hit": need, "resident_gparams": resident_gparams, "cost_usd": cost, "cost_hbm": cost_hbm,
                      "tps_hbm_resident": 1.0 / max(t_all_hbm, 0), "fits_budget": cost <= USER["budget_usd"]})
     return rows
 
@@ -148,6 +157,12 @@ def fmt(x, nd=1):
     if x >= 1e4:
         return f"{x/1e3:.0f} k"
     return f"{x:.{nd}f}"
+
+
+def cost_range(bits, skew, unit, curve, tile_overhead_um2):
+    lo = {r["cfg"]: r["cost_usd"] for r in evaluate(bits, skew, unit, curve=curve, tile_overhead_um2=tile_overhead_um2, price_idx=0, pkg_idx=0)}
+    hi = {r["cfg"]: r["cost_usd"] for r in evaluate(bits, skew, unit, curve=curve, tile_overhead_um2=tile_overhead_um2, price_idx=2, pkg_idx=2)}
+    return lo, hi
 
 
 def tables(unit, curve, tile_overhead_um2):
@@ -167,25 +182,91 @@ def tables(unit, curve, tile_overhead_um2):
                         (USER["avg_bits_ref"], "2.5 bits on average (the user's reference from published results, not our measurement)")):
         for skew, sl in ((0.0, "uniform routing"), (1.0, "zipf 1 routing")):
             rows = evaluate(bits, skew, unit, curve=curve, tile_overhead_um2=tile_overhead_um2)
-            out.append(f"**{label}, {sl}** (model {model_bytes(bits)/GB:.0f} GB, {bytes_per_token(bits)/GB:.1f} GB read per token; P = 128 lanes per unit, sky130A areas scaled to the assumed node, {EST['node_clock_ghz']:.1f} GHz)\n")
-            out.append("| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes | logic silicon mm2 | total cost USD |\n|---|---|---|---|---|---|---|---|---|---|---|")
+            lo, hi = cost_range(bits, skew, unit, curve, tile_overhead_um2)
+            out.append(f"**{label}, {sl}** (model {model_bytes(bits)/GB:.0f} GB, {bytes_per_token(bits)/GB:.1f} GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, {EST['node_clock_ghz']:.1f} GHz)\n")
+            out.append("| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |\n|---|---|---|---|---|---|---|---|---|---|---|---|")
             for r in rows:
-                out.append(f"| {r['cfg']} | {r['cap_gb']:.0f} | {r['bw_tbs']:.2f} | {r['share_model']:.2f} | {r['hit_rate']:.2f} | {r['tps_memory_only']:.0f} | {r['tps']:.1f} | {r['limit']} | {fmt(r['lanes'])} | {r['si_mm2']:.0f} | {r['cost_usd']:.0f}{'' if r['fits_budget'] else ' (over)'} |")
+                nh = " / ".join("-" if v is None else f"{v:.4f}" for v in r["need_hit"].values())
+                out.append(f"| {r['cfg']} | {r['cap_gb']:.0f} | {r['bw_tbs']:.2f} | {r['share_model']:.2f} | {r['hit_rate']:.2f} | {r['tps_memory_only']:.0f} | {r['tps']:.1f} | {r['limit']} | {fmt(r['lanes_mem'])} | {r['si_mem_mm2']:.2f} | {nh} | {r['cost_usd']:.0f}{'' if r['fits_budget'] else ' (over)'} ({lo[r['cfg']]:.0f} to {hi[r['cfg']]:.0f}) |")
             out.append("")
+    return "\n".join(out)
+
+
+def measured_tables():
+    """Section 11.1 and 11.2 from measurements/*.json (collect_measure.py)."""
+    out = []
+    names = [("moe_unit", "unit P=8"), ("moe_tile", "tile"), ("moe_ctrl", "control die"), ("moe_unit_p32", "unit P=32"), ("moe_unit_p128", "unit P=128")]
+    out.append("| block | PDK | period ns of the build | verdict | stages run | synth cell area um2 | cells | flip-flops | die area um2 | instances | power mW | setup slack ns | hold slack ns | DRC / LVS / antenna / XOR | max-slew / max-cap violations (not gated) | build wall time min |")
+    out.append("|" + "---|" * 16)
+    for proj, label in names:
+        for pdk in ("sky130A", "gf180mcuD"):
+            m = load_measure(f"{proj}_{pdk}")
+            if not m:
+                out.append(f"| {label} | {pdk} | not built | | | | | | | | | | | | | |")
+                continue
+            st = m["stages"]
+            ran = [k for k in ("check", "sim", "synth", "pnr", "sta", "signoff", "gds") if st.get(k, {}).get("status") == "pass"]
+            sy, pn, sa, sg = (st.get(k, {}).get("metrics", {}) for k in ("synth", "pnr", "sta", "signoff"))
+            wall = sum((v.get("wall_s") or 0) for v in st.values()) / 60
+            full = m["verdict_ok"]
+            drc = f"{sg.get('drc_violations', '-')} / {sg.get('lvs_mismatches', '-')} / {sg.get('antenna_violations', '-')} / {sg.get('xor_differences', '-')}" if sg else "-"
+            out.append(f"| {label} | {pdk} | {m['clock_period_ns']:g} | {'PASS' if full else 'not a pass'} | {len(ran)}/7 | {sy.get('area_um2', 0):.0f} | {sy.get('cell_count', '-')} | {m.get('flip_flops', '-')} | "
+                       f"{pn.get('die_area_um2', '-')} | {pn.get('instance_count', '-')} | {sa['power_total_w']*1e3:.2f} | {sa['setup_slack_ns']:.2f} | {sa['hold_slack_ns']:.3f} | {drc} | "
+                       f"{sa.get('max_slew_violations', '-')} / {sa.get('max_cap_violations', '-')} | {wall:.0f} |" if sa else
+                       f"| {label} | {pdk} | {m['clock_period_ns']:g} (placeholder) | {'PASS' if full else 'not a pass'} | {len(ran)}/7 | {sy.get('area_um2', 0):.0f} | {sy.get('cell_count', '-')} | {m.get('flip_flops', '-')} | - | - | - | - | - | - | - | {wall:.0f} |")
+    out.append("")
+    out.append("Throughput of the demonstrator at the closing clock (MEASURED busy cycles of an expert: 74, 138, 266 at 2, 4, 8 bits for 256 MACs, note 3.6; "
+               "power is the OpenSTA estimate of the final netlist with the tool's default switching activity, not a measurement of a chip):\n")
+    out.append("| block | PDK | clock MHz | bits | MAC/s | MAC/s per mm2 of die | MAC/s per W |\n|---|---|---|---|---|---|---|")
+    for proj, label in (("moe_unit", "unit P=8"), ("moe_tile", "tile (its unit, ACT hit not included)")):
+        for pdk in ("sky130A", "gf180mcuD"):
+            m = load_measure(f"{proj}_{pdk}")
+            if not m or not m["verdict_ok"]:
+                continue
+            f = 1e3 / m["clock_period_ns"]
+            area = m["stages"]["pnr"]["metrics"]["die_area_um2"] / 1e6
+            pw = m["stages"]["sta"]["metrics"]["power_total_w"]
+            for b, c in EXPERT_CYCLES.items():
+                macs = EXPERT_MACS * f * 1e6 / c
+                out.append(f"| {label} | {pdk} | {f:.1f} | {b} | {macs/1e6:.2f} M | {macs/area/1e6:.2f} M | {macs/pw/1e6:.1f} M |")
+    out.append("")
+    out.append("Width sweep (synthesis only; MEASURED cell area; MAC/s of the ideal lanes at the clock of the P = 8 unit is not given: P = 32 and 128 have no closing period):\n")
+    return "\n".join(out)
+
+
+def demo_lanes_table(unit):
+    """Lanes needed at the measured clock of the P = 8 unit (a demonstrator-level statement, no node assumption)."""
+    out = ["| PDK | clock MHz (unit P=8) | token/s target | bits | lanes needed | cell area at the measured node mm2 (P = 128 area per lane) |\n|---|---|---|---|---|---|"]
+    for pdk in ("sky130A", "gf180mcuD"):
+        m = load_measure(f"moe_unit_{pdk}")
+        if not m:
+            continue
+        f = 1e9 / m["clock_period_ns"]
+        a = unit[pdk][128]["area_um2"] / 128
+        for tps in (1, 300):
+            for b in (4,):
+                n = lanes_needed(tps, b, f, UTIL_4BIT)
+                out.append(f"| {pdk} | {f/1e6:.1f} | {tps} | {b} | {fmt(n)} | {n*a/1e6:.0f} |")
     return "\n".join(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--measured", action="store_true", help="print the measured tables of section 11.1 and 11.2 only")
     ap.add_argument("--tile-overhead-um2", type=float, default=0.0, help="per tile, sky130A: controller and glue amortized over P lanes")
     a = ap.parse_args()
     unit = unit_area_per_pdk()
+    if a.measured:
+        print(measured_tables())
+        return
     curve = hit_rate_curve()
     if a.json:
         print(json.dumps({"unit": unit, "curve": {str(k): v for k, v in curve.items()}}, indent=1))
     else:
         print(tables(unit, curve, a.tile_overhead_um2))
+        print("**Lanes at the measured clock of the demonstrator (no node assumption):**\n")
+        print(demo_lanes_table(unit))
 
 
 if __name__ == "__main__":

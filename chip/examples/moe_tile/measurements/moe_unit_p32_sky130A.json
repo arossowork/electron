@@ -1,0 +1,66 @@
+{
+ "clock_period_ns": 40.0,
+ "flip_flops": 1096,
+ "latches": 0,
+ "note": "synthesis only (check, sim, synth); no place and route in the budget",
+ "pdk": "sky130A",
+ "project": "moe_unit_p32",
+ "requirements": {
+  "covered": 1,
+  "failing": 0,
+  "total": 3,
+  "unverified": 2,
+  "unverified_must": 2
+ },
+ "stages": {
+  "check": {
+   "metrics": {
+    "errors": 0,
+    "warnings": 0
+   },
+   "status": "pass",
+   "wall_s": 0
+  },
+  "gds": {
+   "metrics": {},
+   "status": "skipped",
+   "wall_s": null
+  },
+  "pnr": {
+   "metrics": {},
+   "status": "skipped",
+   "wall_s": null
+  },
+  "signoff": {
+   "metrics": {},
+   "status": "skipped",
+   "wall_s": null
+  },
+  "sim": {
+   "metrics": {
+    "tests_failed": 0,
+    "tests_run": 1
+   },
+   "status": "pass",
+   "wall_s": 2
+  },
+  "sta": {
+   "metrics": {},
+   "status": "skipped",
+   "wall_s": null
+  },
+  "synth": {
+   "metrics": {
+    "area_um2": 80114.336,
+    "cell_count": 7507
+   },
+   "status": "pass",
+   "wall_s": 26
+  }
+ },
+ "verdict_ok": false,
+ "verdict_reasons": [
+  "stages not run: pnr, sta, signoff, gds",
+  "requirements not all verified"
+ ]
+}
