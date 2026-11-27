@@ -34,11 +34,96 @@ The order is `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`. A stage en
 | `sim` | every test with `level: rtl` | Icarus Verilog | each bench follows the PASS rule (`docs/chip-yaml.md`) |
 | `synth` | lint, synthesis, unmapped-cell and netlist checks | Verilator, Yosys, LibreLane | the tool's checkers pass |
 | `pnr` | floorplan, placement, clock tree, global and detailed routing, parasitics | OpenROAD, LibreLane | the flow finishes |
-| `sta` | timing on the routed design with extracted parasitics | OpenSTA in OpenROAD | setup and hold slack are not negative |
-| `signoff` | GDS stream-out, XOR, DRC, LVS, antenna, then the gate-level tests | Magic, KLayout, Netgen, Icarus Verilog | zero DRC, LVS, XOR and antenna violations; gate tests pass |
+| `sta` | timing and electrical rules on the routed design with extracted parasitics, in every corner | OpenSTA in OpenROAD | setup and hold slack not negative, zero max-slew and max-capacitance violations, in every corner |
+| `signoff` | GDS stream-out, XOR, DRC, LVS, antenna, then the gate-level tests (functional and `timing: sdf`) | Magic, KLayout, Netgen, Icarus Verilog | zero DRC, LVS, XOR and antenna violations; gate tests pass |
 | `gds` | copy of the GDS, render and a manifest | none | the GDS exists and is not empty |
 
-The built-in gates of `sta` and `signoff` hold whatever the `limits` in `chip.yaml` say. Limits add requirements on top.
+The built-in gates hold whatever the `limits` in `chip.yaml` say. Limits add requirements on top. The next section lists every gate.
+
+### What blocks the verdict
+
+| stage | built-in gate | metric | corners |
+|---|---|---|---|
+| `pnr` | no power grid violation | `pnr.power_grid_violations` (LibreLane `Checker.PowerGridViolations` stops the flow too) | the default corner |
+| `sta` | no negative setup slack | `sta.setup_slack_ns` | every corner of the PDK, after parasitic extraction |
+| `sta` | no negative hold slack | `sta.hold_slack_ns` | every corner |
+| `sta` | zero max-slew violations | `sta.max_slew_violations` | every corner |
+| `sta` | zero max-capacitance violations | `sta.max_cap_violations` | every corner |
+| `sta` | IR drop of every power and ground net within `max_ir_drop_pct` (default 5 %) | `sta.ir_drop_violations` | the default corner |
+| `signoff` | zero Magic DRC, KLayout DRC, LVS, XOR and antenna violations | see `docs/chip-yaml.md` | n/a |
+| `signoff` | every gate-level test passes (a `timing: sdf` test: in every corner it runs) | `signoff.tests.<name>.passed` | see "Timing simulation" |
+
+**Every corner.** `OpenROAD.STAPostPNR` runs after the parasitic extraction (`OpenROAD.RCX`, a SPEF per RC corner) and
+analyses the nine corners of the PDK: the RC corners `min`, `nom`, `max` each with the library corners `tt`, `ss`, `ff`
+(`sky130A`: `max_ss_100C_1v60` is the slowest, `min_ff_n40C_1v95` the fastest; `gf180mcuD`: `max_ss_125C_4v50` and
+`min_ff_n40C_5v50`). The aggregate keys of the tool (`timing__setup__ws`, `timing__hold__ws`, ...) are the worst over those
+corners; this was checked against the step's `summary.rpt` (the overall row equals the worst corner row, for example setup
+16.827 ns = `max_ss_100C_1v60`, hold 0.148 ns = `min_ff_n40C_1v95` on `rv32i_core` on `sky130A`). The `sta` metrics also
+hold `corners`, the table of every corner with its slack and violation counts, and the corner of each worst value
+(`setup_slack_corner`, `hold_slack_corner`, `max_slew_corner`, `max_cap_corner`). The gates use the worst of the aggregate
+and of the table, so a tool that under-reports its aggregate cannot hide a corner. `REPORT.md` shows the worst value and the
+corner next to it (`max slew 2659 @ max_ss_100C_1v60`).
+
+**Max fanout is a warning.** `sta.max_fanout_violations` is reported (a `warning:` message of the stage and in
+`status.json`), but it never blocks the verdict: the limit is a guideline of the flow (`MAX_FANOUT_CONSTRAINT`, 10), not a
+limit of a cell in the library, and the resizer's own fanout repair is the way to fix it. Add a `limits` entry on
+`sta.max_fanout_violations` if a product wants it as a requirement.
+
+**Why LibreLane's own checkers did not stop the flow.** `Checker.MaxSlewViolations` and `Checker.MaxCapViolations` read
+the corners to check from `MAX_SLEW_VIOLATION_CORNERS` and `MAX_CAP_VIOLATION_CORNERS`. Both default to `[""]`, the
+"match no corner" wildcard (`librelane/steps/checker.py`, class `TimingViolations`, `corner_override = [""]`), so by default the
+checker only warns about violations in every corner and raises no error. `Checker.SetupViolations` and
+`Checker.HoldViolations` default to `*`, or to the PDK's `TIMING_VIOLATION_CORNERS` (`gf180mcuD`: `*tt*`, the
+typical corners only). The config icflow writes sets both max variables to `["*"]`, so the checkers stop the flow in the
+`signoff` slice too, and icflow's own gates look at every corner already after `sta`.
+
+**Why max-slew and max-cap violations appeared, and the repair settings.** Measured on `rv32i_core` (1058 flip-flops) on
+the unmodified LibreLane flow: `sky130A` 2659 slew and 3 cap violations, `gf180mcuD` 375 and 106, all after the extraction
+and only in the slow corners (`sky130A`: `max_ss` 2659, `nom_ss` 2169, `min_ss` 1590, the typical corners 57 to 99, the fast
+ones 5). The STA reports show three things.
+
+1. The nets are internal ones, not ports (the port constraints, `set_driving_cell` and `set_load`, are set). The largest
+   group are nets of fanout 10 from `buf_1` or `buf_2` that carry the register-file write enables (773 sinks on the `DE`
+   pin of `edfxtp` flip-flops); then long point-to-point nets from weak cells (`a21o_1`, `nor2b_1`, 270 to 640 um).
+2. The resizer (`repair_design`, steps `OpenROAD.RepairDesignPostGPL` and after the clock tree) repaired in the default
+   corner (`nom_tt`), where the same nets are fine, and with its own wire estimate. The estimate takes the capacitance
+   of one routing layer from the tech LEF: 0.078 fF/um on `met2` of `sky130A`. The extracted wire has 0.188 fF/um
+   (nominal; 0.167 min, 0.208 max RC): the sum of the `Wire capacitance` of `report_net` with the SPEF, over the 400
+   longest nets, divided by their routed length. The estimate has no coupling and no detours. Example net: 0.0455 pF
+   estimated, 0.1118 pF extracted, slew 0.36 ns estimated against 1.12 ns real. Nothing after the routing repairs again.
+3. The clock root net (`clkbuf_0_clk`, 16 `clkbuf_16` loads) had 0.316 pF on `sky130A` and 0.42 pF on `gf180mcuD`, against the
+   design limit of 0.2 pF (`MAX_CAPACITANCE_CONSTRAINT`); the clock tree builder does not know that limit.
+
+`make_config` therefore adds three things for every project, from the data table `settings.PDKS` (every number has its
+measurement in the comment there):
+
+| LibreLane variable | value | why |
+|---|---|---|
+| `RSZ_CORNERS` | the slowest corner (`max_ss`) of the run: from the profile's `STA_CORNERS` if it sets them, else the PDK's (`default_slow_corner`) | repair against the corner that fails |
+| `LAYERS_RC` | the extracted capacitance per um on the layers the estimate uses, per RC corner (`nom_*`, `min_*`, `max_*`) | the estimate sees what the signoff extraction sees |
+| `DESIGN_REPAIR_MAX_SLEW_PCT`, `DESIGN_REPAIR_MAX_CAP_PCT` | `sky130A`: 30 (LibreLane: 20); `gf180mcuD`: not set | with the settings above, 20 left one net of 0.879 ns (limit 0.75) on `rv32i_core` on `sky130A`, 30 left none; on `gf180mcuD` 20 left none and 30 left one clock net and a worse setup slack. The values tried, not fitted optima |
+| `CTS_DISTANCE_BETWEEN_BUFFERS` | 100 um | a buffer on the clock tree every 100 um instead of the tool's choice (clock root: 0.316 pF to under 0.2 pF on `sky130A`) |
+| `CTS_CLK_BUFFERS` | `gf180mcuD` only: `clkbuf_2`, `clkbuf_4` (the PDK also lists `clkbuf_8`) | the tool chose `clkbuf_8` (0.0113 pF input) as sink buffer and one clock net with eight of them had 0.2165 pF; without it none is over 0.2 pF |
+
+Tried on `rv32i_core` on `sky130A` and not kept: `RSZ_CORNERS` alone (2659 to 1517 slew); 35 and 50 percent margins alone
+(560 and 36 slew, the clock root remains); `RUN_POST_GRT_DESIGN_REPAIR` (28 and 15, global-route parasitics have no
+coupling either); `MAX_FANOUT_CONSTRAINT` 6 (2766, worse); 80 percent margin (the die overflows, `DPL-0038`); `CTS_MAX_CAP`,
+`CTS_SINK_CLUSTERING_SIZE` and `CTS_CLK_MAX_WIRE_LENGTH` (no change of the clock root). The remaining numbers per PDK are in
+the example README.
+
+**Tiny Tapeout on `gf180mcuD`.** The profile runs `gf180mcuD` with 3.3 V libraries and its own corners. There OpenROAD aborts (`Assertion '__n < this->size()' failed` in `sta::Table::findValueOrder2`) when the wire capacitance is raised above the PDK's own value, in `repair_design` of the slow corner and in the clock tree step (measured on `tt_counter`). `settings.PDKS` marks this (`repair_with_profile=False`): the settings above are not added in that case, and the slew and capacitance gates still judge every corner. Slew or capacitance violations of such a build are reported, not repaired.
+
+**IR drop blocks the verdict.** `OpenROAD.IRDropReport` analyses each supply net (power and ground) at the default
+corner (`nom_tt_025C_1v80` or `nom_tt_025C_5v00`) and writes `irdrop.rpt`. The `sta` stage divides the worst-case drop of
+each net by the highest supply of the report and fails when any net is above `max_ir_drop_pct` of `chip.yaml` (default
+5 %). The message names the net, the corner, the value and the limit. The `sta` metrics hold `ir_drop` (per net: supply,
+worst and average drop in volts, the fraction, `ok`), `ir_drop_worst_v`, `ir_drop_worst_fraction`, `ir_drop_worst_net`,
+`ir_drop_limit_pct` and `ir_drop_violations`; `REPORT.md` lists each net with `need <= 5 %: ok`. If the report is missing or
+unreadable, the stage is an error (as for any missing metric of a blocking check), never a pass.
+
+What it proves: the static drop of the power grid from the average current at one corner is within the limit. What it does
+not prove: dynamic droop (the peak current of a clock edge, switching of many cells at once), other corners, the package
+and bond wire, or the decoupling on the board.
 
 ### LibreLane slices
 
@@ -62,6 +147,29 @@ If the flow exits non-zero, the step that stopped it decides. A `Checker.*` step
 ### Gate-level tests
 
 After the LibreLane part of `signoff`, every test with `level: gate` is compiled with Icarus Verilog against `runs/icflow/final/nl/<top>.nl.v` (the final netlist, without power ports) and the Verilog models of the cells. The simulation is functional, with zero delay. The defines come from `PDKS` in `settings.py`: `sky130A` takes `-DFUNCTIONAL -DUNIT_DELAY=`, `gf180mcuD` takes `-DFUNCTIONAL` (without it the models do not compile in Icarus).
+
+### Timing simulation (`timing: sdf`)
+
+A test with `timing: sdf` (needs `level: gate`) runs the final routed netlist with the PDK timing models, annotated with the post-extraction SDF of a corner (`runs/icflow/final/sdf/<corner>/`), at the clock period of `chip.yaml`. The default corners are the slowest and the fastest corner the flow analysed (found by name among the run's `final/sdf/` folders: `max_ss_*` is the slowest, `min_ff_*` the fastest; there is no PDK table, so a profile that runs a PDK at other voltages works); `corners:` in the test names others. A corner name must be one the run produced. The test fails on a setup, hold, width or period violation, and on X or Z that the bench checks.
+
+What the stage does, all found by running Icarus 14.0 on both PDKs:
+
+- It compiles with `-gspecify -ginterconnect`. Without them Icarus prints `Omitting $sdf_annotate() since specify blocks and interconnects are being omitted` and the run is zero-delay. `-ginterconnect` adds the wire delays of the SDF.
+- Icarus runs `$sdf_annotate` for the delays (IOPATH, INTERCONNECT), but it neither matches the `TIMINGCHECK` entries of the SDF (`Unable to match SETUP D -> CLK`) nor runs the `$setuphold` of the sky130 flop models (it skips delayed-signal checks). icflow therefore reads `SETUP`, `HOLD`, `SETUPHOLD`, `RECOVERY`, `REMOVAL`, `RECREM`, `WIDTH` and `PERIOD` from the SDF itself and writes its own checker modules (`icflow_tc_window`, `icflow_tc_width`) into `sim/<test>/<corner>/icflow_sdf_checks.v`. A violation is a data change with `tc - setup < td < tc + hold`, using the largest of the min:typ:max values. A violation prints `ICFLOW_TIMING_VIOLATION` and fails the test. Conditional (`COND`) checks are not supported and are counted in `unsupported_checks` of the test metrics.
+- gf180mcuD: the model library does not compile in Icarus (`sorry: ifnone with an edge-sensitive path is not supported`, 120 statements). A copy under `build/<pdk>/sim/models/` has these statements cut (`sdf_model_notes` in the signoff metrics says how many).
+- gf180mcuD limit: some cells (`xor2`) have duplicate unconditional IOPATH entries that Icarus cannot match (`Unable to match ModPath A1 -> Z`). These arcs keep the model delay of 1.0 ns, which is pessimistic. The number is in `annotation.unmatched_paths` of the test metrics.
+- The bench gets `ICFLOW_CLOCK_PERIOD_NS` as a define on every compile (functional and SDF). A bench that uses it for its clock and its watchdog tests the period that `chip.yaml` declares.
+
+Only Icarus is used. The other simulators in the tool image do not apply: GHDL and NVC simulate VHDL, `cvc_rv` is a circuit checker, and Verilator does not model specify-block delays.
+
+### `--until` and the previous build
+
+`icflow build --until <stage>` runs the stages up to `<stage>`. LibreLane starts its first slice with `--overwrite`, so the run directory of the earlier build is gone, and the later stages are no longer in it. icflow keeps their results from `status.json` only when both hold:
+
+1. the project hash (sources, `chip.yaml`, tests) equals the stored one, and
+2. every stage that was run again has the same status and the same metrics as in the stored build. The flow is deterministic, so the same inputs give the same results.
+
+Kept stages carry `carried: true`; the report shows `[carried over from the previous build]` and no wall time. Otherwise the later stages are dropped and show as not run, and the verdict is FAIL (not PASS) because they are missing. The `runs/` step directories of the dropped or carried stages are not recovered; the files in `out/` stay.
 
 ## Outputs
 
@@ -132,3 +240,5 @@ Simplifications against upstream: the shapes of a pin are merged only when they 
 ## Limits of this version
 
 One clock. No macros, pads or IO placement control. Timing, DRC and LVS are the tool's defaults for the PDK. The only profile is `tinytapeout`: digital tiles (no `micro`, no analog pins, no `uses_vapwr`), the PDKs `sky130A` and `gf180mcuD`.
+
+Timing simulation (`timing: sdf`) runs on Icarus Verilog only, with the limits in "Timing simulation": icflow's own setup, hold, width and period checks replace the ones Icarus cannot run, no conditional (`COND`) checks, and on `gf180mcuD` some `xor2` delays keep the model value. The repair settings of the slew and capacitance fix (`settings.PDKS`) are measured on one design, `rv32i_core`, and checked on the four others; they are not a proof for every design, and the gates after `sta` are what catches a design they do not fit. On `gf180mcuD` with the Tiny Tapeout profile the repair settings are not applied (OpenROAD aborts with them).

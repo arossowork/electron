@@ -16,6 +16,7 @@ SUMMARY: dict[str, tuple[tuple[str, str, str], ...]] = {
     "pnr": (("die", "die_area_um2", " um2"), ("util", "utilization", ""), ("instances", "instance_count", ""),
             ("route DRC", "route_drc_errors", "")),
     "sta": (("setup slack", "setup_slack_ns", " ns"), ("hold slack", "hold_slack_ns", " ns"),
+            ("max slew", "max_slew_violations", ""), ("max cap", "max_cap_violations", ""),
             ("power", "power_total_w", " W")),
     "signoff": (("DRC", "drc_violations", ""), ("LVS", "lvs_mismatches", ""), ("antenna", "antenna_violations", ""),
                 ("XOR", "xor_differences", ""), ("profile", "profile_violations", "")),
@@ -23,9 +24,36 @@ SUMMARY: dict[str, tuple[tuple[str, str, str], ...]] = {
 }
 
 
+# The corner of a worst value (stage sta): the summary shows it next to the value.
+CORNER_OF = {"setup_slack_ns": "setup_slack_corner", "hold_slack_ns": "hold_slack_corner",
+             "max_slew_violations": "max_slew_corner", "max_cap_violations": "max_cap_corner"}
+
+
 def _line_metrics(stage: str, metrics: dict) -> str:
-    parts = [f"{label} {_fmt(metrics[key])}{unit}" for label, key, unit in SUMMARY.get(stage, ()) if key in metrics]
+    parts = []
+    for label, key, unit in SUMMARY.get(stage, ()):
+        if key not in metrics:
+            continue
+        where = metrics.get(CORNER_OF.get(key, ""))
+        # a count of zero is the same in every corner: name the corner only where it explains a value
+        show = where and not (key.endswith("violations") and metrics[key] == 0)
+        parts.append(f"{label} {_fmt(metrics[key])}{unit}" + (f" @ {where}" if show else ""))
     return f" ({', '.join(parts)})" if parts else ""
+
+
+def _detail_lines(stage: str, metrics: dict) -> list[str]:
+    """Extra report lines under a stage: the IR drop of the sta stage."""
+    out = []
+    if stage == "sta":
+        limit = metrics.get("ir_drop_limit_pct")
+        for net, row in sorted((metrics.get("ir_drop") or {}).items()):
+            frac = row.get("worst_drop_fraction")
+            verdict = "n/a" if frac is None or limit is None else "ok" if row.get("ok", frac * 100 <= limit) else "FAIL"
+            out.append(f"IR drop {net} ({row.get('corner', '?')}): worst {row.get('worst_drop_v', float('nan')) * 1e3:.4g} mV"
+                       f" = {_fmt(frac * 100) if frac is not None else 'n/a'} % of the supply, need <= {_fmt(limit)} %: {verdict}")
+        if limit is not None and not metrics.get("ir_drop"):
+            out.append(f"IR drop: no result, need <= {_fmt(limit)} %: FAIL (missing)")
+    return out
 
 
 def _fmt(v) -> str:
@@ -48,10 +76,14 @@ def render(project: Project | None, status: dict) -> str:
             extra = f" ({m.get('errors', 0)} errors, {m.get('warnings', 0)} warnings)"
         if s["stage"] != "check" and s["status"] != SKIPPED:
             extra = _line_metrics(s["stage"], s["metrics"])
-        wall = f", {s['wall_s']} s" if s.get("wall_s") is not None and s["stage"] != "check" else ""
-        L.append(f"- {s['stage']}: {LABEL[s['status']]}{extra}{wall}")
+        wall = f", {s['wall_s']} s" if s.get("wall_s") is not None and s["stage"] != "check" and not s.get("carried") else ""
+        kept = " [carried over from the previous build]" if s.get("carried") else ""
+        L.append(f"- {s['stage']}: {LABEL[s['status']]}{extra}{wall}{kept}")
         for msg in ([] if s["status"] == SKIPPED else s["messages"][:MAX_MESSAGES]):
             L.append("  - " + msg.replace("\n", "\n    "))
+        if s["status"] != SKIPPED:
+            for ln in _detail_lines(s["stage"], s["metrics"]):
+                L.append("  - " + ln)
         if len(s["messages"]) > MAX_MESSAGES:
             L.append(f"  - ... {len(s['messages']) - MAX_MESSAGES} more in status.json")
         if s["status"] != SKIPPED:

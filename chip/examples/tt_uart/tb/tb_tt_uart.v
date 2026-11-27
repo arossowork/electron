@@ -1,6 +1,11 @@
 // Self-checking testbench for tt_um_icflow_uart. Prints one line, PASS or FAIL, and finishes.
 // CPB must equal the default CLKS_PER_BIT of tt_um_icflow_uart (the gate-level netlist has no parameter to override).
 `timescale 1ns/1ps
+`include "icflow_check.vh"
+// The clock period comes from chip.yaml (icflow passes ICFLOW_CLOCK_PERIOD_NS); 20 ns when run by hand.
+`ifndef ICFLOW_CLOCK_PERIOD_NS
+`define ICFLOW_CLOCK_PERIOD_NS 20.0
+`endif
 module tb_tt_uart;
     localparam CPB = 434;
 
@@ -17,9 +22,12 @@ module tb_tt_uart;
     tt_um_icflow_uart dut (.ui_in(data), .uo_out(uo_out), .uio_in({7'd0, start}), .uio_out(uio_out),
                            .uio_oe(uio_oe), .ena(1'b1), .clk(clk), .rst_n(rst_n));
 
-    // 20 ns period
+    // the clock period of chip.yaml
     initial clk = 1'b0;
-    always #10 clk = ~clk;
+    always #(`ICFLOW_CLOCK_PERIOD_NS / 2.0) clk = ~clk;
+
+    reg armed = 1'b0;                              // set when reset is released: outputs must be known from then on
+    `ICFLOW_NO_X({tx, busy}, armed)
 
     integer errors;
     integer k;
@@ -104,7 +112,7 @@ module tb_tt_uart;
 
     // Watchdog: two frames take about 0.2 ms; anything slower is a hang.
     initial begin
-        #5000000;
+        #(40000 * `ICFLOW_CLOCK_PERIOD_NS);
         $display("FAIL");
         $finish;
     end
@@ -117,6 +125,7 @@ module tb_tt_uart;
         repeat (4) @(posedge clk);
         @(negedge clk);
         rst_n = 1'b1;
+        armed = 1'b1;
         @(negedge clk);
         if (tx !== 1'b1) errors = errors + 1;           // idle high
         if (busy !== 1'b0) errors = errors + 1;

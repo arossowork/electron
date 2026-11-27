@@ -97,26 +97,26 @@ def test_requirement_errors(example):
     p = example()
     edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].append(dict(d["requirements"][0])))
     assert "duplicate-id" in codes(p)
-    edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].__setitem__(-1, {"id": "R7", "priority": "urgent"}))
+    edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].__setitem__(-1, {"id": "R99", "priority": "urgent"}))
     assert "bad-value" in codes(p)
-    edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].__setitem__(-1, {"id": "R7", "verification": "magic"}))
+    edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].__setitem__(-1, {"id": "R99", "verification": "magic"}))
     assert "bad-value" in codes(p)
 
 
 def test_must_without_test_or_limit_is_an_error_should_a_warning(example):
     p = example()
     def add(d):
-        d["requirements"] += [{"id": "R7", "priority": "must", "text": "x"}, {"id": "R8", "priority": "should", "text": "y"}]
+        d["requirements"] += [{"id": "R97", "priority": "must", "text": "x"}, {"id": "R98", "priority": "should", "text": "y"}]
     edit_yaml(p / "requirements.yaml", add)
     _, issues = check_project(p)
     by = {i.where: i.severity for i in issues if i.code == "no-verification"}
-    assert by == {"requirements[R7]": "error", "requirements[R8]": "warning"}
+    assert by == {"requirements[R97]": "error", "requirements[R98]": "warning"}
 
 
 def test_manual_must_needs_evidence(example):
     p = example()
     edit_yaml(p / "requirements.yaml", lambda d: d["requirements"].append(
-        {"id": "R7", "priority": "must", "verification": "inspection", "text": "x"}))
+        {"id": "R99", "priority": "must", "verification": "inspection", "text": "x"}))
     assert "no-evidence" in codes(p)
 
 

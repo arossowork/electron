@@ -18,3 +18,9 @@ requirements:
   - {id: R6, priority: should, verification: simulation,
      text: "The synthesized netlist behaves like the RTL under the same testbench",
      acceptance: "gate-level run of the testbench prints PASS"}
+  - {id: R7, priority: must, verification: limit,
+     text: "No max-slew and no max-capacitance violation in any analysed corner (slow, typical and fast, minimum, nominal and maximum wire RC)",
+     acceptance: "zero max-slew and zero max-capacitance violations in the static timing analysis of the routed design, in every corner"}
+  - {id: R8, priority: should, verification: simulation,
+     text: "The routed netlist with the delays extracted after routing (SDF) behaves like the RTL under the same testbench at the clock period of chip.yaml, in the slowest and in the fastest corner, with no setup, hold, width or period violation and no X on the outputs",
+     acceptance: "the SDF run of the testbench prints PASS in both corners and prints no timing violation"}

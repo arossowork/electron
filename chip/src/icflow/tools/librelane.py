@@ -25,6 +25,38 @@ def pdk_info(project: Project) -> settings.PdkInfo:
 SIGNOFF_SWITCHES = ("RUN_MAGIC_DRC", "RUN_KLAYOUT_DRC", "RUN_KLAYOUT_XOR", "RUN_LVS")
 
 
+# LibreLane's Checker.MaxSlewViolations and Checker.MaxCapViolations take their corners from these variables. Their
+# default is `[""]`, the "match no corner" wildcard, so by default both checkers only warn and never stop the flow
+# (measured on the rv32i_core run: 2659 slew violations in max_ss_100C_1v60, flow exit code 0; the checker's own source,
+# librelane/steps/checker.py `TimingViolations`, `corner_override = [""]`). `*` makes every corner an error.
+CHECKER_CORNERS = {"MAX_SLEW_VIOLATION_CORNERS": ["*"], "MAX_CAP_VIOLATION_CORNERS": ["*"]}
+
+
+def repair_config(project: Project, profile_vars: dict | None = None) -> dict:
+    """What makes the resizer repair against the corner that fails and the parasitics that sign-off sees (measured, see
+    `settings.PDKS`): the slowest corner for repair_design, the extracted wire capacitance for the layers the estimate
+    uses, the clock buffer spacing and, where the data table says so, the repair margins and the clock buffer list.
+    LibreLane repairs in the default (typical) corner with the tech-LEF capacitance, which has no coupling: the repaired
+    design then fails slew and capacitance after extraction in the slow corner. `profile_vars`: the variables a target
+    profile set (it may bring its own corners and libraries; the slowest corner is then one of those)."""
+    info = pdk_info(project)
+    sta = (profile_vars or {}).get("STA_CORNERS")
+    if sta and not info.repair_with_profile:
+        return {}
+    cfg: dict = {
+        "RSZ_CORNERS": [settings.slowest_corner(sta) if sta else info.default_slow_corner],
+    }
+    if info.repair_margin_pct is not None:
+        cfg["DESIGN_REPAIR_MAX_SLEW_PCT"] = cfg["DESIGN_REPAIR_MAX_CAP_PCT"] = info.repair_margin_pct
+    if info.layers_rc:
+        cfg["LAYERS_RC"] = {rc: {layer: dict(v) for layer, v in layers.items()} for rc, layers in info.layers_rc.items()}
+    if info.cts_buffer_distance_um is not None:
+        cfg["CTS_DISTANCE_BETWEEN_BUFFERS"] = info.cts_buffer_distance_um
+    if info.cts_clk_buffers is not None:
+        cfg["CTS_CLK_BUFFERS"] = list(info.cts_clk_buffers)
+    return cfg
+
+
 def profile_config(project: Project) -> ProfileConfig | None:
     """What the target profile adds to the run (variables and read-only mounts); None without a profile."""
     found = profile_of(project)
@@ -44,6 +76,7 @@ def make_config(project: Project) -> dict:
         "VERILOG_FILES": [f"{settings.PROJECT_MOUNT}/{f}" for f in project.source_files],
         "CLOCK_PORT": clk.port,
         "CLOCK_PERIOD": clk.period_ns,
+        **CHECKER_CORNERS,
     }
     die = project.die
     if die.utilization is not None:
@@ -56,6 +89,8 @@ def make_config(project: Project) -> dict:
     if extra is not None:
         cfg.update(extra.variables)
         cfg.update({k: True for k in SIGNOFF_SWITCHES if k in cfg and not cfg[k]})
+    # after the profile: it may set its own corners (Tiny Tapeout runs gf180mcuD at 3.3 V), and the repair corner must be one of them
+    cfg.update(repair_config(project, cfg))
     return cfg
 
 

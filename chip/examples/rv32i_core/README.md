@@ -103,14 +103,15 @@ gate-level netlist (it relies on the default `RESET_VECTOR` of 0). It prints `PA
    strobe on a fetch, no request while `trap` is set.
 
 Plusargs: `+hexdir=<dir>` (the folder of the `.hex` files; `chip.yaml` sets it to `{project}/fw/hex`) and `+modes=<mask>`
-(bit i runs bus mode i; default 7). By hand, from this folder:
+(bit i runs bus mode i; default 7), `+list=<file>` (the ISA programs to run, one name per line, read from the hex folder;
+default `tests.txt`) and `+directed=0` (skip the directed tests). By hand, from this folder:
 `iverilog -g2012 -o /tmp/tb.vvp tb/tb_rv32i_core.v rtl/*.v && vvp -n /tmp/tb.vvp`.
 
 Skipped from `rv32ui`: `fence_i` (needs Zifencei, outside the ISA of this version) and `ma_data` (needs misaligned data
 access; this core traps instead). The other 40 programs run, in RTL and at gate level, in all three bus modes.
 
-Time: the whole bench takes 2.5 s on the RTL and 28 s (sky130A) and 45 s (gf180mcuD) on the routed netlist, so there is
-no gate-level subset.
+Time: the whole bench takes 2.5 s on the RTL and 28 s (sky130A) and 45 s (gf180mcuD) on the routed netlist (zero delay), so the functional
+gate-level test runs everything; the SDF test uses a subset (below).
 
 ### Test programs: `fw/`
 
@@ -131,31 +132,63 @@ A fast test (`chip/tests/test_rv32i_core_example.py`) fails when a vendored `.S`
 ## Clock
 
 The clock is not a product decision yet. The period in `chip.yaml` is the measured closing point of the unmodified design,
-not a target, and carries no margin. The search per PDK started at a relaxed period and stopped when two successive
-periods differed by less than 10 %. The setup slack is the worst over all corners of the PDK.
+not a target, and carries no margin; it is pending a product decision. The search per PDK started at a relaxed period and
+stopped when the next period was within 10 % of the last passing one or failed. The setup slack is the worst over all
+corners of the PDK, after extraction.
+
+The numbers changed with the repair settings of `icflow` (the resizer now repairs in the slowest corner with the extracted
+wire capacitance; `docs/chip-flow.md`, "Why max-slew and max-cap violations appeared"): the earlier flow gave 30 ns on
+`sky130A` and 50 ns on `gf180mcuD`, with 2659 and 106 slew and capacitance violations that nothing blocked.
 
 | PDK | periods tried (ns) | result |
 |---|---|---|
-| sky130A | 40, 28, 30 | 40 pass (+8.83), 28 fail (-0.77), 30 pass (+0.83) |
-| gf180mcuD | 100, 60, 50, 47 | 100 pass (+41.98), 60 pass (+9.98), 50 pass (+1.98), 47 fail (-0.42) |
+| sky130A | 30, 24, 22, 23 | 30 pass (+6.24), 24 pass (+1.44), 22 fail (-0.16), 23 pass (+0.64) |
+| gf180mcuD | 50, 46, 45 | 50 pass (+3.60, one run outside `icflow` with the same repair settings), 46 pass (+0.40), 45 pass (+0.19) |
 
-The value in `chip.yaml` is 50 ns, the one that passes on both PDKs. Utilization 0.5 worked on both PDKs at every period
-(final utilization after repair buffers and fillers 0.593 and 0.611); it was not tuned.
+The value in `chip.yaml` is 45 ns, the one the slower PDK closes at: 44 was not tried (the slack falls 0.21 ns per ns, so
+about 44 would be the limit, within 2 %). `sky130A` closes at 23 ns. Utilization 0.5 worked on both PDKs at every period
+(final utilization after repair buffers and fillers 0.697 and 0.674); it was not tuned.
 
 ## Results
 
-Build at 50 ns, `die.utilization: 0.5`, verdict PASS and 7/7 requirements verified on both PDKs.
+Build at 45 ns, `die.utilization: 0.5`, verdict PASS and 9/9 requirements verified on both PDKs.
 
 | | sky130A | gf180mcuD |
 |---|---|---|
-| shortest passing period / fmax from it | 30 ns / 33 MHz (slack 0.83 ns: 34 MHz) | 50 ns / 20 MHz (slack 1.98 ns: 21 MHz) |
+| shortest passing period / fmax from it | 23 ns / 43 MHz (slack 0.64 ns) | 45 ns / 22 MHz (slack 0.19 ns) |
+| setup / hold slack at 45 ns (worst corner) | 18.24 ns (`max_ss`) / 0.068 ns (`min_ff`) | 0.19 ns (`max_ss`) / 0.230 ns (`min_ff`) |
+| max-slew / max-cap violations, every corner | 0 / 0 | 0 / 0 |
+| max-fanout violations (a warning) | 2 (`max_ff`) | 0 |
 | cells after synthesis | 4918 | 7948 |
 | flip-flops | 1058 | 1058 |
 | cell area after synthesis | 63386 um2 | 250205 um2 |
-| die area / final utilization | 138690 um2 / 0.593 | 532520 um2 / 0.611 |
-| total power as reported (at 50 ns) | 2.75 mW | 72.8 mW |
+| die area / final utilization | 138690 um2 / 0.697 | 532520 um2 / 0.674 |
+| worst IR drop (nominal corner), fraction of the supply | 0.0104 % (VGND) | 0.0272 % (VSS) |
 | DRC / LVS / antenna / XOR | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 3, 9, 413, 14, 151 | 3, 16, 179, 41, 328 |
+| wall time (s): sim, synth, pnr, sta, signoff incl. both gate simulations | 5, 30, 1613, 56, 1678 | 6, 64, 456, 119, 2532 |
 
-The `sta` stage also reports `max_slew_violations` 2659 (sky130A) and `max_cap_violations` 106 (gf180mcuD) in some corner;
-`icflow` does not gate on them and this example does not limit them.
+The wall times were taken with five to ten other builds running on the machine; they are an upper bound.
+
+## Timing simulation
+
+`tb/tb_rv32i_core.v` also runs as `timing: sdf` test `rv32i_sdf`: the routed netlist with the PDK timing models and the
+post-extraction SDF, at the 45 ns of `chip.yaml`, in the slowest and the fastest corner, with `icflow`'s setup, hold, width
+and period checks (`docs/chip-flow.md`, "Timing simulation"). It runs a subset of the ISA tests, the 13 programs of
+`fw/hex/sdf_tests.txt` (`add sub addi lui sll slt beq bne jal jalr lw sw st_ld`), in the always-ready bus mode, without the
+directed tests (`+list=sdf_tests.txt +modes=1 +directed=0`), plus the register-file-as-X check: 4027 instructions in 8257
+cycles instead of 12791 in 26432 per mode. On `sky130A` it needs about 16 minutes per corner on a loaded machine (958 s
+`max_ss`, 897 s `min_ff`).
+On `sky130A` the run has 4164 setup/hold windows and 2116 width checks per corner and two INTERCONNECT entries of a
+constant output bit that the simulator cannot annotate; the test passes with no violation.
+
+## Uninitialised state
+
+The register file has no reset. `x_start_test` in the bench runs first, while the register file still holds X: one
+18-instruction program with `lui`, `auipc`, `jal`, `addi`, `andi`, `xori`, `slti` and a not-taken `bne`, whose unused
+`rs1` and `rs2` fields point at registers that were never written (x8, x20 to x25), then stores the results; the bench
+checks that the bus, the control and the stored results stay known and have the right values. A control program that stores a register
+nobody wrote confirms that the X does appear there, so the test is not vacuous. The result, in RTL, on the routed netlist
+(functional) and in the SDF run (both corners): X reaches only the data of a register a program reads without having written it, never the
+control, the address, the strobes or the PC (in this program and in the 13 ISA programs of the SDF run, which also run with
+the register file as X). That is a software contract (a program must write a register before it reads
+it), not a hardware fault, and no reset was added.

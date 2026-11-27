@@ -21,3 +21,6 @@ requirements:
   - {id: R7, priority: should, verification: simulation,
      text: "The synthesized netlist behaves like the RTL under the same testbench",
      acceptance: "gate-level run of the testbench prints PASS"}
+  - {id: R8, priority: must, verification: limit,
+     text: "No max-slew and no max-capacitance violation in any analysed corner (slow, typical and fast, minimum, nominal and maximum wire RC)",
+     acceptance: "zero max-slew and zero max-capacitance violations in the static timing analysis of the routed design, in every corner"}

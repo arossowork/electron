@@ -28,6 +28,7 @@ target:
 tests:
   - {name: tt_uart_rtl, kind: sim, bench: tb/tb_tt_uart.v, level: rtl, verifies: [R1, R2, R3]}
   - {name: tt_uart_gate, kind: sim, bench: tb/tb_tt_uart.v, level: gate, verifies: [R8]}
+  - {name: tt_uart_sdf, kind: sim, bench: tb/tb_tt_uart.v, level: gate, timing: sdf, verifies: [R10]}
 limits:
   - {name: port_contract, metric: synth.profile_violations, max: 0, verifies: [R4]}
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R5]}
@@ -35,3 +36,5 @@ limits:
   - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R6]}
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R6]}
   - {name: tt_format, metric: signoff.profile_violations, max: 0, verifies: [R7]}
+  - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R9]}
+  - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R9]}

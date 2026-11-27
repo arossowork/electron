@@ -17,3 +17,5 @@ limits:
   - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R3]}
   - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R4]}
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
+  - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R7]}
+  - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R7]}

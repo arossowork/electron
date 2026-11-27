@@ -9,15 +9,16 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Project,
+from .model import (DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project,
                     Requirement, SimTest, Target)
 from .profiles import PROFILES
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "max_ir_drop_pct")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+DUT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)+$")      # a hierarchical path: tb.dut
 VERILOG_ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_$]*$")
 METRIC_RE = re.compile(r"^[a-z]+(\.[A-Za-z0-9_-]+)+$")
 
@@ -272,7 +273,7 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         if not isinstance(t, dict):
             ctx.error("bad-type", "must be a mapping", w)
             continue
-        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data"), w)
+        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data", "timing", "corners", "dut"), w)
         n = ctx.string(t, "name", w, pattern=NAME_RE)
         bench = ctx.string(t, "bench", w)
         kind, level = t.get("kind", "sim"), t.get("level", "rtl")
@@ -280,13 +281,25 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             ctx.error("bad-value", f"kind must be one of {', '.join(TEST_KINDS)}, got {kind!r}", f"{w}.kind")
         if level not in TEST_LEVELS:
             ctx.error("bad-value", f"level must be one of {', '.join(TEST_LEVELS)}, got {level!r}", f"{w}.level")
+        timing = t.get("timing", "functional")
+        if timing not in TEST_TIMING:
+            ctx.error("bad-value", f"timing must be one of {', '.join(TEST_TIMING)}, got {timing!r}", f"{w}.timing")
+            timing = "functional"
+        corners = _strings(ctx, t, "corners", w, no_space=True)
+        dut = ctx.string(t, "dut", w, pattern=DUT_RE) if "dut" in t else None
+        if timing != "sdf" and (corners or dut):
+            ctx.error("bad-value", "corners and dut apply to `timing: sdf` tests only", w)
+        if timing == "sdf" and level != "gate":
+            ctx.error("bad-value", "`timing: sdf` needs `level: gate` (the SDF belongs to the routed netlist)", f"{w}.timing")
+        if len(set(corners)) != len(corners):
+            ctx.error("duplicate-id", "a corner is listed twice", f"{w}.corners")
         if n in names:
             ctx.error("duplicate-id", f"test name '{n}' appears twice", w)
         if n and bench and kind in TEST_KINDS and level in TEST_LEVELS:
             names.add(n)
             tests.append(SimTest(n, bench, level, kind, ctx.idlist(t, "verifies", w),
                                  _strings(ctx, t, "plusargs", w, no_space=True), ctx.number(t, "timeout_s", w, positive=True),
-                                 _strings(ctx, t, "data", w)))
+                                 _strings(ctx, t, "data", w), timing, corners, dut))
 
     limits: list[Limit] = []
     lnames: set[str] = set()
@@ -315,9 +328,14 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             lnames.add(n)
             limits.append(Limit(n, metric, lo, hi, ctx.idlist(lim, "verifies", w)))
 
+    ir_limit = ctx.number(raw, "max_ir_drop_pct", "", positive=True)
+    if ir_limit is not None and ir_limit > 100:
+        ctx.error("bad-value", f"is a percent of the supply in (0, 100], got {ir_limit:g}", "max_ir_drop_pct")
+        ir_limit = None
     if any(i.severity == "error" for i in ctx.issues) and not (name and top and pname):
         return None, ctx.issues
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
                       pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
-                      limits=tuple(limits), requirements=tuple(reqs), product=product)
+                      limits=tuple(limits), requirements=tuple(reqs), product=product,
+                      max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit)
     return project, ctx.issues

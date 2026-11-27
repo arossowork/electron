@@ -42,6 +42,11 @@ def test_example_builds_to_pass(name, pdk, tmp_path, capsys):
     assert man["pdk"] == pdk and man["files"][f"{name}.gds"]["bytes"] > 0 and "yosys" in man["tool_versions"]
     sig = {s["stage"]: s for s in st["stages"]}["signoff"]["metrics"]
     assert sig["drc_violations"] == 0 and sig["lvs_mismatches"] == 0 and sig["tests"][f"{name}_gate"]["passed"]
+    sta = {s["stage"]: s for s in st["stages"]}["sta"]["metrics"]
+    assert sta["max_slew_violations"] == 0 and sta["max_cap_violations"] == 0   # in every corner, see sta["corners"]
+    assert all(c["max_slew_violations"] == 0 and c["max_cap_violations"] == 0 for c in sta["corners"].values())
+    if name == "uart_tx":
+        assert sig["tests"]["uart_tx_sdf"]["passed"] and len(sig["tests"]["uart_tx_sdf"]["corners"]) == 2
     capsys.readouterr()
     assert main(["trace", str(p), "--pdk", pdk]) == 0
     out_text = capsys.readouterr().out
@@ -75,7 +80,7 @@ def test_broken_testbench_fails_the_build_with_the_bench_verdict(tmp_path, capsy
 @requires_tools
 def test_impossible_clock_fails_sta_for_a_real_reason(tmp_path, capsys):
     p = copy("counter8", tmp_path / "counter8")
-    edit_yaml(p / "chip.yaml", lambda d: d.update(clocks=[{"port": "clk", "period_ns": 3}]))
+    edit_yaml(p / "chip.yaml", lambda d: d.update(clocks=[{"port": "clk", "period_ns": 2.5}]))
     assert main(["build", str(p)]) == 1
     st = status(p, "sky130A")
     by = {s["stage"]: s for s in st["stages"]}

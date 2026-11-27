@@ -1,6 +1,7 @@
 """Stage framework, limits, verdict, trace, report and the CLI, with the FakeRunner and no docker."""
 
 import json
+import shutil
 
 import pytest
 from conftest import edit_yaml
@@ -17,7 +18,7 @@ from icflow.pipeline.trace import trace
 from icflow.tools.runner import DockerRunner, FakeRunner, Mount, RunResult
 
 GOOD = {"sim": {"tests": {"counter8_rtl": {"passed": True}}},
-        "sta": {"setup_slack_ns": 1.5, "hold_slack_ns": 0.2},
+        "sta": {"setup_slack_ns": 1.5, "hold_slack_ns": 0.2, "max_slew_violations": 0, "max_cap_violations": 0},
         "signoff": {"drc_violations": 0, "lvs_mismatches": 0, "tests": {"counter8_gate": {"passed": True}}}}
 
 
@@ -95,9 +96,69 @@ def test_pass_needs_every_stage_and_every_must(example):
     p = example()
     st = run(p, stages=passing_stages())
     assert st["verdict"] == {"ok": True, "reasons": []}
-    assert st["requirements"]["covered"] == 6
+    assert st["requirements"]["covered"] == 7
+    shutil.rmtree(p / "build")                                   # no earlier build to keep results from
     partial = run(p, "sta", stages=passing_stages())            # all green, but later stages did not run
     assert not partial["verdict"]["ok"] and "stages not run: signoff, gds" in partial["verdict"]["reasons"][0]
+
+
+# ---- --until keeps the later results only while their inputs are unchanged -----------------------------------------
+
+def counting_stages(counts, sta_slack=1.5):
+    """passing_stages that count their runs and let a test change the sta result."""
+    def mk(name):
+        def fn(ctx, n=name):
+            counts[n] = counts.get(n, 0) + 1
+            m = dict(GOOD.get(n, {}))
+            if n == "sta":
+                m["setup_slack_ns"] = sta_slack
+            return StageResult(n, PASS, metrics=m)
+        return Stage(name, fn)
+    return tuple(s if s.name == "check" else mk(s.name) for s in default_stages())
+
+
+def test_until_keeps_later_results_when_project_and_earlier_results_are_unchanged(example):
+    p = example()
+    counts: dict = {}
+    full = run(p, stages=counting_stages(counts))
+    assert full["verdict"]["ok"]
+    part = run(p, "sta", stages=counting_stages(counts))
+    by = {s["stage"]: s for s in part["stages"]}
+    assert counts == {"sim": 2, "synth": 2, "pnr": 2, "sta": 2, "signoff": 1, "gds": 1}       # signoff and gds did not run
+    assert part["verdict"]["ok"] and part["until"] == "sta"
+    assert by["signoff"]["carried"] and by["gds"]["carried"] and "carried" not in by["sta"]
+    assert "carried over" in by["signoff"]["messages"][0]
+    assert "[carried over from the previous build]" in render(None, part)
+    assert by["signoff"]["metrics"] == full["stages"][5]["metrics"]
+
+
+def test_until_drops_later_results_when_an_earlier_result_changed(example):
+    p = example()
+    run(p, stages=counting_stages({}))
+    part = run(p, "sta", stages=counting_stages({}, sta_slack=0.7))      # the sta result differs from the stored one
+    by = {s["stage"]: s for s in part["stages"]}
+    assert by["signoff"]["status"] == "skipped" and by["gds"]["status"] == "skipped" and "carried" not in by["gds"]
+    assert not part["verdict"]["ok"] and "stages not run: signoff, gds" in part["verdict"]["reasons"][0]
+
+
+def test_until_drops_later_results_when_the_project_changed(example):
+    p = example()
+    run(p, stages=counting_stages({}))
+    edit_yaml(p / "chip.yaml", lambda d: d["clocks"][0].update(period_ns=15))
+    part = run(p, "sta", stages=counting_stages({}))
+    assert {s["stage"]: s["status"] for s in part["stages"]}["signoff"] == "skipped"
+    (p / "rtl/counter8.v").write_text((p / "rtl/counter8.v").read_text() + "\n// changed\n")
+    run(p, stages=counting_stages({}))
+    (p / "rtl/counter8.v").write_text((p / "rtl/counter8.v").read_text() + "\n// changed again\n")
+    assert {s["stage"]: s["status"] for s in run(p, "synth", stages=counting_stages({}))["stages"]}["gds"] == "skipped"
+
+
+def test_until_never_carries_a_stage_that_was_not_run_before(example):
+    p = example()
+    run(p, "pnr", stages=counting_stages({}))                           # first build stops at pnr
+    part = run(p, "synth", stages=counting_stages({}))
+    by = {s["stage"]: s for s in part["stages"]}
+    assert by["pnr"]["carried"] and by["sta"]["status"] == "skipped" and not part["verdict"]["ok"]
 
 
 def test_failing_limit_fails_the_requirement_and_the_verdict(example):
@@ -177,7 +238,7 @@ def test_cli(example, capsys):
     out = capsys.readouterr().out
     assert "[sim] FAIL: test uart_tx_rtl failed: no PASS line in the output" in out and "Verdict: FAIL" in out
     assert main(["trace", str(p)]) == 0
-    assert "coverage 0/6 verified" in capsys.readouterr().out
+    assert "coverage 0/8 verified" in capsys.readouterr().out
     (p / "build/sky130A/REPORT.md").unlink()
     assert main(["report", str(p)]) == 0 and (p / "build/sky130A/REPORT.md").is_file()
     assert main(["trace", str(p), "--pdk", "gf180mcuD"]) == 0
@@ -193,7 +254,7 @@ def test_stale_results_are_ignored(example, capsys):
     (p / "rtl/counter8.v").write_text((p / "rtl/counter8.v").read_text() + "\n// edited\n")
     assert main(["trace", str(p)]) == 0
     out = capsys.readouterr().out
-    assert "stale" in out and "coverage 0/6" in out
+    assert "stale" in out and "coverage 0/7" in out
 
 
 def test_hwflow_never_imports_icflow():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 import traceback
 from collections.abc import Sequence
@@ -46,6 +47,41 @@ def build_status(project: Project | None, pdk: str, until: str, results: Sequenc
             "verdict": {"ok": ok, "reasons": reasons}}
 
 
+def _comparable(stage: dict) -> str:
+    """What decides whether two runs of a stage gave the same result: status and metrics (no wall time, no logs)."""
+    return json.dumps([stage["status"], stage["metrics"]], sort_keys=True)
+
+
+def carry_over(previous: dict | None, project: Project | None, results: Sequence[StageResult], until: str) -> list[StageResult]:
+    """Results of the stages after `until` that a partial build may keep from the build before it.
+
+    `build --until X` restarts the flow, so the stages after X are not run. Their old results stay valid only when
+    nothing they depend on changed: the stored status belongs to this project (same hash of the yaml files, sources,
+    benches and data, same PDK) and every stage that did run now (up to X) has the same status and metrics as in the
+    stored build. The flow is deterministic, so equal results mean equal inputs for the later stages. Anything else
+    drops them (they show as not run), because a result of other inputs must never read as current. A kept result is
+    marked `carried` in status.json and says so in its first message."""
+    if previous is None or project is None or previous.get("project_hash") != status_mod.project_hash(project):
+        return []
+    old = {s["stage"]: s for s in previous.get("stages", [])}
+    ran = [r for r in results if r.stage != "check"]
+    for r in ran:
+        o = old.get(r.stage)
+        if o is None or _comparable(o) != _comparable(r.as_dict()):
+            return []
+    out = []
+    for name in STAGE_NAMES[STAGE_NAMES.index(until) + 1:]:
+        o = old.get(name)
+        if o is None or o["status"] == SKIPPED:
+            break
+        r = StageResult.from_dict(o)
+        r.carried = True
+        r.messages = [f"carried over from the previous build: the project and the results of the stages up to {until} "
+                      "are unchanged (this run did not execute this stage)", *r.messages]
+        out.append(r)
+    return out
+
+
 def run_pipeline(project_dir: str | Path, runner: ToolRunner, until: str = STAGE_NAMES[-1], pdk: str | None = None,
                  stages: Sequence[Stage] | None = None, write: bool = True) -> dict:
     """Run check, then each stage up to and including `until`. Returns the status dict (also written to
@@ -54,13 +90,18 @@ def run_pipeline(project_dir: str | Path, runner: ToolRunner, until: str = STAGE
         raise ValueError(f"unknown stage '{until}' (stages: {', '.join(STAGE_NAMES)})")
     ctx = StageContext(Path(project_dir).resolve(), runner, pdk)
     results: list[StageResult] = []
+    previous: dict | None = None
     for stage in (stages if stages is not None else default_stages()):
         res = _run_one(stage, ctx)
+        if stage.name == "check" and ctx.project is not None:
+            previous = status_mod.read_status(ctx.project.build_dir)       # before this build overwrites it
         results.append(res)
         ctx.results[stage.name] = res
         if res.status not in (PASS, SKIPPED) or stage.name == until:
             break
     project = ctx.project
+    if results[-1].stage == until and results[-1].status == PASS:
+        results += carry_over(previous, project, results, until)
     pdk_name = (project.pdk.name if project else pdk) or UNRESOLVED_PDK
     status = build_status(project, pdk_name, until, results)
     if write:

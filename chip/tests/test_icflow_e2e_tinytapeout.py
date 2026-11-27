@@ -52,6 +52,9 @@ def test_tiny_tapeout_example_builds_to_pass(name, pdk, tmp_path, capsys):
     assert set(sig["profile_checks"]) == {"pin-check", "power-pin-check", "forbidden-layers", "top-cell-name", "cell-name-chars"}
     assert sig["profile_violations"] == 0 and by["synth"]["metrics"]["profile_violations"] == 0
     assert sig["drc_violations"] == 0 and sig["lvs_mismatches"] == 0 and sig["antenna_violations"] == 0 and sig["xor_differences"] == 0
+    sta = by["sta"]["metrics"]
+    assert sta["max_slew_violations"] == 0 and sta["max_cap_violations"] == 0
+    assert all(c["max_slew_violations"] == 0 and c["max_cap_violations"] == 0 for c in sta["corners"].values())
     # the submission-shaped folder
     out = p / "build" / pdk / "out" / "tinytapeout"
     for f in (f"{top}.gds", f"{top}.lef", f"{top}.v", f"{top}.nom.spef", "info.yaml", "stats/metrics.csv", f"src/{top}.v"):

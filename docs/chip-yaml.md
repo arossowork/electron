@@ -32,8 +32,10 @@ target:                         # optional: a profile (see "Target profile tinyt
 tests:
   - {name: t_rtl, kind: sim, bench: tb/tb.v, level: rtl, verifies: [R1]}
   - {name: t_prog, bench: tb/tb_prog.v, plusargs: ["datadir={project}/fw"], data: [fw/*.hex], timeout_s: 1800}
+  - {name: t_sdf, bench: tb/tb.v, level: gate, timing: sdf, corners: [max_ss_100C_1v60]}   # delays of the routed design
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
+max_ir_drop_pct: 5              # optional, default 5: blocking limit of the IR drop, percent of the supply, in (0, 100]
 ```
 
 Unknown keys are errors, with a "did you mean" hint.
@@ -44,7 +46,8 @@ Unknown keys are errors, with a "did you mean" hint.
 | `clocks` | Keep the list form. Zero or several clocks fail `check` ("not supported yet"). `port` is the clock input, `period_ns` the target. |
 | `die` | Required, unless the target profile fixes the die (`tinytapeout`): then it must be absent. `utilization` (a fraction) lets the flow size the die: it becomes `FP_SIZING: relative` and `FP_CORE_UTIL` (percent) in LibreLane. `width_um` and `height_um` fix it: `FP_SIZING: absolute` and `DIE_AREA: [0, 0, width, height]`. The core is smaller than the die by the flow's margins, and repair buffers raise the final utilization above the set value. |
 | `target` | A profile is a named set of extra checks, configuration, signoff checks and outputs, given as data and hooks (`icflow.core.profiles`). The profile must exist (`tinytapeout` is registered). Its keys are listed in "Target profile tinytapeout" below; unknown keys are errors. |
-| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). `include` in a bench or a source finds files in the folder of the bench and in the folders of the sources (`-I`); list an included helper under `data` so that a change to it makes older results stale. |
+| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). `timing`, for `level: gate` only: `functional` (default) runs the netlist with the zero-delay functional cell models; `sdf` runs the routed netlist with the PDK timing models annotated with the SDF the flow wrote after parasitic extraction, at the clock period of `clocks`, and with timing checks (`docs/chip-flow.md`, "Timing simulation"). `corners`, `timing: sdf` only: the corners to run, names as in the run (`runs/icflow/final/sdf/<corner>/`); default the slowest (`max_ss_*`) and the fastest (`min_ff_*`) corner of the run, found by name (for example `max_ss_100C_1v60` and `min_ff_n40C_1v95` on `sky130A`). `dut`, `timing: sdf` only: the hierarchical path of the design instance in the bench (`tb.dut`); by default icflow finds the instance of `top` in the bench source. `include` in a bench or a source finds files in the folder of the bench and in the folders of the sources (`-I`); list an included helper under `data` so that a change to it makes older results stale. |
+| `max_ir_drop_pct` | Optional. The `sta` stage fails when the worst static IR drop of any power or ground net is above this share of the supply. A number in (0, 100]; anything else (text, 0, negative, above 100) is a `check` error. Default 5. The result is in `REPORT.md` ("need <= 5 %: ok") and in the `sta` metrics (`ir_drop_limit_pct`, `ir_drop_violations`, `ok` per net in `ir_drop`). A build with no IR drop result is an error, not a pass. What it proves: `docs/chip-flow.md`, "IR drop". |
 | `limits` | `metric` is `<stage>.<key>[.<key>...]`, a dotted path into the metrics of that stage (stage is one of `check sim synth pnr sta signoff gds`). `min`, `max` or both, inclusive. A limit with no metric value in the build is not evaluated, so its requirement stays unverified. |
 
 Test outcomes come from `metrics.tests.<name>.passed` of the stage that runs the level: `sim` for `rtl`, `signoff` for `gate` (`icflow.pipeline.limits.TEST_STAGE`).
@@ -55,6 +58,13 @@ A test passes only when all three hold: the simulator exits with code 0, the out
 
 The same bench runs at both levels, so it must not depend on RTL parameters: the netlist has none. At `gate` level the bench is compiled with the final netlist of the flow and the PDK cell models (`docs/chip-flow.md`).
 
+Conventions that keep a bench from passing on an unknown value:
+
+- **Clock period.** Every bench is compiled with `-DICFLOW_CLOCK_PERIOD_NS=<period_ns of the clock, a real>`. Write `always #(`ICFLOW_CLOCK_PERIOD_NS / 2.0) clk = ~clk;` (with an `ifndef` default for a run by hand), so the bench follows `chip.yaml` and a `timing: sdf` test runs at the declared period. Scale the watchdog with it (`#(40000 * `ICFLOW_CLOCK_PERIOD_NS)`).
+- **No X on the outputs you observe.** `` `include "icflow_check.vh" `` (always on the include path, read-only) gives `` `ICFLOW_NO_X(SIG, ARMED) ``: from the time `ARMED` is true, any X or Z bit in `SIG` prints `FAIL: X or Z on ...` and ends the simulation, so the test cannot pass. Arm it when reset is released: `reg armed = 0; `ICFLOW_NO_X({tx, busy}, armed)`.
+- **`===` and `!==` everywhere else.** `==` and `!=` give X for an X operand and `if (X)` takes the else branch, so a check with them passes on an unknown value. Compare expected values with `!==`.
+- **Uninitialised state.** A register without reset starts as X in an RTL and in a gate simulation (the flip-flop models start at X); a bench that must show a design works from that state runs a directed test first, before any other program has written the state, and a control that proves the state really was X (`examples/rv32i_core/tb/tb_rv32i_core.v`, `x_start_test`).
+
 ### Metrics
 
 The names a limit can use. All are numbers; tool key names appear only in `icflow/tools/metrics.py`.
@@ -64,11 +74,12 @@ The names a limit can use. All are numbers; tool key names appear only in `icflo
 | `sim` | `tests_run`, `tests_failed` |
 | `synth` | `cell_count`, `area_um2`, `profile_violations` (a target profile only) |
 | `pnr` | `die_area_um2`, `utilization` (instance area over core area, a fraction), `instance_count`, `route_drc_errors` |
-| `sta` | `setup_slack_ns`, `hold_slack_ns` (worst over all corners), `setup_tns_ns`, `max_slew_violations`, `max_cap_violations`, `power_total_w` |
+| `pnr` (also) | `power_grid_violations` |
+| `sta` | `setup_slack_ns`, `hold_slack_ns` (worst over all corners), `setup_tns_ns`, `max_slew_violations`, `max_cap_violations` (pins over the limit, worst corner), `max_fanout_violations` (a warning), `power_total_w`; `corners` (every analysed corner: its slacks and counts); `setup_slack_corner`, `hold_slack_corner`, `max_slew_corner`, `max_cap_corner`, `max_fanout_corner` (strings: the corner of each worst value); `ir_drop` (per supply net, with `ok`), `ir_drop_worst_v`, `ir_drop_worst_fraction`, `ir_drop_worst_net`, `ir_drop_limit_pct`, `ir_drop_violations` |
 | `signoff` | `drc_violations` (Magic plus KLayout), `magic_drc_violations`, `klayout_drc_violations`, `lvs_mismatches`, `antenna_violations` (nets), `xor_differences`, `profile_violations` (a target profile only) |
 | `gds` | `gds_bytes` |
 
-Built-in gates do not depend on `limits`: `sta` fails on a negative setup or hold slack; `signoff` fails on any DRC, LVS, XOR or antenna violation; with a target profile, `synth` and `signoff` also fail on any `profile_violations`. The rows behind that count are in `metrics.profile_checks` of the stage (`<name>: {passed, message}`) and in `REPORT.md`.
+Built-in gates do not depend on `limits`: `pnr` fails on a power grid violation; `sta` fails on a negative setup or hold slack, a max-slew or a max-capacitance violation, in any corner, or an IR drop above `max_ir_drop_pct` on any supply net; `signoff` fails on any DRC, LVS, XOR or antenna violation; with a target profile, `synth` and `signoff` also fail on any `profile_violations`. The rows behind that count are in `metrics.profile_checks` of the stage (`<name>: {passed, message}`) and in `REPORT.md`.
 
 ## requirements.yaml
 
@@ -84,7 +95,7 @@ requirements:
 
 ## Checks (`icflow check`)
 
-Schema and unknown keys; `sources` match files; `top` is defined in them (comments are ignored); every clock port is an input of `top`; every bench exists; every `verifies` id exists; test and limit names and requirement ids are unique; every `must` requirement has a test, a limit or a manual method with evidence (a `should` or `could` without one is a warning); `verification: simulation` has a test and `verification: limit` has a limit; the target profile exists and its rules pass.
+Schema and unknown keys; `sources` match files; `top` is defined in them (comments are ignored); every clock port is an input of `top`; every bench exists; every `verifies` id exists; test and limit names and requirement ids are unique; every `must` requirement has a test, a limit or a manual method with evidence (a `should` or `could` without one is a warning); `verification: simulation` has a test and `verification: limit` has a limit; `max_ir_drop_pct` is a number in (0, 100]; the target profile exists and its rules pass.
 
 ## Target profile tinytapeout
 

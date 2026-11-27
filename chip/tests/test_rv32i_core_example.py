@@ -63,6 +63,10 @@ def test_rv32i_core_builds_to_pass(pdk, tmp_path, capsys):
     assert [s["status"] for s in st["stages"]] == ["pass"] * 7
     sig = {s["stage"]: s for s in st["stages"]}["signoff"]["metrics"]
     assert sig["drc_violations"] == 0 and sig["lvs_mismatches"] == 0 and sig["tests"]["rv32i_gate"]["passed"]
+    sta = {s["stage"]: s for s in st["stages"]}["sta"]["metrics"]
+    assert sta["max_slew_violations"] == 0 and sta["max_cap_violations"] == 0
+    assert all(c["max_slew_violations"] == 0 and c["max_cap_violations"] == 0 for c in sta["corners"].values())
+    assert sig["tests"]["rv32i_sdf"]["passed"] and len(sig["tests"]["rv32i_sdf"]["corners"]) == 2
     capsys.readouterr()
     assert main(["trace", str(p), "--pdk", pdk]) == 0
     assert "0 failing, 0 unverified" in capsys.readouterr().out

@@ -10,8 +10,17 @@
 //
 // Memory: 64 KiB at 0. A write to TOHOST (0x1000_0000) ends a test: 1 is pass, 2n+1 is failed test case n.
 // The bench uses ports only, so the same file runs on the RTL and on the gate-level netlist (it relies on the
-// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7).
+// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7), +list=<file> (ISA test list in hexdir, default tests.txt), +directed=0 (skip the directed tests).
+//
+// 4. Before any other test, with the register file still as power-up left it (X in simulation: it has no reset),
+//    a program that reads registers it never wrote through the register fields an instruction does not use.
+//    Nothing on the bus or in the results may be X (x_start_test, README "Register file without reset").
 `timescale 1ns/1ps
+`include "icflow_check.vh"
+// The clock period comes from chip.yaml (icflow passes ICFLOW_CLOCK_PERIOD_NS); 10 ns when run by hand.
+`ifndef ICFLOW_CLOCK_PERIOD_NS
+`define ICFLOW_CLOCK_PERIOD_NS 10.0
+`endif
 module tb_rv32i_core;
     localparam [31:0] TOHOST    = 32'h1000_0000;
     localparam integer MEM_WORDS = 16384;
@@ -29,7 +38,7 @@ module tb_rv32i_core;
                     .mem_addr(mem_addr), .mem_wdata(mem_wdata), .mem_wstrb(mem_wstrb), .mem_rdata(mem_rdata),
                     .trap(trap));
 
-    always #5 clk = ~clk;
+    always #(`ICFLOW_CLOCK_PERIOD_NS / 2.0) clk = ~clk;
 
     // ------------------------------------------------------------------ memory and bus agent
     reg [31:0] mem [0:MEM_WORDS-1];
@@ -61,6 +70,7 @@ module tb_rv32i_core;
     reg [31:0] p_addr, p_wdata;
     reg [3:0]  p_wstrb;
     reg        started;                          // the core has been reset once
+    reg        x_control = 1'b0;                 // the x_start control program stores an X on purpose
     integer    errors;
     integer    bus_errors;
     reg        tohost_seen;
@@ -87,6 +97,9 @@ module tb_rv32i_core;
                 bus_error("mem_valid is not 0 or 1");
             end
             if (trap === 1'bx) bus_error("trap is X");
+            if (mem_valid === 1'b1 && ((^{mem_instr, mem_addr, mem_wstrb}) === 1'bx ||
+                                       (!x_control && mem_wstrb !== 4'b0000 && (^mem_wdata) === 1'bx)))
+                bus_error("X on mem_instr, mem_addr, mem_wstrb or the data of a write");
             if (stalled) begin
                 if (mem_valid !== 1'b1 || mem_instr !== p_instr || mem_addr !== p_addr || mem_wstrb !== p_wstrb ||
                     (p_wstrb != 4'b0000 && mem_wdata !== p_wdata))
@@ -391,6 +404,71 @@ module tb_rv32i_core;
         end
     endtask
 
+    // ------------------------------------------------------------------ register file that starts as X
+    // The register file has no reset, so right after power-up every register is X in simulation (the flip-flop models
+    // start at X). Software that follows the contract only reads registers it has written; the hardware must then never
+    // let the X of the registers it did not write reach the bus, trap or a result. An instruction reads rs1 and rs2
+    // from its own bits whether it uses them or not: lui, auipc and jal take them from the immediate, an OP-IMM from
+    // imm[4:0]. This program aims those unused fields at registers x20..x25, which stay unwritten.
+    reg x_ok;
+    reg [19:0] ximm;
+    task x_start_test;
+        begin
+            clear_mem; wp = 0;
+            ximm = (20 << 8) | (21 << 3);                                              // rs2 field = x20, rs1 field = x21
+            put(i_type(5, 5'd0, 3'b000, 5'd1, OP_IMM));                                // 0: x1 = 5
+            put(u_type(ximm, 5'd2, 7'b0110111));                                       // 1: lui x2
+            put(s_type(256, 5'd2, 5'd0, 3'b010));                                      // 2: sw x2, 0x100
+            ximm = (22 << 8) | (23 << 3) | 1;
+            put(u_type(ximm, 5'd3, 7'b0010111));                                       // 3: auipc x3 (at address 12)
+            put(s_type(260, 5'd3, 5'd0, 3'b010));                                      // 4: sw x3, 0x104
+            put(j_type(8, 5'd4));                                                      // 5: jal x4, +8: the rs2 field is x8, unwritten
+            put(32'h0000_0000);                                                        // 6: skipped
+            put(s_type(264, 5'd4, 5'd0, 3'b010));                                      // 7: sw x4, 0x108 (the link: 24)
+            put(i_type(32'd22, 5'd1, 3'b000, 5'd5, OP_IMM));                           // 8: addi x5, x1, 22 (rs2 field x22)
+            put(s_type(268, 5'd5, 5'd0, 3'b010));                                      // 9: sw x5, 0x10c
+            put(i_type(32'd23, 5'd1, 3'b111, 5'd6, OP_IMM));                           // 10: andi x6, x1, 23 (rs2 field x23)
+            put(s_type(272, 5'd6, 5'd0, 3'b010));                                      // 11: sw x6, 0x110
+            put(i_type(32'd24, 5'd1, 3'b100, 5'd7, OP_IMM));                           // 12: xori x7, x1, 24 (rs2 field x24)
+            put(s_type(276, 5'd7, 5'd0, 3'b010));                                      // 13: sw x7, 0x114
+            put(i_type(32'd25, 5'd1, 3'b010, 5'd8, OP_IMM));                           // 14: slti x8, x1, 25 (rs2 field x25)
+            put(s_type(280, 5'd8, 5'd0, 3'b010));                                      // 15: sw x8, 0x118
+            put(b_type(8, 5'd1, 5'd1, 3'b001));                                        // 16: bne x1, x1, +8: not taken
+            put(s_type(284, 5'd1, 5'd0, 3'b010));                                      // 17: sw x1, 0x11c
+            put_done;
+            bus_mode = 0;
+            do_reset;
+            run_program;
+            x_ok = 1;
+            if (run_end != 0 || tohost_val !== 32'd1) begin
+                x_ok = 0; $display("FAIL x_start: program did not finish (end %0d, trap %b)", run_end, trap);
+            end
+            // 0x40.. = words at 0x100..: lui, auipc, link, addi, andi, xori, slti, x1
+            if (mem[32'h40] !== ((20 << 8 | 21 << 3) << 12) || mem[32'h41] !== (12 + (((22 << 8) | (23 << 3) | 1) << 12)) ||
+                mem[32'h42] !== 32'd24 || mem[32'h43] !== 32'd27 || mem[32'h44] !== 32'd5 || mem[32'h45] !== 32'd29 ||
+                mem[32'h46] !== 32'd1 || mem[32'h47] !== 32'd5) x_ok = 0;
+            if (!x_ok) begin
+                errors = errors + 1;
+                $display("FAIL x_start: results %h %h %h %h %h %h %h %h", mem[32'h40], mem[32'h41], mem[32'h42], mem[32'h43],
+                         mem[32'h44], mem[32'h45], mem[32'h46], mem[32'h47]);
+            end
+            // Control: x10 was never written, so storing it must put X in memory. If it does not, the register file did not
+            // start as X and the test above proved nothing.
+            clear_mem; wp = 0;
+            put(s_type(256, 5'd10, 5'd0, 3'b010));
+            put_done;
+            x_control = 1;
+            do_reset;
+            run_program;
+            x_control = 0;
+            if (run_end != 0 || (^mem[32'h40]) !== 1'bx) begin
+                errors = errors + 1;
+                $display("FAIL x_start control: an unwritten register did not read as X (%h): the test is vacuous", mem[32'h40]);
+            end
+            $display("INFO x_start: register file started as X, results known, an unwritten register reads X; errors so far %0d", errors);
+        end
+    endtask
+
     // ------------------------------------------------------------------ reset behaviour
     task check_first_fetch(input [8*40-1:0] what, input integer m);
         begin
@@ -444,6 +522,9 @@ module tb_rv32i_core;
     // ------------------------------------------------------------------ ISA tests
     reg [8*256-1:0] hexdir;
     reg [8*64-1:0]  tname;
+    reg [8*320-1:0] listpath;
+    reg [8*64-1:0]  listname;                          // +list=<file in hexdir>: the ISA tests to run (default tests.txt)
+    integer         do_directed;                       // +directed=0 skips the directed tests
     integer fd, cnt, nmodes_run, modes;
     integer cyc0, instrs0, cyc_sum, instr_sum;
     integer m, ret, n_isa, n_pass;
@@ -489,20 +570,26 @@ module tb_rv32i_core;
     initial begin : main
         if (!$value$plusargs("hexdir=%s", hexdir)) hexdir = "fw/hex";
         if (!$value$plusargs("modes=%d", modes)) modes = 7;
+        if (!$value$plusargs("list=%s", listname)) listname = "tests.txt";
+        if (!$value$plusargs("directed=%d", do_directed)) do_directed = 1;
         n_isa = 0; n_pass = 0; cyc_sum = 0; instr_sum = 0;
-        fd = $fopen({hexdir, "/tests.txt"}, "r");
+        $sformat(listpath, "%0s/%0s", hexdir, listname);
+        fd = $fopen(listpath, "r");
         if (fd == 0) begin
-            $display("FAIL cannot open %0s/tests.txt", hexdir);
+            $display("FAIL cannot open %0s/%0s", hexdir, listname);
             $finish;
         end
         started = 0;
+        x_start_test;                                   // first: the register file still holds X
         for (m = 0; m < 3; m = m + 1) begin
             if ((modes >> m) & 1) begin
                 ret = $rewind(fd);
                 while ($fscanf(fd, "%s\n", tname) == 1) run_isa(tname, m);
                 $display("INFO ISA tests, bus mode %0s: %0d runs so far, %0d errors", mode_name(m), n_isa, errors);
-                directed(m);
-                $display("INFO directed tests, bus mode %0s: %0d errors in total", mode_name(m), errors);
+                if (do_directed != 0) begin
+                    directed(m);
+                    $display("INFO directed tests, bus mode %0s: %0d errors in total", mode_name(m), errors);
+                end
             end
         end
         $fclose(fd);

@@ -21,3 +21,9 @@ requirements:
   - {id: R7, priority: must, verification: simulation,
      text: "The routed gate-level netlist behaves like the RTL under the same testbench (ISA tests, wait states, directed tests)",
      acceptance: "the gate-level run of the testbench prints PASS"}
+  - {id: R8, priority: must, verification: limit,
+     text: "No max-slew and no max-capacitance violation in any analysed corner (slow, typical and fast, minimum, nominal and maximum wire RC)",
+     acceptance: "zero max-slew and zero max-capacitance violations in the static timing analysis of the routed design, in every corner"}
+  - {id: R9, priority: should, verification: simulation,
+     text: "A subset of the ISA tests (ALU, upper immediate, shift, compare, branch, jump, load, store; bus always ready) runs on the routed netlist with the delays extracted after routing (SDF), at the clock period of chip.yaml, in the slowest and in the fastest corner, with no setup, hold, width or period violation and no X on the bus",
+     acceptance: "the SDF run of the testbench prints PASS in both corners and prints no timing violation"}

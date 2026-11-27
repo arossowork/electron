@@ -12,8 +12,11 @@ die:
 tests:
   - {name: uart_tx_rtl, kind: sim, bench: tb/tb_uart_tx.v, level: rtl, verifies: [R1, R2, R3]}
   - {name: uart_tx_gate, kind: sim, bench: tb/tb_uart_tx.v, level: gate, verifies: [R6]}
+  - {name: uart_tx_sdf, kind: sim, bench: tb/tb_uart_tx.v, level: gate, timing: sdf, verifies: [R8]}
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R4]}
   - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R4]}
   - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R5]}
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
+  - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R7]}
+  - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R7]}
