@@ -52,6 +52,7 @@ class PdkInfo:
     cts_clk_buffers: tuple[str, ...] | None = None   # CTS_CLK_BUFFERS (below); None: the PDK's own list
     repair_with_profile: bool = True       # the repair settings below also apply when a profile brings its own libraries
     repair_margin_pct: int | None = None   # DESIGN_REPAIR_MAX_SLEW_PCT and _CAP_PCT (below); None: LibreLane's 20
+    default_fast_corner: str = ""          # the fastest corner of the PDK's own STA_CORNERS: hold is repaired there too; "": slow corner only
 
 
 # The PDK to default-library mapping is the one of the image's `sak-pdk` script
@@ -83,7 +84,10 @@ _EDGE_IFNONE = r"ifnone\s*(?://[^\n]*\n\s*)*\(\s*(?:posedge|negedge)[^;]*;"
 #   0.2 pF, 16 clkbuf_16 loads); at 100 um the clock tree had 5 buffers instead of 3 on the path and no clock net above 0.2.
 # - `repair_margin_pct`: DESIGN_REPAIR_MAX_SLEW_PCT / DESIGN_REPAIR_MAX_CAP_PCT, the share of the slew and capacitance
 #   limit the resizer keeps free (LibreLane's default is 20). sky130A, rv32i_core, with the settings above: 20 left one net
-#   at 0.879 ns (limit 0.75, 4 pins, `nor2b_1` driver) in max_ss_100C_1v60, 30 left none. gf180mcuD, rv32i_core at 50 ns:
+#   at 0.879 ns (limit 0.75, 4 pins, `nor2b_1` driver) in max_ss_100C_1v60, 30 left none. rv32i_pipe at 22 ns: 30 left 4 to 9
+#   nets, 50 left 6 (the slew budget at 50 is 0.246 ns = 2.3 x driver resistance x repeater capacitance of a single-size
+#   `a222oi_1`, so the resizer gives up on those nets: RSZ-0170), 40 left none; nets routed twice as long as globally
+#   routed (0.0626 pF extracted, 0.0251 pF estimated) remain a risk that no margin removes. gf180mcuD, rv32i_core at 50 ns:
 #   20 left no violation (setup slack +3.60 ns), 30 left one clock net above 0.2 pF and setup slack -3.58 ns; so it keeps
 #   the default. The values are the ones tried, not fitted optima, and the target is the stated limit, not a margin on it.
 # - `cts_clk_buffers` (gf180mcuD only): the PDK lists clkbuf_2, _4 and _8 and the tool picked clkbuf_8 as sink buffer
@@ -97,6 +101,12 @@ _EDGE_IFNONE = r"ifnone\s*(?://[^\n]*\n\s*)*\(\s*(?:posedge|negedge)[^;]*;"
 #   (called from `GateTableModel::gateDelay`). The PDK's own `LAYERS_RC` verbatim does not stop it, 1.2 times its
 #   capacitance does (tt_counter example). So icflow adds none of these settings there and the profile's flow runs as
 #   before; the slew and capacitance gates still look at every corner.
+# - `default_fast_corner` (sky130A only): `RSZ_CORNERS` also holds `min_ff`. With the slow corner alone the hold repair after
+#   the clock tree said "No hold violations" and rv32i_pipe kept 9 paths at -0.043 ns in `min_ff` (flop to flop, capture
+#   clock later than launch clock); with both corners: 72 endpoints, 69 hold buffers, hold +0.09 ns. The order of the
+#   corners in the resizer is a Tcl hash order that the config cannot set, and the slew repair with two corners is not
+#   the one of the slow corner alone: on gf180mcuD (`max_ss_125C_4v50`, `min_ff_n40C_5v50`) `uart_tx` kept 5 slew
+#   violations (4.06 ns against 3.0) that the slow corner alone repairs. So gf180mcuD keeps the slow corner only.
 _SKY130_MET2_RES = 8.928571e-04            # tech LEF, met2, kohm/um (DumpRCValues step, layer_values_after.rpt)
 _GF180_RES = {"Metal2": 3.85861e-04, "Metal3": 2.06673e-04, "Metal4": 1.68609e-04}   # the PDK's LAYERS_RC (config.tcl)
 PDKS: dict[str, PdkInfo] = {
@@ -105,7 +115,7 @@ PDKS: dict[str, PdkInfo] = {
         ("sky130_fd_sc_hd.v", "primitives.v"), ("FUNCTIONAL", "UNIT_DELAY="), "max_ss_100C_1v60",
         layers_rc={rc: {"met2": {"res": _SKY130_MET2_RES, "cap": cap}}
                    for rc, cap in (("nom_*", 1.88e-4), ("min_*", 1.67e-4), ("max_*", 2.08e-4))},
-        cts_buffer_distance_um=100.0, repair_margin_pct=30),
+        cts_buffer_distance_um=100.0, repair_margin_pct=40, default_fast_corner="min_ff_n40C_1v95"),
     "gf180mcuD": PdkInfo(
         "gf180mcuD", "gf180mcu_fd_sc_mcu7t5v0", "/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog",
         ("gf180mcu_fd_sc_mcu7t5v0.v", "primitives.v"), ("FUNCTIONAL",), "max_ss_125C_4v50",

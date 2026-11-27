@@ -619,7 +619,8 @@ def test_librelane_checkers_look_at_every_corner(example):
 def test_repair_config_repairs_in_the_slow_corner_with_extracted_wire_capacitance(example, pdk):
     info = settings.PDKS[pdk]
     cfg = librelane.make_config(checked(example, pdk=pdk).project)
-    assert cfg["RSZ_CORNERS"] == [info.default_slow_corner]
+    # slew/cap in the slow corner, hold in the fast one where the data table says it is safe (not on gf180mcuD)
+    assert cfg["RSZ_CORNERS"] == [info.default_slow_corner, *([info.default_fast_corner] if info.default_fast_corner else [])]
     assert cfg.get("DESIGN_REPAIR_MAX_SLEW_PCT") == cfg.get("DESIGN_REPAIR_MAX_CAP_PCT") == info.repair_margin_pct
     assert cfg["CTS_DISTANCE_BETWEEN_BUFFERS"] == info.cts_buffer_distance_um
     assert cfg.get("CTS_CLK_BUFFERS") == (list(info.cts_clk_buffers) if info.cts_clk_buffers else None)
@@ -638,6 +639,20 @@ def test_repair_corner_follows_the_corners_a_profile_sets(example):
     """Tiny Tapeout runs gf180mcuD at 3.3 V: the repair corner must be one of the corners the run has."""
     project = checked(example).project
     profile = {"STA_CORNERS": ["nom_tt_025C_3v30", "max_ss_125C_3v00", "min_ff_n40C_3v60"], "DEFAULT_CORNER": "nom_tt_025C_3v30"}
-    assert librelane.repair_config(project, profile)["RSZ_CORNERS"] == ["max_ss_125C_3v00"]
+    assert librelane.repair_config(project, profile)["RSZ_CORNERS"] == ["max_ss_125C_3v00", "min_ff_n40C_3v60"]   # sky130A project: the fast corner is the profile's
     # a PDK whose profile libraries OpenROAD cannot repair with (settings.PdkInfo.repair_with_profile): nothing is added
     assert settings.PDKS["sky130A"].repair_with_profile and not settings.PDKS["gf180mcuD"].repair_with_profile
+
+
+def test_sky130_repairs_hold_in_the_fastest_corner_and_gf180_in_the_slow_corner_only():
+    """Slew and capacitance fail in the slowest corner, hold in the fastest. gf180mcuD with both corners left slew violations
+    on uart_tx that the slow corner alone repairs."""
+    sky, gf = settings.PDKS["sky130A"], settings.PDKS["gf180mcuD"]
+    assert settings.fastest_corner([sky.default_fast_corner]) == sky.default_fast_corner == "min_ff_n40C_1v95"
+    assert gf.default_fast_corner == ""
+
+
+def test_repair_margin_stays_below_the_resizer_bail_out_of_weak_drivers():
+    """With 50 percent the slew budget (0.246 ns on sky130A) falls to 2.3 times driver resistance times repeater
+    capacitance and the resizer leaves nets of single-size cells (a222oi_1) unrepaired (RSZ-0170); 40 does not."""
+    assert settings.PDKS["sky130A"].repair_margin_pct == 40

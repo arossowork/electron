@@ -46,6 +46,8 @@ def repair_config(project: Project, profile_vars: dict | None = None) -> dict:
     cfg: dict = {
         "RSZ_CORNERS": [settings.slowest_corner(sta) if sta else info.default_slow_corner],
     }
+    if info.default_fast_corner:        # hold is worst in the fastest corner (the data table says where adding it is safe)
+        cfg["RSZ_CORNERS"].append(settings.fastest_corner(sta) if sta else info.default_fast_corner)
     if info.repair_margin_pct is not None:
         cfg["DESIGN_REPAIR_MAX_SLEW_PCT"] = cfg["DESIGN_REPAIR_MAX_CAP_PCT"] = info.repair_margin_pct
     if info.layers_rc:

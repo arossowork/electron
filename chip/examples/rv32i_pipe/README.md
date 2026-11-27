@@ -125,20 +125,31 @@ alone, so a seventh stage would not have shown its gain.
 
 ## Clock
 
-The clock is not a product decision yet. The period in `chip.yaml` is the measured closing point of this design, not a
-target, and carries no margin. Search method as in `rv32i_core`: at most five builds per PDK, whole flow PASS with
-non-negative setup and hold slack (worst over all corners). The tool flow repairs timing at the typical corner and
-signs off at the worst corner, so the slack of a build is not a smooth function of the period (see "What limits the clock").
+The clock is not a product decision yet. The period in `chip.yaml` is 32 ns, the point that passes the whole flow on both
+PDKs; it is not the shortest period of sky130A.
 
-| PDK | periods tried (ns), light copy up to sta | result |
-|---|---|---|
-| sky130A | 16.5, 20, 22.5, 25, 28 | 16.5 fail (-2.22), 20 fail (-1.69), 22.5 fail (-2.08), 25 fail (-1.89), 28 pass (+1.11); the build at 32 passes (+5.11) |
-| gf180mcuD | 47, 34, 30, 32 | 47 pass (+16.19), 34 pass (+3.19), 30 fail (-0.81), 32 pass (+1.19) |
+Flow version of the numbers below: `icflow` with `RSZ_CORNERS` = `max_ss` and `min_ff` (sky130A), repair margin 40 percent,
+measured wire capacitance, CTS buffer distance 100 um (`docs/chip-flow.md`, "Why max-slew and max-cap violations appeared").
+Builds up to `sta` on a copy with a reduced test list, `die.utilization: 0.5`.
 
-The shortest passing period is 28 ns on sky130A (25 failed, the search ended on the build limit, so it is a measured
-passing point, not a bracketed minimum) and 32 ns on gf180mcuD (30 failed, 6 % apart: the stop rule). `chip.yaml` has
-32 ns, which passes the whole flow on both PDKs. The sky130A build at 28 ns was run only up to `sta` (setup slack +1.11,
-hold +0.11); the full flow at 28 ns was not run.
+| PDK | period (ns) | setup slack (ns) | hold slack (ns) | max slew / max cap violations | `sta` |
+|---|---|---|---|---|---|
+| sky130A | 22 | +6.54 | +0.091 | 0 / 0 | pass |
+| sky130A | 17 | +1.54 | +0.091 | 0 / 0 | pass |
+| sky130A | 15.6 | +0.140 | +0.091 | 0 / 0 | pass |
+| sky130A | 15.5 | +0.040 | +0.091 | 0 / 0 | pass |
+| gf180mcuD | 15.5 | -6.58 | +0.071 | 10 / 0 | fail |
+
+The shortest passing period on sky130A is 15.5 ns (64.5 MHz). The layout is the same for all four periods (the placement
+does not use timing, and the setup repair found nothing to do), so the slack moves one to one with the period and the
+limit is 15.46 ns; 15.5 ns was not lowered further. At 15.5 ns the flow was run up to `sta` only: the gate-level tests and
+the sign-off stages (`signoff`, `gds`) were not run at this period. On gf180mcuD the period of 15.5 ns fails by 6.6 ns, so
+`chip.yaml` stays at 32 ns, the earlier measured point (30 ns failed by 0.81 ns with the older flow; 32 ns was not re-run
+with this flow version).
+
+Before the change of the flow settings, the sky130A search ended at 28 ns (older flow: repair in the typical corner,
+16.5 to 25 ns failed by about 2 ns). With the older repair and 22 ns, `sta` left hold -0.043 ns at `min_ff_n40C_1v95` and
+4 max-slew violations at `max_ss_100C_1v60`; the causes are in `docs/chip-flow.md`.
 
 ## Results
 
