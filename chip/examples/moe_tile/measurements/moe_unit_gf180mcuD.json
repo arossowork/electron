@@ -1,28 +1,28 @@
 {
- "clock_period_ns": 54.0,
+ "clock_period_ns": 62.0,
  "flip_flops": 582,
  "latches": 0,
- "note": "period search with --until sta (builds at 64,54,52), final full build at 54",
+ "note": "final RTL (resets of ws_q, cnt_q, j_q, gi_q, op_q, 9f260bb); full builds at 54, 58, 62 ns; earlier RTL without those resets closed at 54 (builds at 64, 54, 52)",
  "pdk": "gf180mcuD",
  "period_search": [
   {
-   "period_ns": 64.0,
-   "setup_slack_ns": 8.644
-  },
-  {
    "period_ns": 54.0,
-   "setup_slack_ns": 0.644
+   "setup_slack_ns": -2.752
   },
   {
-   "period_ns": 52.0,
-   "setup_slack_ns": -0.957
+   "period_ns": 58.0,
+   "setup_slack_ns": -0.1105
+  },
+  {
+   "period_ns": 62.0,
+   "setup_slack_ns": 3.0895322730185044
   }
  ],
  "project": "moe_unit",
  "requirements": {
-  "covered": 10,
+  "covered": 11,
   "failing": 0,
-  "total": 10,
+  "total": 11,
   "unverified": 0,
   "unverified_must": 0
  },
@@ -37,20 +37,20 @@
   },
   "gds": {
    "metrics": {
-    "gds_bytes": 9830404
+    "gds_bytes": 10255884
    },
    "status": "pass",
-   "wall_s": 4
+   "wall_s": 0
   },
   "pnr": {
    "metrics": {
-    "die_area_um2": 318196.0,
-    "instance_count": 19461,
+    "die_area_um2": 330453.0,
+    "instance_count": 20073,
     "route_drc_errors": 0,
-    "utilization": 0.601764
+    "utilization": 0.605296
    },
    "status": "pass",
-   "wall_s": 257
+   "wall_s": 157
   },
   "signoff": {
    "metrics": {
@@ -62,45 +62,45 @@
     "xor_differences": 0
    },
    "status": "pass",
-   "wall_s": 605
+   "wall_s": 397
   },
   "sim": {
    "metrics": {
     "tests_failed": 0,
-    "tests_run": 9
+    "tests_run": 16
    },
    "status": "pass",
-   "wall_s": 159
+   "wall_s": 223
   },
   "sta": {
    "metrics": {
-    "hold_slack_ns": 0.256349948524508,
-    "max_cap_violations": 10,
-    "max_slew_violations": 275,
-    "power_total_w": 0.07552188634872437,
-    "setup_slack_ns": 0.6435492321197744,
+    "hold_slack_ns": 0.2539506454781337,
+    "max_cap_violations": 22,
+    "max_slew_violations": 258,
+    "power_total_w": 0.04934301972389221,
+    "setup_slack_ns": 3.0895322730185044,
     "setup_tns_ns": 0.0
    },
    "status": "pass",
-   "wall_s": 49
+   "wall_s": 28
   },
   "synth": {
    "metrics": {
-    "area_um2": 146751.3152,
-    "cell_count": 6032
+    "area_um2": 152638.8416,
+    "cell_count": 6215
    },
    "status": "pass",
-   "wall_s": 22
+   "wall_s": 24
   }
  },
  "verdict_ok": true,
  "verdict_reasons": [],
  "worst_setup_path": {
   "corner": "max_ss_125C_4v50",
-  "end": "_10913_",
+  "end": "_11278_",
   "end_kind": "rising edge-triggered flip-flop clocked by clk",
   "hold_fix_delay_cells": 0,
-  "start": "vr_idx[0]",
+  "start": "vr_idx[3]",
   "start_kind": "input port clocked by clk"
  }
 }

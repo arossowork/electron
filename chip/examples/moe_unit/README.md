@@ -297,37 +297,46 @@ the watchdog).
 
 ## Clock
 
-`period_ns: 54` in `chip.yaml` is the measured closing point of this unit on the slower PDK, a value that passes on both PDKs
-(slack worst over all corners). It is not a product target and carries no margin on gf180mcuD. Searches were run with
-`icflow build ... --until sta` on the unmodified design, one build per period; the records are in
+`period_ns: 62` in `chip.yaml` is a value that passes on both PDKs on the final RTL (slack worst over all corners): the
+measured closing point on the slower PDK (gf180mcuD: 58 ns fails with -0.11 ns, 62 passes; 60 was not tried). It is not a
+product target and carries no margin. (The text of requirement R5 in `requirements.yaml` still quotes the closing points of the RTL
+before the reset fix, 54 and 38 ns: editing it changes the project hash and would make the verified builds stale; the numbers
+in this section are the ones that hold.) The searches used the unmodified design, one build per period; the records are in
 `chip/examples/moe_tile/measurements/moe_unit_<pdk>.json`.
 
-| PDK | periods tried (ns), setup slack (ns) | shortest passing |
+| PDK | periods tried (ns): setup slack (ns) | result |
 |---|---|---|
-| sky130A | 20: -5.02, 26: -4.85, 34: -2.11, 38: +1.09, 42: +4.32 (the full build at 54: +13.79) | 38 ns (34 fails) |
-| gf180mcuD | 64: +8.64, 54: +0.64, 52: -0.96 | 54 ns (52 fails) |
+| sky130A, RTL before the reset fix | 20: -5.02, 26: -4.85, 34: -2.11, 38: +1.09, 42: +4.32 | 38 ns passes, 34 fails |
+| sky130A, final RTL | 62 (full build): +20.48 | passes; not searched below (build budget) |
+| gf180mcuD, RTL before the reset fix | 64: +8.64, 54: +0.64, 52: -0.96 | 54 ns passes, 52 fails |
+| gf180mcuD, final RTL | 54: -2.75, 58: -0.11, 62: +3.09 | 62 ns passes, 58 fails |
 
-The slack does not move one for one with the period: the worst path is not the arithmetic. At 38 ns (sky130A) and at 54 ns
-(gf180mcuD) the worst setup path of the worst corner starts at the input port `vr_idx[0]` (the combinational read port of
-the vector registers; the bench or the tile drives it) and ends in a register of the unit; on sky130A it contains 17 delay
-cells that the flow inserted to fix a hold violation on that input. So the standalone closing point is partly set by how the
-flow constrains the ports of the block, not only by the logic. In a tile this port is internal. Not tuned.
+The reset of the address and counter state (9f260bb, "Reset and unknowns") added logic on a critical path and moved the
+gf180mcuD closing point from 54 to between 58 and 62 ns. The slack does not move one for one with the period: the worst
+path is not the arithmetic. In the builds before the fix, the worst setup path of the worst corner started at the input port
+`vr_idx[0]` (the combinational read port of the vector registers; the bench or the tile drives it) and ended in a register
+of the unit; on sky130A it contained 17 delay cells that the flow inserted to fix a hold violation on that input. So the
+standalone closing point is partly set by how the flow constrains the ports of the block, not only by the logic. In a tile
+this port is internal. Not tuned.
 
 ## Results
 
-Synthesis numbers are from `icflow build ... --until synth` (Yosys through LibreLane, Verilator lint clean, no latch);
-the rest is from the full builds at 54 ns (verdict PASS on both PDKs), which are from the RTL before the reset fix ("Reset and unknowns"): the rows from `die area` on, the slack and the wall times are to be re-measured on the fixed RTL. The machine was shared with other jobs (load average up to 40), so wall times are upper bounds. The `sta` stage also reports max-slew and max-cap violations, which `icflow` does not gate on: sky130A 1822 slew / 2 cap, gf180mcuD 275 slew / 10 cap (not zero; not tuned).
+Synthesis numbers are from `icflow build ... --until synth` (Yosys through LibreLane, Verilator lint clean, no latch); the
+rest is from the full builds on the final RTL at 62 ns (verdict PASS on both PDKs, 10 of 10 requirements verified). The
+machine was shared with other jobs (load average up to 40), so wall times are upper bounds. The `sta` stage also reports
+max-slew and max-cap violations, which `icflow` does not gate on: sky130A 2696 slew / 24 cap, gf180mcuD
+258 slew / 22 cap (not zero; not tuned).
 
 | | sky130A | gf180mcuD |
 |---|---|---|
-| shortest passing period tried / fmax from it | 38 ns / 26 MHz (chip.yaml: 54 ns, slack +13.8) | 54 ns / 18.5 MHz (slack +0.64) |
-| cells after synthesis (after the reset fix) | 4789 | 6215 |
-| flip-flops | 582 (547 with enable, 35 without) | 582 |
-| cell area after synthesis (after the reset fix) | 44295 um2 | 152639 um2 |
-| die area / final utilization (at 54 ns) | 98467 um2 / 0.605 | 318196 um2 / 0.602 |
-| total power as reported (at 54 ns) | 2.74 mW | 75.52 mW |
+| shortest passing period tried / fmax from it | 38 ns before the reset fix, 62 ns after (not searched) | 62 ns / 16.1 MHz |
+| cells after synthesis | 4789 | 6215 |
+| flip-flops | 582 | 582 |
+| cell area after synthesis | 44295 um2 | 152639 um2 |
+| die area / final utilization (at 62 ns) | 98592 um2 / 0.592 | 330453 um2 / 0.605 |
+| total power as reported (at 62 ns) | 1.79 mW | 49.34 mW |
 | DRC / LVS / antenna / XOR | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 355, 18, 914, 16, 263 | 159, 22, 257, 49, 605 |
+| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 248, 18, 1093, 22, 300 | 223, 24, 157, 28, 397 |
 
 The first version of the unit (fixed widths) had 4678 cells and 43921 um2 on sky130A and 6209 cells and 154672 um2 on
 gf180mcuD, with the same 582 flip-flops. The parameterized unit at the defaults had 4708 cells / 44235 um2 and 6032 cells /

@@ -6,7 +6,7 @@ pdk:
   name: sky130A
   cell_library: sky130_fd_sc_hd
 clocks:
-  - {port: clk, period_ns: 54}      # measured closing point on the slower PDK (gf180mcuD); sky130A closes at 38. Not a product target (README, "Clock")
+  - {port: clk, period_ns: 62}      # measured closing point on the slower PDK (gf180mcuD: 58 fails, 62 passes); not a product target (README, "Clock")
 die:
   utilization: 0.5
 tests:
