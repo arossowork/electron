@@ -347,7 +347,10 @@ module moe_ctrl (
         end
     end
 
-    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;
+    always @(posedge clk) begin                 // the output data register: a reset like the rest, out_data is a port
+        if (!rst_n) od_q <= 8'd0;
+        else        od_q <= (st_q == S_OUT) ? vr_data : 8'd0;
+    end
 
     assign tok_ready = (st_q == S_TOK);
     assign idle      = (st_q == S_INIT) | (st_q == S_TOK);

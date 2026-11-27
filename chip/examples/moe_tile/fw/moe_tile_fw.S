@@ -25,7 +25,6 @@
         # CMD word: op[2:0] a[5:3] d[8:6] n[12:9] sh[17:13] imm[27:18] prec[29:28] g[30]
         .equ C_W1,     (0 | (0 << 3) | (1 << 6) | (7 << 9) | (1 << 30))      # MATVEC a=0 d=1 R=8 G=2
         .equ C_W2,     (0 | (1 << 3) | (2 << 6) | (15 << 9))                 # MATVEC a=1 d=2 R=16 G=1
-        .equ C_INIT,   (4 | (3 << 3) | (3 << 6))                             # LUT sel 0 on register 3, element 0 only
         .equ C_LUT,    (4 | (1 << 3) | (1 << 6) | (7 << 9))                  # LUT sel 0 (SILU) a=1 d=1 len 8, in place
 
         .section .text.init
@@ -38,19 +37,6 @@ _start:
         li    s4, 0                     # empty index until the first CONFIG
         li    s5, C_W1
         li    s6, C_W2
-        # The unit's word-address counter (ws_q, the MATVEC address) has no reset: it is X after power-up. In RTL the
-        # first command loads it. In the synthesized netlist the next-state logic of its higher bits depends on the
-        # lower bits through the incrementer's carry and does not mask that carry while a command is taken, so with
-        # ws_q unknown the first MATVEC got an X base address in bits 2..9 (gate level on gf180mcuD, moe_unit.v is
-        # shared and not edited here). Ten commands (one more known bit each, in the worst case of a ripple, the counter
-        # has 10 bits) that load ws_q = 0 make it known: LUT on register 3, one element (its content is X and is
-        # overwritten by the first EMBED, nothing reads it before).
-        li    t3, C_INIT
-        li    t0, 10
-init_unit:
-        sw    t3, CMD(s0)               # waits while the unit is busy
-        addi  t0, t0, -1
-        bnez  t0, init_unit
 
 main:
         lw    t0, RX_HDR(s0)            # waits until a message is pending
