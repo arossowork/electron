@@ -268,13 +268,19 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
     pnr = Pnr()
     pd = ctx.mapping(raw.get("pnr"), "pnr", required=False)
     if pd is not None:
-        ctx.keys(pd, ("antenna_repair_iterations",), "pnr")
+        ctx.keys(pd, ("antenna_repair_iterations", "antenna_repair_margin_pct"), "pnr")
         it = ctx.number(pd, "antenna_repair_iterations", "pnr", positive=True)
         if it is not None and (it != int(it) or it > 20):
             ctx.error("bad-value", f"antenna_repair_iterations is a whole number from 1 to 20, got {it:g}",
                       "pnr.antenna_repair_iterations")
-        elif it is not None:
-            pnr = Pnr(antenna_repair_iterations=int(it))
+        mg = ctx.number(pd, "antenna_repair_margin_pct", "pnr")
+        if mg is not None and not 0 <= mg < 100:
+            ctx.error("bad-value", f"antenna_repair_margin_pct is a percentage in [0, 100), got {mg:g}",
+                      "pnr.antenna_repair_margin_pct")
+            mg = None
+        if it is not None and (it != int(it) or it > 20):
+            it = None
+        pnr = Pnr(int(it) if it is not None else None, mg)
 
     tests: list[SimTest] = []
     names: set[str] = set()

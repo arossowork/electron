@@ -57,6 +57,7 @@ def test_unknown_key_in_requirement(example):
     (lambda d: d.update(pnr={"antenna_repair_iterations": 2.5}), "bad-value"),
     (lambda d: d.update(pnr={"antenna_repair_iterations": 0}), "bad-value"),
     (lambda d: d.update(pnr={"antenna": 3}), "unknown-key"),
+    (lambda d: d.update(pnr={"antenna_repair_margin_pct": 100}), "bad-value"),
     (lambda d: d.update(pdk={"cell_library": "x"}), "missing-key"),
     (lambda d: d.update(target={"profile": "tinytapout"}), "unknown-profile"),
     (lambda d: d["tests"][0].update(bench="tb/none.v"), "missing-file"),

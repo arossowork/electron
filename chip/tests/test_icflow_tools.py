@@ -55,9 +55,10 @@ def test_make_config_antenna_repair_iterations(example):
     p = example()
     project, _ = check_project(p)
     assert "GRT_ANTENNA_REPAIR_ITERS" not in librelane.make_config(project)
-    edit_yaml(p / "chip.yaml", lambda d: d.update(pnr={"antenna_repair_iterations": 6}))
+    edit_yaml(p / "chip.yaml", lambda d: d.update(pnr={"antenna_repair_iterations": 6, "antenna_repair_margin_pct": 50}))
     project, _ = check_project(p)
-    assert librelane.make_config(project)["GRT_ANTENNA_REPAIR_ITERS"] == 6
+    cfg = librelane.make_config(project)
+    assert cfg["GRT_ANTENNA_REPAIR_ITERS"] == 6 and cfg["GRT_ANTENNA_REPAIR_MARGIN"] == 50
 
 
 def test_slice_command_lines(example):

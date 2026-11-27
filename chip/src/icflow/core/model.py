@@ -56,6 +56,7 @@ class Die:
 class Pnr:
     """Optional place and route tuning. An absent key leaves the LibreLane default."""
     antenna_repair_iterations: int | None = None     # GRT_ANTENNA_REPAIR_ITERS
+    antenna_repair_margin_pct: float | None = None   # GRT_ANTENNA_REPAIR_MARGIN
 
 
 @dataclass(frozen=True)
