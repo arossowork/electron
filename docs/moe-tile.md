@@ -290,7 +290,7 @@ Recorded from the RTL `chip/examples/moe_tile/rtl/` (top module `moe_tile`), the
 
 | name | dir, width | meaning |
 |---|---|---|
-| `clk`, `rst_n` | in | one clock; synchronous reset, active low: resets the core (restart at address 0), the unit (its busy flag and accumulator, not its address counter: see 6.4), the loader (`sm_cs_n` = 1), the engines and the event registers; the fast memory has no reset |
+| `clk`, `rst_n` | in | one clock; synchronous reset, active low: resets the core (restart at address 0), the unit (its control and address state, `moe_unit` commit 9f260bb), the loader (`sm_cs_n` = 1), the engines and the event registers; the fast memory has no reset |
 | `rx_d[7:0]`, `rx_v`, `rx_l` | in | link from the control die (8.1): byte, valid, last byte of the packet |
 | `rx_r` | out | ready: 0 while a received message has not been consumed (POP), else 1 |
 | `tx_d[7:0]`, `tx_v`, `tx_l` | out | link to the control die; held until the byte moved |
@@ -332,7 +332,7 @@ Main loop: read `RX_HDR` (waits for a message), `RX_B1`, `RX_B2`; compute `n = l
 - **CONFIG** (the payload byte is reserved and ignored): SM_GO of 4 words from `0x0FFC` into slot 0 (words 0 to 3, which CONFIG empties anyway); both tags -1, `mru` 0; SM_WAIT; four PEEK reads give `pc_0 .. pc_3`; `s4` is built from them with three additions (`P_1 = 1 << pc_0`, `P_2 = P_1 + (1 << pc_1)`, `P_3 = P_2 + (1 << pc_2)`); TX_GO 7 (ACK); POP. The index is read at every CONFIG and nothing is kept from the previous one.
 - **EMBED**: SM_GO of the 16 words at `0x1000 + 16 token` into vector register 3; SM_WAIT; TX_GO 6 (ROW); POP. The cache is not used. A tile whose image has no table reads zeros.
 
-At reset the firmware initializes its registers (`s4` = 0: no index yet) and then sends ten LUT commands to the unit (register 3, one element, `imm` = 0). Reason, found at gate level on gf180mcuD: the unit's MATVEC address counter has no reset; in the synthesized netlist its next-state logic does not mask the carry of the incrementer while a command loads it, so a counter that starts unknown stays unknown in bits 2 to 9 through the first MATVEC and the first RES comes back as X (in RTL the load of the command hides this). Ten commands (one bit more known per command in the worst case; the counter has 10 bits) make it known. This costs about 75 cycles after reset (the first CONFIG answers in 241 cycles instead of 167); a message that arrives meanwhile waits pending. The unit is shared and unchanged; resetting its address counter there would make the commands unnecessary.
+At reset the firmware initializes its registers (`s4` = 0: no index yet; about 100 cycles); a message that arrives meanwhile waits pending.
 
 Instructions executed per message (RV32I, counted with an interpreter of the committed hex, `fw/count_insns.py`: from the read of `RX_HDR` to the next one, the whole handling including POP; the same for every precision):
 
@@ -379,7 +379,7 @@ What decision A (precision per record) costs, against the measurement of the sam
 - The loader sends address bits 23 to 16 as 0 and cannot address images above 64 Ki words; a transaction is at most 511 words.
 - The index table is read at CONFIG only. An ACT or a PREFETCH before the first CONFIG finds an empty summary (every record taken as 2 bits at word 0): the control die sends CONFIG first. An index word above 2 (the reserved code 3) is not defined; the image of the demonstrator never has one.
 - The receive engine writes the payload into register 0 whatever the packet type (an ACT is the only one with more than 3 bytes) and does not check the length; a sender that violates the protocol of 8.2 is not handled.
-- State without a reset that a netlist simulation sees as X: the fast memory, the vector registers and the unwritten registers of the core are written before they are read; the unit's address counter is made known by the ten start-up commands (6.4). A gate-level run of 27000 cycles ends with X in exactly the registers of the core that the firmware never writes and in the 8 hidden-vector elements that no command reads.
+- State without a reset that a netlist simulation sees as X: the fast memory, the vector registers and the unwritten registers of the core are written before they are read, and the unit resets its control and address state (until that commit its MATVEC address counter had no reset and the first RES was X in the gf180mcuD netlist; see the README, "Gate level and unknowns"). A gate-level run of 27000 cycles ends with X only in the registers of the core that the firmware never writes and in the 8 hidden-vector elements that no command reads.
 - `trap` of the core is not brought out: a trapped core would show as a tile that does not answer. The firmware has no illegal instruction, no misaligned access and no `ecall`.
 - Verification of the tile and the numbers of the synthesis: `chip/examples/moe_tile/README.md`.
 
