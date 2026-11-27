@@ -9,11 +9,11 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Project,
+from .model import (METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, Clock, Die, Issue, Limit, Pdk, Pnr, Project,
                     Requirement, SimTest, Target)
 from .profiles import PROFILES
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "pnr", "target", "tests", "limits")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -265,6 +265,17 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         else:
             die = Die(u, wd, ht)
 
+    pnr = Pnr()
+    pd = ctx.mapping(raw.get("pnr"), "pnr", required=False)
+    if pd is not None:
+        ctx.keys(pd, ("antenna_repair_iterations",), "pnr")
+        it = ctx.number(pd, "antenna_repair_iterations", "pnr", positive=True)
+        if it is not None and (it != int(it) or it > 20):
+            ctx.error("bad-value", f"antenna_repair_iterations is a whole number from 1 to 20, got {it:g}",
+                      "pnr.antenna_repair_iterations")
+        elif it is not None:
+            pnr = Pnr(antenna_repair_iterations=int(it))
+
     tests: list[SimTest] = []
     names: set[str] = set()
     for i, t in enumerate(ctx.seq(raw.get("tests"), "tests")):
@@ -319,6 +330,6 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
     if any(i.severity == "error" for i in ctx.issues) and not (name and top and pname):
         return None, ctx.issues
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
-                      pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
+                      pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, pnr=pnr, target=target, tests=tuple(tests),
                       limits=tuple(limits), requirements=tuple(reqs), product=product)
     return project, ctx.issues

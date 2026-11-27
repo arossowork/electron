@@ -53,6 +53,12 @@ class Die:
 
 
 @dataclass(frozen=True)
+class Pnr:
+    """Optional place and route tuning. An absent key leaves the LibreLane default."""
+    antenna_repair_iterations: int | None = None     # GRT_ANTENNA_REPAIR_ITERS
+
+
+@dataclass(frozen=True)
 class Target:
     profile: str
     options: dict = field(default_factory=dict)   # profile specific keys, validated by the profile ("tiles")
@@ -118,6 +124,7 @@ class Project:
     extra_files: dict[str, tuple[str, ...]] = field(default_factory=dict)   # test name -> its `extra_sources` resolved
     bench_files: dict[str, str] = field(default_factory=dict)               # test name -> its bench, normalized
     include_files: tuple[str, ...] = ()     # files reached by `include from the sources, benches and extra sources
+    pnr: Pnr = field(default_factory=Pnr)
 
     @property
     def build_dir(self) -> Path:

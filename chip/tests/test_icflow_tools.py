@@ -51,6 +51,15 @@ def test_make_config_relative_and_absolute(example):
     assert librelane.config_text(project) == librelane.config_text(project)       # deterministic bytes
 
 
+def test_make_config_antenna_repair_iterations(example):
+    p = example()
+    project, _ = check_project(p)
+    assert "GRT_ANTENNA_REPAIR_ITERS" not in librelane.make_config(project)
+    edit_yaml(p / "chip.yaml", lambda d: d.update(pnr={"antenna_repair_iterations": 6}))
+    project, _ = check_project(p)
+    assert librelane.make_config(project)["GRT_ANTENNA_REPAIR_ITERS"] == 6
+
+
 def test_slice_command_lines(example):
     project, _ = check_project(example(), "gf180mcuD")
     by = {s.stage: s for s in settings.SLICES}

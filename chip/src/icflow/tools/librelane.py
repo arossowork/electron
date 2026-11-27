@@ -53,6 +53,8 @@ def make_config(project: Project) -> dict:
     elif die.width_um is not None:
         cfg["FP_SIZING"] = "absolute"
         cfg["DIE_AREA"] = [0, 0, die.width_um, die.height_um]
+    if project.pnr.antenna_repair_iterations is not None:
+        cfg["GRT_ANTENNA_REPAIR_ITERS"] = project.pnr.antenna_repair_iterations
     inc = paths.source_include_dirs(project)
     if inc:
         cfg["VERILOG_INCLUDE_DIRS"] = inc
