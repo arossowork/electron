@@ -20,8 +20,9 @@ sys.path.insert(0, str(HERE / "model"))
 
 # ---------------------------------------------------------------- inputs
 USER = {
-    # reference model, DeepSeek-V3 class (user's figures)
-    "params_total": 671e9, "params_active": 37e9, "layers": 61,
+    # reference model, DeepSeek-V4.1-Flash backbone, decode (third-party figures; Engram tables not included).
+    # Before 2026-11-27: DeepSeek-V3 class, 671e9 / 37e9 / 61.
+    "params_total": 552e9, "params_active": 16e9, "layers": 40,
     # HBM (user's starting figures): capacity GB, bandwidth TB/s, price USD per stack
     "hbm3e": {"gb": 36, "tbs": 1.18, "usd": (400, 450, 500)},
     "hbm4": {"gb": 36, "tbs": 2.05, "usd": (600, 600, 600)},

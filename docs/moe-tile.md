@@ -12,7 +12,7 @@ A mixture-of-experts (MoE) model has many feed-forward experts per layer; for ea
 - The fast memory holds the hot experts of the tile. It is managed as a cache of the slow memory.
 - One control die routes: router, dispatch of the activation to the tiles that own the picked experts, summation of the results, prefetch requests.
 - Weights are quantized to 2, 4 or 8 bits with one piece of hardware (bit-serial: one weight bit-plane per cycle, so cycles per weight are proportional to the bit width).
-- Real product target (decision of the product person, 2026-11-26): a local LLM for one user, on a large MoE model (reference: DeepSeek-V3 class, 671 billion parameters, about 37 billion read per token). **The constraint is cost: 3,500 USD total cost of the finished unit (cost, not selling price). The goal is the highest single-user token/s that fits in that cost.** 300 token/s is a reference point, not a target; multi-user throughput is not a goal. The fast memory tier is HBM (HBM3E or HBM4 stacks next to the tiles in the package), not LPDDR. SRAM only where strictly necessary: small data read on every token (router weights, normalization, lookup tables, hot embeddings); no SRAM level for expert weights. Flash is for capacity and start-up only, out of the per-token fast path.
+- Real product target (decision of the product person, 2026-11-26): a local LLM for one user, on a large MoE model (reference, user decision of 2026-11-27: the latest DeepSeek open-weight model, DeepSeek-V4.1-Flash, checkpoint -1017: a backbone of 552 billion parameters, 16 billion active per token in decode, plus 196 billion parameters of lookup tables ("Engram"); until 2026-11-26 the reference was a DeepSeek-V3 class model, 671 billion parameters, 37 billion read per token; figures and sources in 12.2). **The constraint is cost: 3,500 USD total cost of the finished unit (cost, not selling price). The goal is the highest single-user token/s that fits in that cost.** 300 token/s is a reference point, not a target; multi-user throughput is not a goal. The fast memory tier is HBM (HBM3E or HBM4 stacks next to the tiles in the package), not LPDDR. SRAM only where strictly necessary: small data read on every token (router weights, normalization, lookup tables, hot embeddings); no SRAM level for expert weights. Flash is for capacity and start-up only, out of the per-token fast path.
 - How the demonstrator maps to that product: the tile's fast-memory slots (flip-flops here) stand for the share of the HBM that belongs to that tile; the serial slow memory in the testbench stands for the capacity tier (flash). The cache and its policy, the packets, the formats and the operations are the demonstrator's contract and do not change with the target. What the demonstrator cannot say about the product is listed in section 12.
 
 Out of scope of the tiny model, stated plainly: attention (the compute unit has the operations for it, section 3, and tests them alone, but the tiny model has no attention layer and therefore no KV cache), a language-model head, training. Tokens of the tiny model are independent of each other.
@@ -740,10 +740,11 @@ Findings in the flow and the tools, none fixed here (the flow is not part of thi
 
 ## 12. Extrapolation (not a measurement)
 
-**Everything in this section except the rows tagged MEASURED is an extrapolation or an assumption.** The demonstrator is built in 130 nm (sky130A) and 180 nm (gf180mcuD) at clocks of 14 to 16 MHz, with an HBM-less, flash-less test bench for memory. A product needs a modern node, HBM and a package; no part of that was built or measured here. The tables are printed by `uv run python chip/examples/moe_tile/extrapolate.py` (arithmetic only; it decides nothing) and every input has a tag:
+**Everything in this section except the rows tagged MEASURED is an extrapolation or an assumption.** The demonstrator is built in 130 nm (sky130A) and 180 nm (gf180mcuD) at clocks of 14 to 16 MHz, with an HBM-less, flash-less test bench for memory. A product needs a modern node, HBM and a package; no part of that was built or measured here. The tables are printed by `uv run python chip/examples/moe_tile/extrapolate.py` (arithmetic only; it decides nothing) and every input has a tag. **The script's `USER` dictionary still holds the earlier reference (`params_total` 671e9, `params_active` 37e9, `layers` 61); the tables below were printed with `params_total = 552e9`, `params_active = 16e9`, `layers = 40` set over it (same code, same other inputs). Set the three values in the script to reproduce them.**
 
 - **MEASURED**: read from `chip/examples/moe_tile/measurements/*.json` (builds of this branch) or computed by the golden model's cache simulator in the run of the script.
-- **USER**: a figure given by the product person on 2026-11-26. Not verified here. Checked only for internal consistency: 18.5 GB per token at 4 bits is 37 G active parameters x 0.5 byte; 5.6 TB/s at 300 token/s is 18.5 GB x 300; the whole model is 671 G x 0.5 byte = 335 GB at 4 bits and 210 GB at 2.5 bits; they agree.
+- **USER**: a figure given by the product person on 2026-11-26. Not verified here. Checked only for internal consistency: for the reference model of 2026-11-27, 8.0 GB per token at 4 bits is 16 G active parameters x 0.5 byte; 2.4 TB/s at 300 token/s is 8.0 GB x 300; the backbone is 552 G x 0.5 byte = 276 GB at 4 bits and 172.5 GB at 2.5 bits; they agree. (The figures of the earlier reference, 671 G and 37 G, were checked the same way: 18.5 GB per token, 335 GB and 210 GB.)
+- **THIRD-PARTY**: a figure about the reference model read from the third-party pages listed under the table of 12.2 (Hugging Face model page, the arXiv paper, the vLLM and NVIDIA NeMo pages). The official model card was not opened for this note. Not verified.
 - **EST**: an estimate of the author of this note, with the source named. Not verified: the environment of this run has no access to price lists or data sheets, so the EST values come from the author's recollection of public figures and **must be checked before any decision**.
 
 ### 12.1 Product target and how the demonstrator maps to it
@@ -754,7 +755,10 @@ The goal (section 1): a local, single-user LLM, **the highest token/s that fits 
 
 | input | value | tag and source |
 |---|---|---|
-| reference model | 671 G parameters, 37 G active per token, 61 layers (DeepSeek-V3 class) | USER |
+| reference model | DeepSeek-V4.1-Flash (checkpoint -1017), MIT licence. Backbone 552 G parameters, MoE, 40 layers (20 causal encoder + 20 decoder), hidden dimension 5120, per MoE layer 384 routed experts + 1 shared expert, 6 routed experts per token. Active parameters per token: 16 G in decode, 8 G in prefill. Hugging Face lists 763 G parameters in total, which includes a 32-layer vision tower (about 15 G by difference: 763 - 552 - 196; not used for text and not counted here) | USER chose the model on 2026-11-27; the figures are THIRD-PARTY: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash , https://arxiv.org/html/2609.19969v1 , https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash , https://docs.nvidia.com/nemo/automodel/model-coverage/large-language-models/deepseek-ai/deepseek-v41-flash |
+| Engram | 196 G more parameters in two token-dependent N-gram lookup tables (layers 1 and 14), read sparsely by lookup; 183.1 GiB at FP8 (= 196.6 GB) | THIRD-PARTY (same pages) |
+| not known | the expert intermediate dimension; how many of the 16 G active parameters are the same on every token (attention, shared expert, router); the Engram table dimensions and the lookups per token; which weights the 8 G of prefill are | not in the sources read; **not assumed**, see 12.6 |
+| flash latency and rate of small reads (for Engram only) | about 80 us per 4 KiB random read at queue depth 1, about 1.0 M reads/s at high queue depth | EST (recollection of NVMe data sheets, not checked); the flash model of 12.4 has no latency |
 | HBM3E stack | 36 GB, 1.18 TB/s, 400 / 450 / 500 USD (low / mid / high) | USER |
 | HBM4 stack | 36 GB, 2.05 TB/s, 600 USD | USER |
 | package (interposer, assembly) | 500 / 800 / 1100 USD (the midpoint 800 is the author's choice) | USER (published figures are for datacenter-size packages; none found for a small one) |
@@ -770,20 +774,20 @@ The goal (section 1): a local, single-user LLM, **the highest token/s that fits 
 | lane utilization | 128 / 138 = 0.93 at 4 bits | MEASURED (an expert of 256 MAC takes 138 busy cycles; ideal 128) |
 | hit-rate curve of the capacity tier | LRU, no prefetch: the golden cache simulator on 4-record tiles with 1 to 4 slots, uniform and Zipf routing, 2000 tokens, seed 1, reused as the shape of the curve against the share of the model that is resident | MEASURED on the tiny model; see the limit in 12.5 |
 | per-expert precision mix | 4.5 bits per expert on average (2, 4, 8, 4 bits) | MEASURED allocation of the demonstrator (11.5); a model with a different mix has another average |
-| 2.5 bits on average | 210 GB for the whole model | USER (published per-expert allocations on a different model; a reference, not our measurement) |
+| 2.5 bits on average | 172.5 GB for the backbone (552 G x 2.5 / 8; the user's earlier figure of 210 GB was for 671 G) | USER (published per-expert allocations on a different model; a reference, not our measurement; whether it holds for this model is unknown) |
 
 ### 12.3 What the measured clock gives
 
-The same lane arithmetic at the clock the demonstrator closes at (no assumption on the node or on HBM) shows why the numbers below depend on a modern node. A lane does one MAC in `bits` cycles:
+The same lane arithmetic at the clock the demonstrator closes at (no assumption on the node or on HBM) shows why the numbers below depend on a modern node. A lane does one MAC in `bits` cycles. Lanes needed = active parameters x bits x token/s / (clock x utilization) = `16e9 x 4 x S / (16.1e6 x 0.9275)`, with S the token/s (the table is printed by `demo_lanes_table` with the 16 G active parameters of the new reference model):
 
 | PDK | clock MHz (unit P=8) | token/s target | bits | lanes needed | cell area at the measured node mm2 (P = 128 area per lane) |
 |---|---|---|---|---|---|
-| sky130A | 16.1 | 1 | 4 | 9892.9 | 23 |
-| sky130A | 16.1 | 300 | 4 | 2.97 M | 6921 |
-| gf180mcuD | 16.1 | 1 | 4 | 9892.9 | 73 |
-| gf180mcuD | 16.1 | 300 | 4 | 2.97 M | 22043 |
+| sky130A | 16.1 | 1 | 4 | 4278.0 | 10 |
+| sky130A | 16.1 | 300 | 4 | 1.28 M | 2993 |
+| gf180mcuD | 16.1 | 1 | 4 | 4278.0 | 32 |
+| gf180mcuD | 16.1 | 300 | 4 | 1.28 M | 9532 |
 
-At 16.1 MHz a single token per second at 4 bits needs about 9.9 thousand lanes (23 mm2 of sky130A cells, 73 mm2 on gf180mcuD, as measured at P = 128); 300 token/s needs 2.97 million lanes, 6,900 mm2 of 130 nm cells. So the speed of a 130 nm or 180 nm version of this design is far below the target, whatever the lane count one could afford. This is about the arithmetic only, not memory.
+At 16.1 MHz a single token per second at 4 bits needs about 4.3 thousand lanes (10 mm2 of sky130A cells, 32 mm2 on gf180mcuD, as measured at P = 128); 300 token/s needs 1.28 million lanes, about 3,000 mm2 of 130 nm cells. So the speed of a 130 nm or 180 nm version of this design is far below the target, whatever the lane count one could afford. This is about the arithmetic only, not memory. (With the old 37 G reference the same table needed 9.9 thousand lanes and 6,900 mm2: the 16 G active parameters of the new reference model cut the lanes per token/s by 2.3 times.)
 
 ### 12.4 Cost-constrained sizing: HBM3E x 3, 4, 5 and HBM4 x 2, 3
 
@@ -809,83 +813,164 @@ Hit rate against the share of records that fit (4 records per tile; LRU, no pref
 | 0.75 | 0.713 | 0.825 | 0.926 |
 | 1.00 | 0.998 | 0.998 | 0.998 |
 
-**4 bits for every expert, uniform routing** (model 336 GB, 18.5 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+**4 bits for every expert, uniform routing** (model 276 GB, 8.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
 
 | configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.32 | 0.24 | 153 | 1.0 | flash/hit rate | 24 k | 0.71 | 0.9243 / 0.9748 / 0.9924 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.43 | 0.36 | 204 | 1.2 | flash/hit rate | 33 k | 0.95 | 0.9243 / 0.9748 / 0.9924 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.54 | 0.48 | 255 | 1.5 | flash/hit rate | 41 k | 1.19 | 0.9243 / 0.9748 / 0.9924 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.21 | 0.14 | 177 | 0.9 | flash/hit rate | 28 k | 0.82 | 0.9243 / 0.9748 / 0.9924 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.32 | 0.24 | 266 | 1.0 | flash/hit rate | 42 k | 1.24 | 0.9243 / 0.9748 / 0.9924 | 3000 (2700 to 3300) |
+| HBM3E x3 | 108 | 3.54 | 0.39 | 0.32 | 354 | 2.6 | flash/hit rate | 24 k | 0.71 | 0.8250 / 0.9417 / 0.9825 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.52 | 0.46 | 472 | 3.3 | flash/hit rate | 33 k | 0.95 | 0.8250 / 0.9417 / 0.9825 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.65 | 0.61 | 590 | 4.4 | flash/hit rate | 41 k | 1.19 | 0.8250 / 0.9417 / 0.9825 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.26 | 0.17 | 410 | 2.1 | flash/hit rate | 28 k | 0.82 | 0.8250 / 0.9417 / 0.9825 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.39 | 0.32 | 615 | 2.6 | flash/hit rate | 42 k | 1.24 | 0.8250 / 0.9417 / 0.9825 | 3000 (2700 to 3300) |
 
-**4 bits for every expert, zipf 1 routing** (model 336 GB, 18.5 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
-
-| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.32 | 0.29 | 153 | 1.1 | flash/hit rate | 24 k | 0.71 | 0.9243 / 0.9748 / 0.9924 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.43 | 0.45 | 204 | 1.4 | flash/hit rate | 33 k | 0.95 | 0.9243 / 0.9748 / 0.9924 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.54 | 0.60 | 255 | 1.9 | flash/hit rate | 41 k | 1.19 | 0.9243 / 0.9748 / 0.9924 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.21 | 0.16 | 177 | 0.9 | flash/hit rate | 28 k | 0.82 | 0.9243 / 0.9748 / 0.9924 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.32 | 0.29 | 266 | 1.1 | flash/hit rate | 42 k | 1.24 | 0.9243 / 0.9748 / 0.9924 | 3000 (2700 to 3300) |
-
-**the measured mixed allocation (4.5 bits per expert on average), uniform routing** (model 377 GB, 20.8 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+**4 bits for every expert, zipf 1 routing** (model 276 GB, 8.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
 
 | configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.29 | 0.20 | 136 | 0.8 | flash/hit rate | 24 k | 0.71 | 0.9327 / 0.9776 / 0.9933 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.38 | 0.31 | 181 | 1.0 | flash/hit rate | 33 k | 0.95 | 0.9327 / 0.9776 / 0.9933 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.48 | 0.41 | 227 | 1.1 | flash/hit rate | 41 k | 1.19 | 0.9327 / 0.9776 / 0.9933 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.19 | 0.12 | 158 | 0.8 | flash/hit rate | 28 k | 0.82 | 0.9327 / 0.9776 / 0.9933 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.29 | 0.20 | 236 | 0.8 | flash/hit rate | 42 k | 1.24 | 0.9327 / 0.9776 / 0.9933 | 3000 (2700 to 3300) |
+| HBM3E x3 | 108 | 3.54 | 0.39 | 0.39 | 354 | 2.9 | flash/hit rate | 24 k | 0.71 | 0.8250 / 0.9417 / 0.9825 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.52 | 0.58 | 472 | 4.2 | flash/hit rate | 33 k | 0.95 | 0.8250 / 0.9417 / 0.9825 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.65 | 0.72 | 590 | 6.2 | flash/hit rate | 41 k | 1.19 | 0.8250 / 0.9417 / 0.9825 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.26 | 0.20 | 410 | 2.2 | flash/hit rate | 28 k | 0.82 | 0.8250 / 0.9417 / 0.9825 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.39 | 0.39 | 615 | 2.9 | flash/hit rate | 42 k | 1.24 | 0.8250 / 0.9417 / 0.9825 | 3000 (2700 to 3300) |
 
-**the measured mixed allocation (4.5 bits per expert on average), zipf 1 routing** (model 377 GB, 20.8 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
-
-| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.29 | 0.24 | 136 | 0.9 | flash/hit rate | 24 k | 0.71 | 0.9327 / 0.9776 / 0.9933 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.38 | 0.38 | 181 | 1.1 | flash/hit rate | 33 k | 0.95 | 0.9327 / 0.9776 / 0.9933 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.48 | 0.52 | 227 | 1.4 | flash/hit rate | 41 k | 1.19 | 0.9327 / 0.9776 / 0.9933 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.19 | 0.14 | 158 | 0.8 | flash/hit rate | 28 k | 0.82 | 0.9327 / 0.9776 / 0.9933 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.29 | 0.24 | 236 | 0.9 | flash/hit rate | 42 k | 1.24 | 0.9327 / 0.9776 / 0.9933 | 3000 (2700 to 3300) |
-
-**2.5 bits on average (the user's reference from published results, not our measurement), uniform routing** (model 210 GB, 11.6 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+**the measured mixed allocation (4.5 bits per expert on average), uniform routing** (model 310 GB, 9.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
 
 | configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.52 | 0.45 | 245 | 2.2 | flash/hit rate | 24 k | 0.71 | 0.8789 / 0.9596 / 0.9879 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.69 | 0.64 | 327 | 3.4 | flash/hit rate | 33 k | 0.95 | 0.8789 / 0.9596 / 0.9879 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.86 | 0.84 | 408 | 7.4 | flash/hit rate | 41 k | 1.19 | 0.8789 / 0.9596 / 0.9879 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.34 | 0.26 | 284 | 1.6 | flash/hit rate | 28 k | 0.82 | 0.8789 / 0.9596 / 0.9879 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.52 | 0.45 | 426 | 2.2 | flash/hit rate | 42 k | 1.24 | 0.8789 / 0.9596 / 0.9879 | 3000 (2700 to 3300) |
+| HBM3E x3 | 108 | 3.54 | 0.35 | 0.27 | 315 | 2.1 | flash/hit rate | 24 k | 0.71 | 0.8444 / 0.9481 / 0.9844 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.46 | 0.40 | 420 | 2.6 | flash/hit rate | 33 k | 0.95 | 0.8444 / 0.9481 / 0.9844 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.58 | 0.53 | 524 | 3.3 | flash/hit rate | 41 k | 1.19 | 0.8444 / 0.9481 / 0.9844 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.23 | 0.15 | 364 | 1.8 | flash/hit rate | 28 k | 0.82 | 0.8444 / 0.9481 / 0.9844 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.35 | 0.27 | 547 | 2.1 | flash/hit rate | 42 k | 1.24 | 0.8444 / 0.9481 / 0.9844 | 3000 (2700 to 3300) |
 
-**2.5 bits on average (the user's reference from published results, not our measurement), zipf 1 routing** (model 210 GB, 11.6 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+**the measured mixed allocation (4.5 bits per expert on average), zipf 1 routing** (model 310 GB, 9.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
 
 | configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| HBM3E x3 | 108 | 3.54 | 0.52 | 0.57 | 245 | 2.8 | flash/hit rate | 24 k | 0.71 | 0.8789 / 0.9596 / 0.9879 | 2550 (2100 to 3000) |
-| HBM3E x4 | 144 | 4.72 | 0.69 | 0.76 | 327 | 5.0 | flash/hit rate | 33 k | 0.95 | 0.8789 / 0.9596 / 0.9879 | 3000 (2500 to 3500) |
-| HBM3E x5 | 180 | 5.90 | 0.86 | 0.90 | 408 | 12.1 | flash/hit rate | 41 k | 1.19 | 0.8789 / 0.9596 / 0.9879 | 3450 (2900 to 4000) |
-| HBM4 x2 | 72 | 4.10 | 0.34 | 0.32 | 284 | 1.8 | flash/hit rate | 28 k | 0.82 | 0.8789 / 0.9596 / 0.9879 | 2400 (2100 to 2700) |
-| HBM4 x3 | 108 | 6.15 | 0.52 | 0.57 | 426 | 2.8 | flash/hit rate | 42 k | 1.24 | 0.8789 / 0.9596 / 0.9879 | 3000 (2700 to 3300) |
+| HBM3E x3 | 108 | 3.54 | 0.35 | 0.33 | 315 | 2.3 | flash/hit rate | 24 k | 0.71 | 0.8444 / 0.9481 / 0.9844 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.46 | 0.50 | 420 | 3.1 | flash/hit rate | 33 k | 0.95 | 0.8444 / 0.9481 / 0.9844 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.58 | 0.64 | 524 | 4.3 | flash/hit rate | 41 k | 1.19 | 0.8444 / 0.9481 / 0.9844 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.23 | 0.17 | 364 | 1.9 | flash/hit rate | 28 k | 0.82 | 0.8444 / 0.9481 / 0.9844 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.35 | 0.33 | 547 | 2.3 | flash/hit rate | 42 k | 1.24 | 0.8444 / 0.9481 / 0.9844 | 3000 (2700 to 3300) |
+
+**2.5 bits on average (the user's reference from published results, not our measurement), uniform routing** (model 172 GB, 5.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.63 | 0.58 | 566 | 6.6 | flash/hit rate | 24 k | 0.71 | 0.7200 / 0.9067 / 0.9720 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.83 | 0.81 | 755 | 14.7 | flash/hit rate | 33 k | 0.95 | 0.7200 / 0.9067 / 0.9720 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 1.00 | 1.00 | 944 | 944.0 | HBM bandwidth | 41 k | 1.19 | 0.7200 / 0.9067 / 0.9720 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.42 | 0.35 | 656 | 4.3 | flash/hit rate | 28 k | 0.82 | 0.7200 / 0.9067 / 0.9720 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.63 | 0.58 | 984 | 6.6 | flash/hit rate | 42 k | 1.24 | 0.7200 / 0.9067 / 0.9720 | 3000 (2700 to 3300) |
+
+**2.5 bits on average (the user's reference from published results, not our measurement), zipf 1 routing** (model 172 GB, 5.0 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.63 | 0.69 | 566 | 9.1 | flash/hit rate | 24 k | 0.71 | 0.7200 / 0.9067 / 0.9720 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.83 | 0.88 | 755 | 24.0 | flash/hit rate | 33 k | 0.95 | 0.7200 / 0.9067 / 0.9720 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 1.00 | 1.00 | 944 | 944.0 | HBM bandwidth | 41 k | 1.19 | 0.7200 / 0.9067 / 0.9720 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.42 | 0.43 | 656 | 4.9 | flash/hit rate | 28 k | 0.82 | 0.7200 / 0.9067 / 0.9720 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.63 | 0.69 | 984 | 9.1 | flash/hit rate | 42 k | 1.24 | 0.7200 / 0.9067 / 0.9720 | 3000 (2700 to 3300) |
+
+### 12.4.1 Model size, bytes per token, and whether the backbone fits
+
+Sizes of the backbone (552 G parameters) and bytes read per token (decode: 16 G active; prefill: 8 G active) at each bit width: `parameters x bits / 8`. Prefill bytes per token are what one token would read if it were processed alone; a prompt is processed in chunks, and a chunk reads the weights once for all of its tokens, so the real prefill traffic per token is lower (and the lanes, not the memory, limit it; see 12.4.3).
+
+| bits per weight | backbone GB (552 G x bits / 8) | decode GB per token (16 G x bits / 8) | prefill GB per token, unbatched (8 G x bits / 8) |
+|---|---|---|---|
+| 8 | 552 | 16.0 | 8.0 |
+| 4.5 (measured mix, 11.5) | 310.5 | 9.0 | 4.5 |
+| 4 | 276 | 8.0 | 4.0 |
+| 2.5 (user reference) | 172.5 | 5.0 | 2.5 |
+| 2 | 138 | 4.0 | 2.0 |
+
+Fit, speed and limit per configuration (cost from the cost model of the script: mid prices; the HBM columns count 1 GB = 1e9 bytes as the script does; KV cache, activations and the 15 G parameters of the vision tower (763 G - 552 G - 196 G, by difference; not needed for text) are **not** reserved in the capacity). Token/s is uniform routing / Zipf 1 routing where the backbone does not fit (flash tier at 14 GB/s, hit rate from the curve above); where it fits, one number: the HBM bandwidth ceiling (80 % of the bandwidth), set by `bytes per token / (0.8 x bandwidth)`. Example, HBM3E x 5 at 2.5 bits: `0.8 x 5.9 TB/s / 5.0 GB = 944 token/s`.
+
+| configuration | capacity GB | total cost USD (mid; low to high) | highest average bits that fit: capacity x 8 / 552 | 4 bits: 276 GB | 4.5 bits: 310.5 GB | 2.5 bits: 172.5 GB | 2 bits: 138 GB |
+|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 2550 (2100 to 3000) | 1.57 | no: 2.6 / 2.9 (flash) | no: 2.1 / 2.3 (flash) | no: 6.6 / 9.1 (flash) | no: 14.0 / 22.9 (flash) |
+| HBM3E x4 | 144 | 3000 (2500 to 3500) | 2.09 | no: 3.3 / 4.2 (flash) | no: 2.6 / 3.1 (flash) | no: 14.7 / 24.0 (flash) | **fits: 944 (HBM bandwidth)** |
+| HBM3E x5 | 180 | 3450 (2900 to 4000) | 2.61 | no: 4.4 / 6.2 (flash) | no: 3.3 / 4.3 (flash) | **fits: 944 (HBM bandwidth)** | **fits: 1180 (HBM bandwidth)** |
+| HBM4 x2 | 72 | 2400 (2100 to 2700) | 1.04 | no: 2.1 / 2.2 (flash) | no: 1.8 / 1.9 (flash) | no: 4.3 / 4.9 (flash) | no: 6.5 / 8.3 (flash) |
+| HBM4 x3 | 108 | 3000 (2700 to 3300) | 1.57 | no: 2.6 / 2.9 (flash) | no: 2.1 / 2.3 (flash) | no: 6.6 / 9.1 (flash) | no: 14.0 / 22.9 (flash) |
+
+The speed if every weight were in HBM (the "token/s if all weights were in HBM" column of the tables above, the same bandwidth ceiling): at 4 bits 354 / 472 / 590 / 410 / 615 token/s for HBM3E x3 / x4 / x5, HBM4 x2 / x3; at 2.5 bits 566 / 755 / 944 / 656 / 984; at 2 bits 708 / 944 / 1180 / 820 / 1230. The 2-bit column is not in the printed tables (the script run for it used the same code with `bits = 2.0`); 2 bits is the next width below the user's 2.5-bit reference, shown only to mark where HBM3E x4 starts to fit. **No quality or accuracy result at 2 or 2.5 bits exists for this model in this note; the 2.5-bit average is the user's reference from published results on another model.**
+
+### 12.4.2 Engram: an open risk, kept apart from the backbone
+
+Engram is 196 G more parameters in two token-dependent N-gram lookup tables (layers 1 and 14), read by lookup, not by matrix product (third-party sources, see 12.2). The sources give 183.1 GiB at FP8; 183.1 x 2^30 = 196.6 GB, which agrees with 196 G parameters x 1 byte. The table dimensions, the number of lookups per token and the bytes per lookup are **not known** to this note.
+
+Size at the precisions used (`196 G x bits / 8`; whether Engram tolerates fewer than 8 bits is unknown):
+
+| bits | 8 (FP8, as published) | 4.5 | 4 | 2.5 | 2 |
+|---|---|---|---|---|---|
+| Engram GB | 196 | 110.3 | 98 | 61.3 | 49 |
+
+**Placement 1, on flash.** The flash model of this section is a bandwidth (14 GB/s sequential, large chunks) and has **no latency term**: it was built for experts of hundreds of kilobytes. A lookup is a small random read, so a latency and a rate of small reads are needed. Both are new EST inputs of this subsection (recollection of NVMe data sheets, not checked, as for the other EST values): one 4 KiB random read takes about 80 us at queue depth 1, and a drive at high queue depth does about 1.0 M such reads per second (4.1 GB/s, below the 14 GB/s above). Model: the indices depend only on token ids, so the lookups of both tables are issued together at once; the layer-1 result is needed at once, so nothing hides the wait. `extra time per token = 80 us + L x p / 1.0e6 s` for L lookups per token and p pages per lookup (p = 1 below; a row of the hidden size 5120 at FP8 would be 5 KB, p = 2, which doubles the second term; the row size is unknown). If the second table must wait for the first, the 80 us is paid twice. The baseline is the best case of 12.5, HBM3E x 5 at 2.5 bits with the whole backbone in HBM, 944 token/s, 1.059 ms per token:
+
+| lookups per token L (unknown) | extra ms per token | token/s (one wait) | token/s (two waits) | change against 944 |
+|---|---|---|---|---|
+| 16 | 0.096 | 866 | 810 | -8 % |
+| 64 | 0.144 | 831 | 779 | -12 % |
+| 256 | 0.336 | 717 | 678 | -24 % |
+| 1024 | 1.104 | 462 | 446 | -51 % |
+| 4096 | 4.176 | 191 | 188 | -80 % |
+
+So with Engram on flash, the speed is `1 / (1.059 ms + 0.080 ms + L x p / 1.0e6)`: it is set by L, which is unknown. A few tens of lookups cost about 10 %; thousands make flash the limit. If the backbone does not fit in HBM, the same drive also serves the expert misses and the two loads add. A second drive or a faster random-read tier is not priced.
+
+**Placement 2, in HBM.** Stacks needed = ceil((backbone + Engram) / 36 GB), at the same bit width for both; HBM3E at 450 USD (mid), the 800 USD package and 400 USD other cost unchanged (a package for more than 5 stacks will cost more than the user's range; not modeled, so the totals are a floor). Bandwidth ceiling = `n x 1.18 TB/s x 0.8 / (16 G x bits / 8)`, without the Engram reads (unknown):
+
+| bits (both) | backbone GB | Engram GB | total GB | stacks (backbone alone) | stacks (both) | extra stacks | total cost USD at mid (HBM3E) | ceiling token/s |
+|---|---|---|---|---|---|---|---|---|
+| 4.5 | 310.5 | 110.3 | 420.8 | 9 | 12 | 3 | 6600 | 1259 |
+| 4 | 276 | 98 | 374 | 8 | 11 | 3 | 6150 | 1298 |
+| 2.5 | 172.5 | 61.3 | 233.8 | 5 | 7 | 2 | 4350 | 1322 |
+| 2 | 138 | 49 | 187 | 4 | 6 | 2 | 3900 | 1416 |
+
+Other combinations: backbone at 2.5 bits and Engram at 8 bits: 172.5 + 196 = 368.5 GB, 11 stacks, 6,150 USD. Largest uniform width at which backbone and Engram together fit in 5 stacks (180 GB): `180 x 8 / (552 + 196) = 1.93 bits`; in 4 stacks 1.54 bits; in 6 stacks (216 GB) 2.31 bits. **No placement of Engram in HBM is inside 3,500 USD at the mid price.** Only 2 bits for both, 6 stacks, at the lowest prices (400 USD per stack, 500 USD package) gives `6 x 400 + 500 + 400 = 3,300 USD`; 7 stacks at the lowest prices is 3,700 USD. So under the budget Engram goes to flash, and its cost in token/s is the table above.
+
+**Open risk.** The Engram lookup count and row size are the largest unknown of this reference model for a flash-based product. They need the official model card (not opened for this note) or a measurement on the checkpoint.
+
+### 12.4.3 Compute: where the lanes limit and where the memory does
+
+Lanes needed = `16 G x bits x S / (f x 0.9275)` at f = 1.0 GHz, silicon = lanes x 2332 um2 / 0.62 / 129 (the script's chain: area per lane of the P = 128 unit, die overhead, node density gain).
+
+- **Lanes that keep up with the HBM do not change with the model.** The HBM sets `S = 0.8 x bandwidth / bytes per token`, and `bytes per token` is proportional to the active parameters, so active parameters cancel: 24 k, 33 k and 41 k lanes for HBM3E x 3, 4, 5 and 28 k and 42 k for HBM4 x 2, 3, 0.71 to 1.24 mm2, the same as the 37 G reference (these columns of the tables did not move). What changed is the token/s those lanes deliver: 2.3 times higher (37 / 16).
+- **Lanes for a given decode speed:**
+
+| token/s | 4 bits: lanes | 4 bits: silicon mm2 | 2.5 bits: lanes | 2.5 bits: silicon mm2 |
+|---|---|---|---|---|
+| 10 | 690 | 0.02 | 431 | 0.013 |
+| 30 | 2070 | 0.06 | 1294 | 0.038 |
+| 100 | 6900 | 0.20 | 4312 | 0.126 |
+| 300 | 20700 | 0.60 | 12938 | 0.377 |
+
+  (Example: 300 token/s at 2.5 bits: `16e9 x 2.5 x 300 / (1.0e9 x 0.9275) = 12,938 lanes`.) At 1 GHz and the assumed node, 300 token/s of decode needs less than 1 mm2 of lanes; the memory limits first, as in the earlier reference.
+- **Prefill (8 G active).** With the 41 k lanes sized for HBM3E x 5, compute-limited prompt ingestion is `41 k x 1.0e9 x 0.9275 / (bits x 8e9)` = 1,180 token/s at 4 bits and 1,888 token/s at 2.5 bits, if the weights of a chunk are reused for all its tokens (so that HBM bandwidth is not the limit) and the lane utilization stays at the 0.9275 measured for a single vector (not measured for a batch). Unbatched, the HBM limit is the same number by construction (4 GB per token at 4 bits: `0.8 x 5.9 TB/s / 4 GB = 1,180`). More prefill speed is a matter of more lanes (about 34.5 k lanes per 1,000 token/s at 4 bits, about 1.0 mm2), not of memory. Whether prefill and decode use the same lanes, and what the 8 G prefill parameters are, is not in the sources.
+- **Which limits first.** With the whole backbone in HBM: the HBM bandwidth, by the choice of the lane count. With the backbone partly on flash: the flash bandwidth, long before the lanes (2.6 to 24 token/s needs under 2 k lanes).
 
 ### 12.5 Result: what gives the most token/s under 3,500 USD, and what limits it
 
-Read from the tables above (mid prices, 80 % of the bandwidth, flash at 14 GB/s):
+Read from the tables above (reference model DeepSeek-V4.1-Flash, backbone 552 G parameters, 16 G active per token in decode; mid prices, 80 % of the bandwidth, flash at 14 GB/s; Engram not included, see 12.4.2):
 
-- **Affordable configurations.** HBM3E x 3, 4, 5 cost 2,550, 3,000 and 3,450 USD; HBM4 x 2 and x 3 cost 2,400 and 3,000 USD. All five are under 3,500 USD at the mid price. The range of each (low prices and low package, to high prices and high package) is 2,100 to 4,000 USD: **HBM3E x 5 is over budget at the high end (4,000 USD) and HBM4 x 3 reaches 3,300 USD at most**. The logic silicon is not what costs: the lanes that keep up with the HBM need 0.7 to 1.2 mm2 at the assumed node (about 0.4 USD).
-- **The most token/s under the budget is HBM3E x 5 (3,450 USD at the mid price).** It has the largest capacity (180 GB, 54 % of the 4-bit model, 86 % of the 2.5-bit model) and a bandwidth ceiling of 255 token/s at 4 bits. With the capacity tier behind it, **the speed it reaches is 1.5 to 1.9 token/s at 4 bits (uniform and Zipf 1 routing), 1.1 to 1.4 at the 4.5-bit mix, 7.4 to 12.1 at 2.5 bits.** The same ranking holds for the other four configurations (HBM3E x 4: 1.2 to 1.4, 1.0 to 1.1, 3.4 to 5.0 token/s; HBM4 x 3 about 1 token/s at 4 bits and 2.2 to 2.8 at 2.5 bits). HBM4 has the higher bandwidth ceiling per stack (426 token/s at 2.5 bits for three stacks) but fewer gigabytes per USD (0.06 against 0.08 GB per USD at the mid prices), and capacity decides.
-- **What limits the speed: the capacity tier, that is the hit rate, not the HBM bandwidth and not the compute area.** If every weight were in HBM the five configurations would run at 153 to 266 token/s at 4 bits (bandwidth bound) and 245 to 426 at 2.5 bits. The models do not fit: 335 GB at 4 bits against 72 to 180 GB of HBM. Each token needs 18.5 GB of weights at 4 bits; the part that misses the HBM (46 to 86 % with the measured hit rates) comes at 14 GB/s, which is about 1.3 s per full 18.5 GB. Time per token in the flash-limited regime is `(1 - hit) x 18.5 GB / 14 GB/s`, so the speed is proportional to the flash bandwidth and to `1 / (1 - hit)`. With a flash tier of four such drives (56 GB/s, not priced) the rates in the last row of the 2.5-bit table would be four times higher (HBM3E x 5: 48 token/s at 2.5 bits, Zipf 1); the cost of the extra drives and lanes on the board is not in the 400 USD of the user.
-- **The hit rate the capacity tier needs** (column of the tables, independent of the cache): 10 token/s needs a hit rate of 0.92 at 4 bits (0.93 at the 4.5-bit mix, 0.88 at 2.5 bits), 30 token/s needs 0.97 (0.96 at 2.5 bits), 100 token/s needs 0.992 (0.988 at 2.5 bits). The hit rate of the measured curve at the largest affordable resident share is 0.45 to 0.60 at 4 bits (HBM3E x 5, uniform and Zipf 1) and 0.84 to 0.90 at 2.5 bits. **To reach 100 token/s with 180 GB of HBM, 99 % of the expert reads would have to hit the HBM although only 54 % (4 bits) or 86 % (2.5 bits) of the weights are in it**: that requires a routing so skewed (or a model so predictable, or a predictor of the next experts so good) that it is far beyond anything measured here. At the 2.5-bit allocation and 180 GB, the model almost fits (86 %), which is why that case has the best rates; a model whose size at its precision is below the HBM capacity (360 G parameters at 4 bits, 576 G at 2.5 bits in 180 GB, before the cache for activations and the attention state) would run at the bandwidth ceiling.
-- **The reference point of 300 token/s** is out of reach inside 3,500 USD with this model: at 4 bits no configuration reaches 300 token/s even if all weights were in HBM (maximum 266, HBM4 x 3, 3,000 USD); at 2.5 bits the bandwidth ceiling (408 and 426 token/s for HBM3E x 5 and HBM4 x 3) is above 300, but the capacity tier limits the speed to 12 token/s at best.
+- **Affordable configurations.** The costs do not depend on the model: HBM3E x 3, 4, 5 cost 2,550, 3,000 and 3,450 USD; HBM4 x 2 and x 3 cost 2,400 and 3,000 USD. All five are under 3,500 USD at the mid price. The range of each is 2,100 to 4,000 USD: **HBM3E x 5 is over budget at the high end (4,000 USD) and HBM4 x 3 reaches 3,300 USD at most**. The logic silicon is not what costs: 0.7 to 1.2 mm2 (about 0.4 USD).
+- **The most token/s under the budget is HBM3E x 5 (3,450 USD at the mid price), and the backbone fits in it at 2.5 bits.** 552 G x 2.5 / 8 = 172.5 GB in 180 GB: all weights of the backbone in HBM, no flash on the token path, **944 token/s** (`0.8 x 5.9 TB/s / 5.0 GB`), limited by the HBM bandwidth. Highest average width that fits in the five configurations: 1.57 bits (HBM3E x 3, HBM4 x 3), 2.09 (HBM3E x 4), 2.61 (HBM3E x 5), 1.04 (HBM4 x 2). The fit leaves 7.5 GB for KV cache and activations (not modeled: the fit is real only if they fit there; 2 bits would leave 42 GB). HBM3E x 4 (3,000 USD) fits the backbone at 2 bits (138 GB in 144 GB) and reaches 944 token/s as well, 450 USD cheaper, with 6 GB left.
+- **At the user's precisions that do not fit, the speed falls off a cliff.** HBM3E x 5 at 4 bits (276 GB; 65 % in HBM): 4.4 token/s (uniform) to 6.2 (Zipf 1); at the measured 4.5-bit mix: 3.3 to 4.3. HBM3E x 4 at 2.5 bits (83.5 % in HBM): 14.7 to 24.0. A step of 7.5 GB of weights (172.5 GB against 180 GB) separates 24 token/s from 944. The relation is the one of the earlier reference: time per token in the flash-limited regime is `(1 - hit) x 8.0 GB / 14 GB/s` at 4 bits, so the speed is proportional to the flash bandwidth and to `1 / (1 - hit)`.
+- **What limits the speed.** Where the backbone fits: the HBM bandwidth (not the capacity tier, not the compute area: 41 k lanes, 1.19 mm2). Where it does not fit: the capacity tier, that is the hit rate and the 14 GB/s. With Engram on flash, a third limit appears: the lookups, 8 to 80 % of the speed for 16 to 4,096 lookups per token (12.4.2); L is unknown.
+- **The hit rate the capacity tier needs** (only where the backbone does not fit): 10 token/s needs 0.825 at 4 bits (0.844 at the 4.5-bit mix, 0.720 at 2.5 bits), 30 token/s needs 0.942 (0.907 at 2.5 bits), 100 token/s needs 0.9825 (0.972 at 2.5 bits). The measured curve gives 0.61 to 0.72 at 4 bits for HBM3E x 5 (share 0.65). Reaching 100 token/s at 4 bits with 180 GB needs 98 % of the expert reads to hit although 65 % of the weights are there: out of reach of anything measured here. A model whose size is below the HBM capacity runs at the bandwidth ceiling: in 180 GB, 360 G parameters at 4 bits, 576 G at 2.5 bits; the 552 G backbone is just under the second.
+- **The reference point of 300 token/s** is reached inside 3,500 USD when the backbone fits: HBM3E x 5 at 2.5 bits (944 token/s) and HBM3E x 4 at 2 bits (944 token/s) are above it, with 12.9 k lanes (0.38 mm2) needed at 2.5 bits. At 4 bits all five configurations have a bandwidth ceiling of 354 to 615 token/s, but none fits, and the flash limits them to 2 to 6 token/s. Engram on flash lowers the figure by 8 % (16 lookups) to 24 % (256 lookups) (12.4.2).
+- **The earlier reference, recorded.** Until 2026-11-26 the section used a DeepSeek-V3 class model, 671 G parameters and 37 G read per token (335 GB at 4 bits, 210 GB at 2.5 bits, 18.5 and 11.6 GB per token). It did not fit in any configuration, and the best case, HBM3E x 5 at 2.5 bits, reached 7.4 to 12.1 token/s (1.5 to 1.9 at 4 bits); the bandwidth ceiling was 255 token/s at 4 bits and 408 at 2.5 bits. The product person changed the reference on 2026-11-27 to the latest DeepSeek open-weight model, DeepSeek-V4.1-Flash. The backbone is 18 % smaller (552 against 671 G) and the active part is 2.3 times smaller (16 against 37 G), so the same hardware now fits the model at 2.5 bits and runs about 80 times faster than the old best case (944 against 12.1 token/s); Engram, a new 196 G item, takes part of that back.
 
 ### 12.6 The assumptions that move the answer most
 
-1. **The capacity tier** (14 GB/s, one drive, and the hit rate that the real model has on the real routing). The speed is proportional to the flash bandwidth in the limiting regime, and the hit rate enters as `1 / (1 - hit)`. This is the largest lever and the most uncertain input: the hit rate curve here comes from a tiny model whose routing depends only on the token id, with 4 records per tile (see "Limits" below).
-2. **HBM at the price a small customer pays.** The user's range is 400 to 500 USD per HBM3E stack and about 600 USD per HBM4 stack; HBM at contract price for a small customer is **not confirmed** (the large buyers' prices are not offered to a small one, and the supply may not be offered at all). Each 100 USD per stack moves the HBM3E x 5 total by 500 USD, which changes the ranking at the budget line.
-3. **The package.** 500 to 1,100 USD in the user's range, 600 USD of spread, more than the whole logic silicon. Published figures are for datacenter-size packages; none was found for a small package. The silicon for the HBM controller and PHY, the interposer and the power delivery are not modeled here; the user's package and 400 USD lines are assumed to cover them. Power and cooling of five HBM stacks are not estimated here.
-4. **The process node and the clock of the logic.** The logic area at 1 GHz and 129 x the density of sky130A is 0.7 to 1.2 mm2 for the bandwidth of the stacks. Even 100 times that area (120 mm2) would cost about 40 USD at the assumed silicon price, so the logic area is not what limits the cost for any plausible node or clock (the lane count is proportional to `1 / f`: a clock ten times lower needs ten times more lanes). What is not known is whether a lane array of this size streams from HBM at the stack's interface: that is a data-path and layout problem (the width of the HBM interface is 1024 bits per stack), not an area problem, and it was not studied.
-5. **The precision mix.** 2.5 bits on average (user, from published results on another model) gives 7.4 to 12.1 token/s with HBM3E x 5; our measured mix of 4.5 bits gives 1.1 to 1.4. The model size at the chosen precision decides how much of it fits.
+1. **Whether the backbone fits, and the bit width that decides it.** The speed is 944 token/s with HBM3E x 5 at 2.5 bits and 4 to 6 at 4 bits. 2.5 bits on average is the user's reference from published results on another model; nothing here shows that this model keeps its quality at 2.5 bits or at 2 bits. The 7.5 GB left for the KV cache and activations is not checked; a long context or a larger KV cache can move the model out of HBM and into the cliff of 12.5. The sizes of the active parts that every token reads (attention, shared expert, router; not in the sources) are not pinned in the script's model, which treats all 16 G as subject to a miss; if they are pinned in HBM, the hit rates for the non-fitting cases are better than the tables.
+2. **Engram.** 196 G parameters, unknown lookups per token, unknown row size. On flash it costs 8 to 80 % of the speed for 16 to 4,096 lookups per token (assuming 80 us per lookup and 1.0 M reads/s, both EST); in HBM it needs 2 to 3 more stacks (900 to 1,350 USD) and puts every configuration over the budget at the mid price (4,350 USD at best at 2.5 bits). Whether Engram can be quantized below FP8 is unknown.
+3. **The third-party figures for the model.** The numbers of 12.2 for the model (552 G, 16 G and 8 G active, 40 layers, 384 + 1 experts, 6 per token, 196 G Engram) come from the pages listed there; the official card was not opened. The split of the 16 G, the expert size and the Engram dimensions are missing. A different active figure moves the speed in inverse proportion.
+4. **The capacity tier** (14 GB/s, one drive, and the hit rate). It decides the speed only when the backbone does not fit, but then it decides alone: proportional to the flash bandwidth, and `1 / (1 - hit)`. The hit-rate curve comes from a tiny model whose routing depends only on the token id, with 4 records per tile and 2 of 8 experts read per layer and token (25 %); the new model reads 6 of 384 routed experts per layer (1.6 %), a much sparser pattern (see 12.7).
+5. **HBM at the price a small customer pays.** The user's range is 400 to 500 USD per HBM3E stack and about 600 USD per HBM4 stack; HBM at contract price for a small customer is **not confirmed**. Each 100 USD per stack moves the HBM3E x 5 total by 500 USD; at 4,000 USD (high end) the best case is out of budget, and HBM3E x 4 at 2 bits (3,000 USD mid, 3,500 USD at the high end) is the fallback.
+6. **The package.** 500 to 1,100 USD in the user's range, 600 USD of spread, more than the whole logic silicon. For the Engram-in-HBM case with 6 to 12 stacks the package will exceed the range. Power and cooling of five HBM stacks are not estimated here.
+7. **The process node and the clock of the logic.** The logic area at 1 GHz and 129 x the density of sky130A is 0.7 to 1.2 mm2 for the bandwidth of the stacks, and 0.4 mm2 for 300 token/s at 2.5 bits. Even 100 times that area would cost about 40 USD, so the logic area does not limit the cost for any plausible node or clock (the lane count is proportional to `1 / f`). What is not known is whether a lane array of this size streams from HBM at the stack's interface (1024 bits per stack): a data-path and layout problem, not studied.
 
 ### 12.7 Limits: what cannot be concluded from the 130 nm and 180 nm measurements
 
