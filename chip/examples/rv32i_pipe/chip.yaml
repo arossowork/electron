@@ -1,0 +1,45 @@
+name: rv32i_pipe
+description: Pipelined RV32I core (base integer ISA, no M, C, CSR or interrupts) with separate instruction and data buses for synchronous memories, designed for clock frequency, hardened as a standalone block.
+top: rv32i_pipe
+sources: [rtl/*.v]
+pdk:
+  name: sky130A
+  cell_library: sky130_fd_sc_hd
+clocks:
+  - {port: clk, period_ns: 32}      # measured closing point, no margin (README, "Clock")
+die:
+  utilization: 0.5
+tests:
+  # One bench, RVFI-checked against a reference model at RTL level; final memory and trap checked at gate level.
+  - name: pipe_rtl
+    bench: tb/tb_rtl.v
+    level: rtl
+    # ISA tests, generated directed, trap and x0 programs, built-in directed tests; memories always ready and both buses
+    # random (the full six-configuration, two-seed regression is run by hand, README "Verification")
+    plusargs: ["hexdir={project}/fw/hex", "sets=11", "cfgs=9", "nseeds=1", "sweep=0"]
+    data: [tb/tb_rv32i_pipe.v, fw/hex/*.hex, fw/hex/tests.txt, fw/hex/tests_pipe.txt]
+    timeout_s: 7200
+    verifies: [R1, R2, R3, R4, R5, R6]
+  - name: pipe_rand
+    bench: tb/tb_rtl.v
+    level: rtl
+    # the 12 random programs, memories always ready: 235287 retired instructions, each checked against the model
+    plusargs: ["hexdir={project}/fw/hex", "sets=4", "cfgs=1"]
+    data: [tb/tb_rv32i_pipe.v, fw/hex/*.hex, fw/hex/tests.txt, fw/hex/tests_pipe.txt]
+    timeout_s: 7200
+    verifies: [R5]
+  - name: pipe_gate
+    bench: tb/tb_gate.v
+    level: gate
+    # the 40 ISA programs, memories always ready and both buses random
+    plusargs: ["hexdir={project}/fw/hex", "sets=1", "cfgs=9", "nseeds=1"]
+    data: [tb/tb_rv32i_pipe.v, fw/hex/*.hex, fw/hex/tests.txt, fw/hex/tests_pipe.txt]
+    timeout_s: 7200
+    verifies: [R9]
+limits:
+  - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R7]}
+  - {name: hold_slack, metric: sta.hold_slack_ns, min: 0, verifies: [R7]}
+  - {name: drc_clean, metric: signoff.drc_violations, max: 0, verifies: [R8]}
+  - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R8]}
+  - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R8]}
+  - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R8]}

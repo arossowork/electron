@@ -164,6 +164,8 @@ def test_run_test_compile_error_timeout_and_pass(example):
     assert comp[:2] == ["iverilog", "-g2012"] and "-DFUNCTIONAL" in comp and comp[-2:] == ["/project/tb/tb_counter8.v", files[0]]
     assert (project.build_dir / "sim/counter8_rtl/run.log").read_text() == "PASS\n"
     assert any(m.read_only and m.container == "/project" for m in fr.calls[0].mounts)
+    # a bench can include a helper file that sits next to it, or next to the sources
+    assert "-I/project/tb" in comp and "-I/project/rtl" in comp
 
 
 def test_sim_stage_runs_only_rtl_tests_and_reports_failures(example):

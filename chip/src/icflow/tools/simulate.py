@@ -59,8 +59,10 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     mounts = [Mount(project.dir, settings.PROJECT_MOUNT, read_only=True), Mount(project.build_dir, settings.BUILD_MOUNT)]
     cwd = f"{settings.BUILD_MOUNT}/{rel}"
     vvp = f"{cwd}/tb.vvp"
-    includes = sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in project.source_files})
     bench = f"{settings.PROJECT_MOUNT}/{test.bench}"
+    # `include "x.v"` in a source or in the bench finds files next to the sources and next to the bench
+    includes = sorted({f"{settings.PROJECT_MOUNT}/{Path(f).parent.as_posix()}" for f in project.source_files}
+                      | {str(Path(bench).parent)})
     comp = runner.run(compile_argv(vvp, defines, [bench, *files], includes), cwd, mounts,
                       timeout=settings.SIM_COMPILE_TIMEOUT_S)
     (out_dir / "compile.log").write_text(comp.stdout + comp.stderr)

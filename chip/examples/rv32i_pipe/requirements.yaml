@@ -1,0 +1,29 @@
+product: RV32I processor core, pipelined for clock frequency (standalone block, separate instruction and data buses for synchronous memories, no pad ring, no fixed memory or pinout)
+requirements:
+  - {id: R1, priority: must, verification: simulation,
+     text: "Executes the RV32I base integer instructions as defined by the riscv-tests rv32ui set: all 40 programs of the set that need nothing outside RV32I (fence_i needs Zifencei and ma_data needs misaligned access: both are outside this version). The architectural result of every program is the one of rv32i_core",
+     acceptance: "the testbench runs each of the 40 programs and every one reports pass through its write to the tohost address; every retired instruction matches the reference model of the testbench (RVFI)"}
+  - {id: R2, priority: must, verification: simulation,
+     text: "Tolerates memories of any speed on both buses independently: a request is held unchanged until it is accepted (valid and ready), the data comes one cycle after the accepted request, and the results are the same with wait states on either bus",
+     acceptance: "the programs pass again with always ready, random ready, random 0 to 7 cycle latency and sparse ready on each bus (fixed seeds), and with a periodic ready of period 2, 3 and 4 in every phase on both buses at once; a protocol check on every cycle finds no violation. The build runs the always-ready and both-random configurations; the full six-configuration, two-seed and periodic-sweep regression is run by hand (README, Verification)"}
+  - {id: R3, priority: must, verification: simulation,
+     text: "ecall, ebreak, any illegal or unsupported instruction (including CSR, M and compressed encodings and fence.i), and any misaligned load, store or taken jump target set trap and stop the core: older instructions complete, the trapping instruction and everything younger have no effect, trap stays set until reset, and both buses are idle while it is set",
+     acceptance: "directed tests: ecall, ebreak, 24 illegal encodings, misaligned lw/lh/lhu/sw/sh, jal, taken beq and bge, jalr with misaligned targets, and 24 traps in pipeline contexts (older stores and loads still land, younger jal, branch or store behind the trap has no effect, trap right on a jump target, trap behind a load-use stall) all trap; a not-taken branch to a misaligned target, lh/lb/sb/sh at legal addresses and fence do not trap"}
+  - {id: R4, priority: must, verification: simulation,
+     text: "x0 always reads as zero, also through forwarding, and the synchronous active-low reset clears trap, abandons any transfer in progress on either bus, empties the pipeline and restarts the fetch at the reset vector (parameter RESET_VECTOR, default 0)",
+     acceptance: "directed tests: writes to x0 by ALU, load, lui, auipc, jal and jalr are lost at every distance from a reader; resets while a store waits on the data bus, while a fetch waits on the instruction bus and at 15 other cycles of a busy program give no write and a complete correct run afterwards; a reset after a trap clears trap and fetches address 0"}
+  - {id: R5, priority: must, verification: simulation,
+     text: "The pipeline is architecturally invisible: every hazard (forwarding from each stage into each operand, store data, branch operands and the jalr base; load-use; taken branch, jal and jalr flushes; wrong-path instructions that would trap or write memory) gives the result of in-order execution",
+     acceptance: "a generated forwarding matrix, load-use, branch and wrong-path programs and 12 random programs (235287 retired instructions in the build run with always-ready memories, more than 200000; dense dependencies, branches, loads and stores into a small region; wait-state runs in the manual regression) run with the RVFI trace checked against a behavioural reference model on every retired instruction and on the final memory"}
+  - {id: R6, priority: must, verification: simulation,
+     text: "The core has the RISC-V Formal Interface trace outputs under RISCV_FORMAL (rvfi_valid, order, insn, trap, halt, intr, mode, ixl, rs1/rs2 address and data, rd address and data, pc read and write, memory address, masks and data), which cost nothing in the hardened design",
+     acceptance: "the RTL test compiles with RISCV_FORMAL and every retirement is compared over these ports; the hardened netlist has none of them"}
+  - {id: R7, priority: must, verification: limit,
+     text: "Meets timing at the declared clock period: setup and hold slack not negative in all corners. The declared period is the measured closing point on both PDKs pending a product decision (README, Clock); it is not a product target and no margin is added",
+     acceptance: "static timing analysis of the routed design, worst over all corners"}
+  - {id: R8, priority: must, verification: limit,
+     text: "Layout is DRC clean, matches the netlist (LVS clean), has no antenna violation and no XOR difference against the streamed-out layout",
+     acceptance: "zero violations in the signoff stage"}
+  - {id: R9, priority: must, verification: simulation,
+     text: "The routed gate-level netlist behaves like the RTL under the same testbench (ISA tests, generated directed, trap and random programs with wait states, built-in directed tests)",
+     acceptance: "the gate-level run of the testbench prints PASS (the 40 ISA programs with always-ready and both-random memories; the gate-level subset is stated in README, Verification)"}
