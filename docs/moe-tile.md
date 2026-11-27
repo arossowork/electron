@@ -451,8 +451,443 @@ Behaviour that the tile authors rely on:
 
 ## 11. Measurements
 
-*Filled from builds and simulations (milestone 5).*
+Everything in this section comes from builds, simulations and the golden model of this repository. The numbers of the physical builds are collected by `chip/examples/moe_tile/collect_measure.py` into `chip/examples/moe_tile/measurements/*.json`, and the tables 11.1 and 11.2 are printed from those files by `uv run python chip/examples/moe_tile/extrapolate.py --measured`. Nothing here is an extrapolation: section 12 is.
 
-## 12. Extrapolation
+**Flow version.** All builds were made with the `icflow` of this branch (base commit 791835e) and its pinned image (LibreLane 3.1.0.dev6). In this version the maximum slew and maximum capacitance violations and the IR drop are reported but do not fail the build, and the wire-capacitance repair fix is missing. A later `icflow` (merged in another worktree, 2026-11-27) gates on max slew, max capacitance and IR drop and fixes that repair. **The closing periods and the slew and capacitance counts below are therefore not comparable with numbers from the merged flow**; with blocking slew and capacitance checks the same designs would probably need a longer period (not measured). The columns "max-slew / max-cap violations" are the counts the tool reports; the sky130A rows have thousands of slew violations, so those netlists would probably fail a blocking slew check as built (not tried with the merged flow).
 
-*Filled at milestone 5, clearly labelled as extrapolation.*
+**Build budget.** 29 full builds of the 30 allowed: compute unit 14 (period search on both PDKs, two RTL versions), tile 9 (gf180mcuD 6, sky130A 3), control die 5 (gf180mcuD 4 including a 60 ns failure and an aborted 72 ns run on the earlier RTL, sky130A 1), width sweep 1 (P = 32, sky130A, 50 ns: timing passes, signoff fails on one antenna net, see 11.2). Synthesis-only runs (check, sim, synth) are not counted as full builds.
+
+### 11.1 Physical results, per block and PDK
+
+Every row is the last build of the final RTL (the unit reset fix 9f260bb, the control die 6e6e853, the tile 43fd7af) at the period shown, not a search for the shortest period (see "Closing periods" below). A row says PASS only when all seven stages passed and every `must` requirement is verified by `icflow trace`.
+
+| block | PDK | period ns of the build | verdict | stages run | synth cell area um2 | cells | flip-flops | die area um2 | instances | power mW | setup slack ns | hold slack ns | DRC / LVS / antenna / XOR | max-slew / max-cap violations (not gated) | build wall time min |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| unit P=8 | sky130A | 62 | PASS | 7/7 | 44295 | 4789 | 582 | 98592.4 | 12775 | 1.79 | 20.48 | 0.137 | 0 / 0 / 0 / 0 | 2696 / 24 | 28 |
+| unit P=8 | gf180mcuD | 62 | PASS | 7/7 | 152639 | 6215 | 582 | 330453.0 | 20073 | 49.34 | 3.09 | 0.254 | 0 / 0 / 0 / 0 | 258 / 22 | 14 |
+| tile | sky130A | 72 | not a pass | 5/7 | 270911 | 17578 | 5875 | 566205.0 | 60441 | 15.77 | 24.76 | 0.124 | 0 / 0 / 11 / 0 | 9774 / 277 | 63 |
+| tile | gf180mcuD | 72 | PASS | 7/7 | 959441 | 30843 | 5875 | 1981360.0 | 102232 | 164.91 | 4.21 | 0.245 | 0 / 0 / 0 / 0 | 1655 / 490 | 50 |
+| control die | sky130A | 68 | PASS | 7/7 | 164062 | 11808 | 3545 | 347151.0 | 38051 | 5.36 | 13.26 | 0.117 | 0 / 0 / 0 / 0 | 5436 / 79 | 46 |
+| control die | gf180mcuD | 68 | PASS | 7/7 | 571242 | 18885 | 3545 | 1190790.0 | 62495 | 81.24 | 3.17 | 0.238 | 0 / 0 / 0 / 0 | 737 / 145 | 43 |
+| unit P=32 | sky130A | 50 | not a pass | 5/7 | 79578 | 7526 | 1096 | 172479.0 | 21186 | 5.15 | 7.34 | 0.141 | 0 / 0 / 1 / 0 | 4040 / 59 | 33 |
+| unit P=32 | gf180mcuD | 40 (placeholder) | not a pass | 3/7 | 277482 | 10422 | 1096 | - | - | - | - | - | - | - | 1 |
+| unit P=128 | sky130A | 40 (placeholder) | not a pass | 3/7 | 298488 | 28229 | 4172 | - | - | - | - | - | - | - | 2 |
+| unit P=128 | gf180mcuD | 40 (placeholder) | not a pass | 3/7 | 950686 | 37387 | 4172 | - | - | - | - | - | - | - | 13 |
+
+Notes on the table:
+
+- **Sources.** `measurements/<project>_<pdk>.json`; area, cell count, flip-flops from synthesis (`synth`, the Yosys netlist: flip-flops counted in the final netlist, latches 0 everywhere); die area, instances from `pnr` (the die is sized by `die.utilization`, placed utilization 0.59 to 0.62 after repair buffers); power is `sta.power_total_w` of OpenSTA at the nominal corner with the tool's default switching activity, not a measurement. Wall time is the sum of the stages on a 16-core machine, one build at a time (the sim stage is part of it).
+- **Zero violations.** Every PASS row has 0 DRC (Magic and KLayout), 0 LVS mismatches, 0 antenna violations and 0 XOR differences, gate-level tests included (the gate-level tests of the tile and control die ran on the routed netlist at `signoff`).
+- **The tile on sky130A does not close: signoff fails.** At 72 ns (slack +24.8 ns, hold +0.12 ns, so the period is not the limit) the router's antenna check finds 11 nets with violations (all on met2 or met3, partial area ratio of 1.0 to 3.3 times the limit on the side area; DRC, LVS and XOR are 0). The antenna repair after global routing reaches 0 violations in its own estimate, then the check after detailed routing finds 11 nets: the detailed wires are longer than the estimate. One generic option was added to `icflow` for this, `pnr.antenna_repair_iterations` (LibreLane `GRT_ANTENNA_REPAIR_ITERS`, default 3; section "Changes to icflow" below). With 6 iterations the check found 7 nets (build wall time 63 min: pnr 3193 s). A second attempt with 6 iterations and a 50 % repair margin (`GRT_ANTENNA_REPAIR_MARGIN`, also added as `pnr.antenna_repair_margin_pct`) did not finish: the `pnr` stage hit the 3600 s limit of the flow. No further attempt was possible in the build budget (and a changed `chip.yaml` would have made the gf180mcuD tile result stale), so **the tile does not meet "zero antenna violations" on sky130A and is not a PASS there.** `chip.yaml` of the tile has the unchanged config (72 ns, no `pnr` key) that passes on gf180mcuD. What is left to try, not tried: a lower die utilization (more room, shorter detours), more iterations with the default margin and a longer `pnr` timeout, or diode insertion on the tile's inputs.
+- **The compute unit at 62 ns on sky130A** is a common period, not the sky130A closing point: slack at 62 is +20.5 ns. With the RTL before the reset fix the sky130A unit closed at 38 ns (slack +1.09, +4.32 at 42, -2.11 at 34, -4.85 at 26, -5.02 at 20); the final RTL was built once on sky130A (at 62). On gf180mcuD, final RTL: -2.75 ns at 54, -0.11 at 58, PASS at 62 (slack +3.09).
+- **Critical paths.** Unit, both PDKs: an input port (`vr_idx[0]` on sky130A, `vr_idx[3]` on gf180mcuD) to a register of the vector read path through the address of the vector registers; on sky130A the repair inserted 36 hold-fix delay cells in that path (the port has an input delay and a hold constraint), so the path shows the constraint and the hold fix more than the logic. Control die sky130A: the input `tx_r[2]` to a register, with 70 delay cells; control die gf180mcuD and tile gf180mcuD: register to register inside the design (netlist names, no hold-fix cells on the path). The timing repair is tuned at the nominal corner and the worst corner path lengthens as the period is relaxed, so the slack grows slowly with the period (unit sky130A: -5 ns at 20 ns and +4.3 ns at 42 ns).
+- **Closing periods.** A closing period is the shortest period at which the build passes. Searched (at most 5 builds per PDK): unit sky130A (old RTL) 38 ns, unit gf180mcuD (final RTL) 62 ns, tile gf180mcuD (RTL before the last unit fix) 68 ns (62 failed at -4.54, 66 at -0.54; 70 passed at +3.46) and 72 for the final RTL, one build; control die gf180mcuD 68 ns (60 failed on the earlier RTL at -5.0, 64 failed at -0.83, 68 passed at +3.17), control die sky130A 68 ns, one build, no search. **The value written in each `chip.yaml` passes on both PDKs for the unit (62) and the control die (68); for the tile it passes only on gf180mcuD (72).** The unit's and control die's periods on sky130A are not the shortest that would pass there.
+
+
+### 11.2 Throughput, area and power per operation, and the width sweep
+
+Throughput of the demonstrator at the closing clock (MEASURED busy cycles of an expert: 74, 138, 266 at 2, 4, 8 bits for 256 MACs, note 3.6; power is the OpenSTA estimate of the final netlist with the tool's default switching activity, not a measurement of a chip):
+
+| block | PDK | clock MHz | bits | MAC/s | MAC/s per mm2 of die | MAC/s per W |
+|---|---|---|---|---|---|---|
+| unit P=8 | sky130A | 16.1 | 2 | 55.80 M | 565.94 M | 31246.1 M |
+| unit P=8 | sky130A | 16.1 | 4 | 29.92 M | 303.48 M | 16755.2 M |
+| unit P=8 | sky130A | 16.1 | 8 | 15.52 M | 157.44 M | 8692.5 M |
+| unit P=8 | gf180mcuD | 16.1 | 2 | 55.80 M | 168.85 M | 1130.8 M |
+| unit P=8 | gf180mcuD | 16.1 | 4 | 29.92 M | 90.54 M | 606.4 M |
+| unit P=8 | gf180mcuD | 16.1 | 8 | 15.52 M | 46.97 M | 314.6 M |
+| tile (its unit, ACT hit not included) | gf180mcuD | 13.9 | 2 | 48.05 M | 24.25 M | 291.4 M |
+| tile (its unit, ACT hit not included) | gf180mcuD | 13.9 | 4 | 25.76 M | 13.00 M | 156.2 M |
+| tile (its unit, ACT hit not included) | gf180mcuD | 13.9 | 8 | 13.37 M | 6.75 M | 81.1 M |
+
+How the throughput is computed: an expert of the tiny model is 256 multiply-accumulates (MAC) and takes 74, 138 and 266 busy cycles of the unit at 2, 4 and 8 bits (measured, note 3.6; the three commands add 3 cycles). MAC/s = 256 x clock / cycles, at the clock of the build in the row (one MAC counted as one operation; two operations per MAC doubles the numbers). The per-mm2 figure divides by the die area of the build, the per-W figure by the OpenSTA power of that build. The compute unit alone is used for the tile: the tile's own cycles per message (note 6.5; 205 cycles for an ACT hit at 2 bits against 74 for its unit) and the slow memory are what the system loses; section 11.3 has the system's cycles per token. The sky130A row of the tile does not exist (no PASS).
+
+**Width sweep (P = 8, 32, 128 lanes).** `moe_unit` takes the lane count `P` and the vector length `VL` as parameters (note 3.6); the accumulator width and the adder tree follow from them (`ACC_W = 24`, lane sum `SW = 11` bits at the default; the sweep benches check the derived widths). The RTL is bit-exact against the golden model at P = 8, 32 and 128 for the ops (each of the five and the three precisions; one mutation caught at P != 8 — see 11.6 and 11.7). Cycles of a MATVEC with `R` rows: `R * ceil(VL / P) * b + 1`. The area per lane is measured after synthesis (a width P = 8 unit has `VL = 16`; P = 32 and P = 128 are built with `VL = P`, so their vector registers are 2 and 8 times larger; the flip-flop count grows with `VL`, not only with `P`):
+
+| P (VL) | PDK | cells | cell area um2 (synth) | area per lane um2 | flip-flops | physical build |
+|---|---|---|---|---|---|---|
+| 8 (16) | sky130A | 4789 | 44295 | 5537 | 582 | PASS at 62 ns, slack +20.48 ns, 1.79 mW |
+| 8 (16) | gf180mcuD | 6215 | 152639 | 19080 | 582 | PASS at 62 ns, slack +3.09 ns, 49.34 mW |
+| 32 (32) | sky130A | 7526 | 79578 | 2487 | 1096 | 50 ns: sta PASS (+7.34 ns, 5.15 mW), signoff FAIL (1 antenna net) |
+| 32 (32) | gf180mcuD | 10422 | 277482 | 8671 | 1096 | not built (synthesis only) |
+| 128 (128) | sky130A | 28229 | 298488 | 2332 | 4172 | not built (synthesis only) |
+| 128 (128) | gf180mcuD | 37387 | 950686 | 7427 | 4172 | not built (synthesis only) |
+
+- **What this says.** The cell area per lane falls from 5537 um2 (P = 8) to 2487 (P = 32) and 2332 (P = 128) on sky130A (19080, 8671, 7427 on gf180mcuD): the part that does not depend on `P` (control, tables, address counters) is shared among more lanes. Past P = 32 the area per lane is flat, so the cost of one more lane is the lane itself (adder, accumulator share, and its vector-register bytes).
+- **P = 32 on sky130A, one full build at 50 ns** (no period search): check, sim, synth, pnr and sta pass, with setup slack +7.34 ns (hold +0.14 ns), die 172479 um2 (utilization 0.593), 5.15 mW. **Signoff fails: one net with an antenna violation** (DRC, LVS and XOR are 0), the same class of failure as the tile (11.1) with the default antenna repair. The worst setup path is the same as that of the P = 8 unit: the input `vr_idx[0]` to a register with 30 hold-fix delay cells, not the adder tree of the lanes. So the slack at 50 ns shows that the period of the P = 32 unit is not set by the lane array on sky130A; its closing period is below 50 ns (not searched).
+- **What is not measured.** P = 128 was not built physically (the budget was 29 full builds of 30; the 128-lane synthesis alone took 92 s on sky130A and 747 s on gf180mcuD), and P = 32 was not built on gf180mcuD: there is no closing period, critical path or power for P = 128, and none for P = 32 on gf180mcuD. The width wrappers keep a placeholder period in their `chip.yaml` (40 ns for P = 128, 50 ns for P = 32 where it is the period of the one build); neither is a closing point. The expected critical path at large `P` is the adder tree of the lane sums (a log2(P) deep tree in one cycle), and a pipeline stage after the tree is the option if it limits the clock; at P = 32 the measurement above shows it does not yet. **Whether 128 lanes fit, and at which period, is therefore not answered by this work.**
+
+### 11.3 System cycles per token and cache hit rates
+
+These numbers come from the testbench run of the control die with four real tiles (`tb/tb_moe_system.v`), measured by `measure_system.py` on 32 tokens of the golden token stream: cycles per token, ACT hit rate and slow-memory words per token for each router pattern, prefetch setting (`pf`) and precision allocation.
+
+How they are measured (from the README of `moe_ctrl`):
+
+- Every run is also compared with the golden model, so the numbers come from runs that agree with it.
+- The window starts when the die takes token 4 (the caches are warm) and ends with the last output byte. The CONFIG phase (157 cycles) and the cold start (token 0 takes 2400 to 5800 cycles) are not in the per-token numbers.
+- **The cycles are testbench cycles. The clock of the die is not part of these numbers (it closes at 68 ns, 11.1).** There is no conversion to time in this table.
+- `of which sm load`: cycles per token in which the slow-memory loader of the tile that answers last is active (its `cs_n` is low). It is part of the `collect` time.
+- The slow memory in the bench is serial, one bit per cycle. A record costs 25 + 8 n cycles (2089 for an 8-bit record, 553 for 2 bits).
+- Allocation `b2`, `b4`, `b8`: every expert record at that precision. `mixed`: 2, 4, 8 and 4 bits per record, 4.5 bits on average (section 11.5).
+
+| router | pf | alloc | cycles/token | of which sm load | hit rate | words/token |
+|---|---|---|---|---|---|---|
+| skewed | 0 | b2 | 1443 | 177 | 0.920 | 37 |
+| skewed | 0 | b4 | 1629 | 266 | 0.929 | 53 |
+| skewed | 0 | b8 | 2507 | 820 | 0.893 | 127 |
+| skewed | 0 | mixed | 1745 | 341 | 0.911 | 65 |
+| skewed | 1 | b2 | 1482 | 214 | 0.929 | 51 |
+| skewed | 1 | b4 | 1651 | 286 | 0.946 | 76 |
+| skewed | 1 | b8 | 2752 | 1023 | 0.911 | 191 |
+| skewed | 1 | mixed | 1751 | 348 | 0.920 | 86 |
+| uniform | 0 | b2 | 1889 | 631 | 0.634 | 113 |
+| uniform | 0 | b4 | 2886 | 1444 | 0.518 | 267 |
+| uniform | 0 | b8 | 5085 | 3281 | 0.527 | 504 |
+| uniform | 0 | mixed | 2664 | 1251 | 0.625 | 204 |
+| uniform | 1 | b2 | 1953 | 696 | 0.661 | 153 |
+| uniform | 1 | b4 | 3152 | 1570 | 0.554 | 378 |
+| uniform | 1 | b8 | 6092 | 3915 | 0.562 | 827 |
+| uniform | 1 | mixed | 2879 | 1450 | 0.652 | 322 |
+
+Source: `chip/examples/moe_ctrl/README.md`, section "System: the die and four real tiles", subsection "Measurements" (first table; output of `chip/examples/moe_ctrl/measure_system.py --tokens 32 --warm 4 --jobs 6`). The README table has more columns (embed, die, collect, tile compute, tile other, link bytes, ACT, PREFETCH, pf loads, busiest tile, cold token 0 cycles); they are not copied here.
+
+What the README concludes, in its words:
+
+- **The slow memory, not the compute and not the links.** With uniform routing the critical tile spends 3300 of 5100 cycles per token (65 %) at 8 bits, 1400 of 2900 (50 %) at 4 bits and 630 of 1900 (33 %) at 2 bits waiting for its slow-memory loader. The unit is busy only 150 (2 bits), 300 (4) and 650 (8) cycles per token on the critical tile, linear in the precision (bit-serial). The links carry 172 bytes per token (PREFETCH adds 12), so each link is idle most of the time.
+- **A token has a floor of about 1100 cycles** that does not depend on precision or cache: the embedding row (226 cycles), the die's own work (537) and the firmware and link handling in the tile (320 to 410 per token). With skewed routing at 2 bits (hit rate 0.92) the floor is 76 % of the 1443 cycles per token.
+- **The cache decides the rest.** Skewed routing gives hit rates 0.89 to 0.95 and costs 1450 (b2) to 2750 (b8) cycles per token. Uniform routing gives 0.52 to 0.66 and costs 1900 to 6100. The mixed allocation costs about what 4 bits costs and half of what 8 bits costs: 1745 skewed and 2664 uniform (pf off) against 1629 and 2886 at b4 and 2507 and 5085 at b8. It reads 204 words per token (uniform, pf off) against 267 at b4 and 504 at b8.
+- **Prefetch makes every case slower in cycles.** For the eight pairs, pf 1 costs 0.3 % to 20 % more cycles per token (largest at uniform b8: 5085 to 6092) and 32 to 64 % more slow-memory words, for a gain of 0.9 to 3.6 points of hit rate. The tile handles one message at a time, and a PREFETCH that loads blocks its loader for the whole record, so the next ACT, or the next token's EMBED to tile 0, waits behind it. A prefetch that does not hide behind the die's own work (537 cycles per token) only moves the load into the critical path.
+
+Checks of the README text against its own table (simple arithmetic on the rows above, pf 0 to pf 1 on cycles/token): skewed b2 1443 to 1482 (+2.7 %), uniform b8 5085 to 6092 (+19.8 %), skewed mixed 1745 to 1751 (+0.3 %). Hit rate gain, uniform b4: 0.554 - 0.518 = 0.036.
+
+Limit: the tiny model has 4 records per tile and routing that depends only on the token id, and the numbers are from one model instance (seed 1) and 28 warm tokens per run. They show where the time goes, not the speed of a real model.
+
+### 11.4 Cache policies
+
+These numbers are the hit rate and the slow-memory words read for four replacement policies of the tile cache (LRU, LFU, LFU with ageing, per-layer), measured in the golden model's cache simulator over 8 seeds and 256 tokens per run, with prefetch off and on.
+
+Method (from `POLICY_RESULTS.md`):
+
+- Seeds 1 to 8 are 8 different model instances (weights, routers, embeddings, token list). 4 tiles. Counters are summed over the tiles. Cells are the mean over the seeds.
+- Policies: `lru` (the tile hardware), `lfu` (a use counter per record, 8 bits, saturating at 255), `lfu_age` (the same, with all counters halved before one would pass 255), `perlayer` (the slots are divided equally among the layers; LRU inside a partition).
+- Sources: `model` = the tiny model at 4 or 8 bits with its uniform or skewed router; `zipf s` = a synthetic routing trace with Zipf exponent s (s = 0 is uniform), 8 bits.
+- A policy is **better** than LRU only if its mean beats the LRU mean by more than the larger of the two half-ranges over the seeds (half-range = (max - min) / 2) AND it wins on a strict majority of the seeds, paired by seed. **Worse** is the mirror image. Otherwise it is `=` (a difference inside the spread). The verdict is shown in brackets only when it is not `=`.
+- `lfu` and `lfu_age` have identical cells in every row (at 256 tokens no counter reaches 255), so they share a column.
+- `words` = words read from the slow memory over the run, sum over the tiles, embedding rows included.
+
+2 slots per tile (the tile hardware):
+
+| source | bits | router | pf | hit lru | hit lfu, lfu_age | hit perlayer | words lru | words lfu, lfu_age | words perlayer |
+|---|---|---|---|---|---|---|---|---|---|
+| model | 4 | uniform | off | 0.499 | 0.551 | 0.524 | 70770 | 63880 | 67438 |
+| model | 4 | uniform | on | 0.531 | 0.586 | 0.524 | 99987 | 99922 | 84923 |
+| model | 4 | skewed | off | 0.827 | 0.852 | 0.819 | 27122 | 23758 | 28162 |
+| model | 4 | skewed | on | 0.905 | 0.900 | 0.819 | 38741 | 36482 | 45094 |
+| model | 8 | uniform | off | 0.492 | 0.550 | 0.521 | 138401 | 123082 | 130693 |
+| model | 8 | uniform | on | 0.522 | 0.584 | 0.521 | 196806 | 197257 | 166233 |
+| model | 8 | skewed | off | 0.799 | 0.837 | 0.805 | 57196 | 47134 | 55648 |
+| model | 8 | skewed | on | 0.901 | 0.906 | 0.805 | 84672 | 68290 | 97444 |
+| zipf 0 | 8 | - | off | 0.430 | 0.430 | 0.451 | 154720 | 154816 | 149237 |
+| zipf 0 | 8 | - | on | 0.453 | 0.476 | 0.451 | 214640 | 243149 (worse) | 189034 (better) |
+| zipf 1 | 8 | - | off | 0.548 | 0.607 (better) | 0.591 (better) | 123469 | 107892 (better) | 112117 (better) |
+| zipf 1 | 8 | - | on | 0.589 | 0.628 (better) | 0.591 | 173328 | 166878 | 145722 (better) |
+| zipf 2 | 8 | - | off | 0.743 | 0.791 (better) | 0.787 (better) | 71998 | 59324 (better) | 60453 (better) |
+| zipf 2 | 8 | - | on | 0.806 | 0.813 | 0.787 | 101023 | 89671 | 82060 (better) |
+
+With 4 slots a tile holds all its 4 records. Every policy gives the same hit rate and words in every group (for example 0.984 and 8240 words at 8 bits on the zipf traces, 0.992 and 5217 words for the skewed router at 4 bits). Policy cannot matter there. The 4-slot groups are in `POLICY_RESULTS.md` only.
+
+Summary over the 28 cell groups (verdict against LRU):
+
+| policy | metric | better | = | worse |
+|---|---|---|---|---|
+| lfu | hit | 3 | 25 | 0 |
+| lfu | words | 2 | 25 | 1 |
+| lfu_age | hit | 3 | 25 | 0 |
+| lfu_age | words | 2 | 25 | 1 |
+| perlayer | hit | 2 | 26 | 0 |
+| perlayer | words | 5 | 23 | 0 |
+
+Source: `chip/examples/moe_tile/model/POLICY_RESULTS.md` (generated by `moe_model.py policy-report --seeds 8 --tokens 256`). The first table keeps the 2-slot groups; hit rates and words are the means printed there, and the verdicts are the columns `verdict hit` and `verdict words` of that file. The summary table is copied from it.
+
+What the table shows:
+
+- On the tiny model with its own routers (`model` rows, uniform and skewed), no policy is better than LRU on hit rate or on words: all 96 verdicts (3 policies x 2 metrics x 16 groups, 2 and 4 slots) are `=`. LFU has a higher mean hit rate on the uniform router (paired difference +0.052 to +0.061, higher on 7 or 8 of 8 seeds), but the difference is inside the spread over the seeds, so the rule counts it as `=`.
+- All the `better` verdicts are on synthetic Zipf traces with skew (`zipf 1`, `zipf 2`), 2 slots, 8 bits. LFU and per-layer are better there on hit rate and on words with prefetch off. With prefetch on, per-layer reads fewer words in the 3 zipf groups, but its hit rate is not better; LFU reads 13 % more words at `zipf 0` with prefetch on (243149 against 214640; verdict worse).
+- `perlayer` with prefetch on is clearly lower in hit rate than LRU on the skewed router (0.819 against 0.905 at 4 bits, 0.805 against 0.901 at 8 bits; paired difference -0.086 and -0.096, lower on 7 of 8 and 6 of 8 seeds), though the rule marks it `=`.
+
+The honest limit, stated in `POLICY_RESULTS.md`: a tile owns only 4 records, and routing depends only on the token id (16 vocabulary entries). These numbers show the mechanism and the method, not the behaviour of a real model with hundreds of experts and a context-dependent router.
+
+Decision: **LRU stays.** The note (4.4) says the tile hardware keeps LRU unless the measurement shows a policy that differs by more than the spread over seeds. On the tiny model no policy does. Only on synthetic Zipf traces do LFU and per-layer beat LRU outside the noise, and those traces are not the model's routing. LRU is also the policy of the tile hardware so far and of the committed golden data (`docs/moe-tile.md`, replacement-policies bullet: "the committed data is `lru`").
+
+### 11.5 Mixed precision allocation
+
+These numbers are the slow-memory words read per token for a mixed allocation of precision per expert record, against uniform 2, 4 and 8 bits, for the uniform and the skewed router.
+
+Method (from `MIXED_RESULTS.md`): seeds 1 to 8, 256 tokens, policy `lru`, 2 slots, 4 tiles. `words/token` = words read from the slow memory per token in steady state: records loaded (misses and prefetch loads) plus the 16-word embedding row; the 4 index words per tile at CONFIG are left out. Cells show the mean (min..max over the seeds). `bits/expert` is the average precision over the 16 expert records; `bits/pick` the average precision of the experts that were actually picked. The two ratio columns are the mean words per token divided by that of uniform 4 or 8 bits, with the verdict of the same noise rule as in 11.4 in brackets.
+
+Allocations: `b2`, `b4`, `b8` (every record at that precision); `mixed` (the local record n = l*2 + (e >> 2) has 2, 4, 8, 4 bits, so every tile has records of all three precisions: 4.50 bits per expert on average, 4.54 bits per picked expert with the uniform router and 4.49 with the skewed one); `usage_<router>` (data-driven: per layer the 2 most picked experts get 8 bits, the 2 least picked get 2 bits, the others 4 bits; 4.50 bits per expert).
+
+| router | alloc | pf | bits/expert | bits/pick | words/token | hit | words vs b4 | words vs b8 |
+|---|---|---|---|---|---|---|---|---|
+| uniform | b2 | off | 2.00 | 2.00 | 148 (115..175) | 0.500 (0.396..0.625) | 0.54 (less) | 0.27 (less) |
+| uniform | b2 | on | 2.00 | 2.00 | 207 (156..260) | 0.538 (0.504..0.631) | 0.53 (less) | 0.27 (less) |
+| uniform | b4 | off | 4.00 | 4.00 | 276 (245..311) | 0.499 (0.433..0.561) | - | 0.51 (less) |
+| uniform | b4 | on | 4.00 | 4.00 | 391 (335..472) | 0.531 (0.495..0.586) | - | 0.51 (less) |
+| uniform | b8 | off | 8.00 | 8.00 | 541 (488..618) | 0.492 (0.417..0.543) | 1.96 (more) | - |
+| uniform | b8 | on | 8.00 | 8.00 | 769 (651..897) | 0.522 (0.455..0.594) | 1.97 (more) | - |
+| uniform | mixed | off | 4.50 | 4.54 | 304 (249..367) | 0.500 (0.396..0.593) | 1.10 (=) | 0.56 (less) |
+| uniform | mixed | on | 4.50 | 4.54 | 428 (365..562) | 0.531 (0.489..0.604) | 1.09 (=) | 0.56 (less) |
+| uniform | usage_uniform | off | 4.50 | 5.17 | 328 (295..389) | 0.494 (0.436..0.553) | 1.19 (more) | 0.61 (less) |
+| uniform | usage_uniform | on | 4.50 | 5.17 | 471 (401..582) | 0.526 (0.488..0.568) | 1.21 (=) | 0.61 (less) |
+| skewed | b2 | off | 2.00 | 2.00 | 75 (28..166) | 0.777 (0.432..0.955) | 0.71 (=) | 0.33 (=) |
+| skewed | b2 | on | 2.00 | 2.00 | 103 (29..224) | 0.897 (0.823..0.955) | 0.68 (=) | 0.31 (=) |
+| skewed | b4 | off | 4.00 | 4.00 | 106 (19..330) | 0.827 (0.396..0.995) | - | 0.47 (=) |
+| skewed | b4 | on | 4.00 | 4.00 | 151 (19..443) | 0.905 (0.714..0.995) | - | 0.46 (=) |
+| skewed | b8 | off | 8.00 | 8.00 | 223 (22..615) | 0.799 (0.420..0.994) | 2.11 (=) | - |
+| skewed | b8 | on | 8.00 | 8.00 | 331 (22..907) | 0.901 (0.801..0.994) | 2.19 (=) | - |
+| skewed | mixed | off | 4.50 | 4.49 | 125 (20..292) | 0.806 (0.409..0.994) | 1.18 (=) | 0.56 (=) |
+| skewed | mixed | on | 4.50 | 4.49 | 182 (20..396) | 0.888 (0.714..0.994) | 1.20 (=) | 0.55 (=) |
+| skewed | usage_skewed | off | 4.50 | 7.43 | 200 (21..565) | 0.793 (0.442..0.994) | 1.89 (=) | 0.89 (=) |
+| skewed | usage_skewed | on | 4.50 | 7.43 | 297 (21..809) | 0.901 (0.806..0.994) | 1.96 (=) | 0.90 (=) |
+
+Source: `chip/examples/moe_tile/model/MIXED_RESULTS.md` (generated by `moe_model.py mixed-report --seeds 8 --tokens 256`), both tables. The `-` in the b4 rows means "not applicable" in that file.
+
+What the table shows:
+
+- Words per token grow with the precision. Uniform router, pf off: b2 148, b4 276, b8 541. The mixed allocation reads 304 words, 1.10 times b4 (verdict `=`, inside the spread) and 0.56 times b8 (less).
+- The mixed allocation has 4.50 bits per expert on average, 0.50 bits more than b4. Its words per token are within the noise of b4 and about half of b8 on the uniform router. On the skewed router every verdict of the mixed row is `=`.
+- The data-driven `usage_uniform` allocation reads more words than `mixed` (328 against 304, pf off), because it gives the 8-bit records to the experts that are picked most, and 5.17 bits per picked expert instead of 4.54. The report does not measure accuracy, so it does not show what those extra bits buy.
+- A slot is 258 words whatever the precision, so the cache holds as many records at 2 bits as at 8 bits. The hit rate depends on the allocation only through the routing.
+
+Limit (the file's own words): a tile owns only 4 records and the routing of the tiny model depends only on the token id, so this shows the mechanism and its order of magnitude, not a real model.
+
+Note on two sources: the system measurement (11.3, one seed, 28 warm tokens) reads 204 words per token for `mixed` and 267 for `b4` on the uniform router with pf off. The 8-seed report here gives 304 and 276. The order of the two differs between the sources. The 8-seed result is the one with the noise rule, and it finds no difference between `mixed` and `b4`.
+
+### 11.6 Mutation testing
+
+These numbers are the deliberate bugs ("mutations") planted one at a time in the RTL or firmware, and how many the benches caught: a mutation is caught when at least one test prints `FAIL`.
+
+| block | list file | mutations | caught | missed | notes |
+|---|---|---|---|---|---|
+| compute unit (`moe_unit`) | `chip/examples/moe_unit/mutations.json` | 34 | 34 | 0 | 623 s with 4 jobs |
+| tile (`moe_tile`) | `chip/examples/moe_tile/mutations.json` | 52 | 52 | 0 | 31 in the firmware, 21 in the RTL; 272 s with 6 jobs |
+| control die (`moe_ctrl`) | `chip/examples/moe_ctrl/mutations.json` | 32 | 32 | 0 | 4 minutes with 6 jobs |
+| control die, system bugs (`moe_ctrl`) | `chip/examples/moe_ctrl/system_mutations.json` | 10 | 10 | 0 | caught by the system bench with four real tiles; 3 of the 10 are missed by the die's own 21 benches |
+| total | | 128 | 128 | 0 | 34 + 52 + 32 + 10 |
+
+Sources: the counts of mutations are the lengths of the four json files (34, 52, 32, 10; ids are unique in each). The caught and missed counts are quoted from the README of each folder, section "Mutation testing" (`moe_unit`: "34 mutations, 34 caught, 0 missed"; `moe_tile`: "52 mutations, 52 caught, 0 missed"; `moe_ctrl`: "32 mutations, 32 caught, 0 missed" and "10 mutations, 10 caught"). The json files hold the mutations, not the results. The 31 and 21 for the tile are counted from the `in` column of the table in the tile README. For the tile, the ignored local file `build/dev/mut_result2.json` lists the same 52 ids, all `CAUGHT`; it is not committed.
+
+Survivors: none. These cases are worth knowing:
+
+- Tile: the first list of 34 bugs (before decision A) had one escape, `sh2_read_from_slot_0`: the experts of the model have the same `sh2` in almost every record, so reading the header word of the wrong slot gave the right result. The directed images with a different `sh1` and `sh2` in every record fix it, and `sh1_read_from_slot_0` was added; both are caught now. Four of the new tile mutations are not caught by any test with a uniform allocation (`index_words_0_and_1_swapped`, `offset_sum_after_8_bit_record_wrong`, `peek_word_index_one_bit` fail first in `rtl_dir_mixed_t0`; `index_kept_from_first_config` only in `rtl_dircfg_t0`). Bugs that are equivalent by symmetry (victim choice when both slots are invalid) were left out of the list.
+- Control die: one mutation of the first list was **equivalent**, not missed: dropping `ms = max(ms, 1)` changes nothing, because `RSQ[0] = RSQ[1]` and `q = 0` for both. It was replaced by `norm_step_shift_1`. The unit is shared from a sibling folder and cannot be mutated in this folder; the unit has its own list. `res_matched_by_arrival` is caught only because tile delays make the answer of `bb` arrive before that of `a`.
+- Control die, system bugs: 3 of the 10 (`sys_res_wait_gives_up_after_1024`, `sys_row_wait_gives_up_after_512`, `sys_second_res_wait_gives_up_after_512`) are missed by the die's own 21 benches. Their tiles are behavioral and answer after at most about 300 cycles. A real tile answers after up to 2100 cycles plus the loads queued in front of it. They are bugs only the system run sees. This is a coverage statement for the die bench; the system bench catches all 10.
+- Compute unit: the three last mutations (`lane_sum_11_bits`, `group_index_1_bit`, `acc_width_24_fixed`) are not bugs at the default width (`SW = 11`, `GW = 1`, `ACC_W = 24` are what the formulas give), so only the width-sweep tests catch them. A missing reset on the registers `op_q`, `cnt_q`, `j_q`, `gi_q` cannot be seen by any RTL test (the unknown stays inside the unit in RTL; only a netlist lets it out), so no mutation exists for them; only `ws_q_not_reset` is visible, through the port `wm_addr`. The unit README says none was missed, so the tapes were not strengthened after this run.
+
+### 11.7 Verification summary
+
+These numbers count the tests that are defined for each block: tests in `chip.yaml` (testbench runs, by level) and test functions of the golden-model and example checks in `chip/tests`.
+
+Tests in `chip.yaml` (counted from the `tests:` list of each file):
+
+| block | tests in chip.yaml | RTL | gate level | precisions and what they run |
+|---|---|---|---|---|
+| compute unit (`chip/examples/moe_unit`) | 24 | 16 | 8 | tapes at 2, 4, 8 bits (MATVEC and expert forward sequences); NV = 4 and NV = 8 registers; 7 width sweeps (P = 8 to 128); 7 start scenarios at RTL and the same 7 at gate level, plus the main bench at gate level |
+| width sweeps (`moe_unit_p32`, `moe_unit_p128`) | 1 + 1 | 1 + 1 | 0 | the sweep bench on the wrapper at P = 32 and P = 128 |
+| tile (`chip/examples/moe_tile`) | 49 | 44 | 5 | allocations `b2`, `b4`, `b8`, `mixed`; 44 RTL tapes (8 directed, 2 mixed-image, 2 CONFIG-switch, 32 real: 4 allocations x 2 routers x pf 0, 1 x 2 tiles); 5 gate-level tests (a subset: 2, 4, 8 bits and the mixed allocation) |
+| control die (`chip/examples/moe_ctrl`) | 60 | 40 | 20 | 21 die benches at RTL (16 combinations of b2, b4, b8, mixed x uniform, skewed x pf 0, 1; 2 edge runs; 1 restart run; the wrong-tag run; the cycle measurement) and 19 system runs with four real tiles (RTL only); the same 20 die runs at gate level (not the cycle measurement) |
+
+Sources: `chip/examples/moe_unit/chip.yaml`, `moe_unit_p32/chip.yaml`, `moe_unit_p128/chip.yaml`, `moe_tile/chip.yaml`, `moe_ctrl/chip.yaml` (level of each test), and the "Verification" and "Tests in chip.yaml" sections of the three READMEs for what each test runs. The control die README gives "21 RTL tests" and "20 runs at gate level", and "19" system runs; 21 + 19 = 40 RTL tests and 20 gate tests agree with the yaml. The tile README gives "44 RTL tests, 5 gate-level tests". The system run has no gate level.
+
+Golden model and example checks (Python tests, no docker; counted with `grep -c "^def test"` on the file, so this is the count of test functions and not of pytest cases; parametrized tests expand to more cases when pytest runs them):
+
+| file | test functions | what it checks |
+|---|---|---|
+| `chip/tests/test_moe_model.py` | 63 | the golden model: operations against hand-computed cases and properties, tables, layouts, cache policy, the whole model, committed generated files |
+| `chip/tests/test_moe_cache_policy.py` | 26 | LRU, LFU, LFU with ageing and per-layer on hand-written traces, an independent reference on random traces, the policy report |
+| `chip/tests/test_moe_alloc.py` | 20 | precision per expert record: header word, packed images, index table, b2, b4, b8, mixed and usage allocations, bit-exactness of mixed runs, word accounting, the mixed report |
+| `chip/tests/test_moe_unit_example.py` | 12 | unit and sweeps: tapes equal the generator output, `icflow check`, wrapper ports, no `signed` port, the mutation list applies |
+| `chip/tests/test_moe_tile_example.py` | 13 | tile: tapes, program ROM equal to the firmware, `icflow check`, the mutation list applies |
+| `chip/tests/test_moe_ctrl_example.py` | 19 | control die: tapes, coverage facts, `icflow check`, mutation list, port list of the note |
+| total | 153 | 63 + 26 + 20 = 109 for the golden model; 12 + 13 + 19 = 44 for the examples |
+
+Source: `grep -c "^def test"` on each file; the descriptions are the first lines of each file. Some of the example tests are slow tests that need the tool container (stated in the docstring of each example test file); the counts above include them.
+
+### 11.8 Changes to `icflow`, and what the flow got wrong
+
+Nothing in `chip/src/icflow/` mentions these examples. Each change is a generic, documented feature with a test (`docs/chip-yaml.md`, `docs/chip-flow.md`, `chip/tests/`).
+
+| commit | change | why it is generic |
+|---|---|---|
+| e83ba55, 8cc14b7 | `sources`, `tests[].bench`, `tests[].data` and `tests[].extra_sources` may reach sibling folders of the project inside the workspace folder (`../other/rtl/*.v`); the workspace folder is mounted at `/workspace`; the plusarg `{workspace}`; include files (`-I`, `VERILOG_INCLUDE_DIRS`) are found next to the bench, the project and the sources and count for the project hash | any project that shares a block with another one needs it (here the tile shares `rv32i_core` and `moe_unit` by path instead of copying them) |
+| 1f8c37d | `pnr.antenna_repair_iterations` (a whole number 1 to 20) becomes `GRT_ANTENNA_REPAIR_ITERS` | the antenna repair of the router has a default of 3 iterations that a design with long routes can exhaust |
+| a5167bb | `pnr.antenna_repair_margin_pct` (0 to below 100) becomes `GRT_ANTENNA_REPAIR_MARGIN` | the same: the repair on the global route misses the longer wires of the detailed route |
+
+Both `pnr` keys leave the signoff antenna check on: they give the repair more rounds, they do not relax a limit. Neither fixed the tile on sky130A (11.1).
+
+Findings in the flow and the tools, none fixed here (the flow is not part of this work beyond the table above):
+
+- **`signed` output port.** OpenSTA cannot read a `signed` range in the Yosys netlist: the `pnr` stage stops in `OpenROAD.STAPrePNR` with a syntax error. The compute unit's `acc` port is unsigned for that reason (a fast test guards it). The error text does not name the port.
+- **An unreset register can show X at gate level on one cell mapping and not on another.** The unreset `ws_q` of the unit made the first RES byte of the tile unknown only on the gf180mcuD netlist (the incrementer carry stayed in the cone of the load). The RTL simulation and sky130A were clean. The fix is in the RTL (reset of every control and address register of the unit, with a start-up bench on RTL and netlist, 9f260bb); a gate-level test at the tile level found it, the unit's own gate-level tests did not.
+- **The project hash includes the requirement text.** Editing a sentence of `requirements.yaml` (not a number, not a test) makes every build of the project stale. The unit's R5 text still quotes the old closing points of 54 and 38 ns for that reason (README of the unit); rewording it needs a rebuild.
+- **Slew and capacitance violations are reported, not gated, in this version of the flow.** The counts are in the table 11.1 (hundreds to thousands per build).
+- **The timing repair is tuned at the nominal corner.** The path at the worst corner lengthens as the period grows, so the slack does not follow the period (unit on sky130A, RTL before the reset fix: -5.02 ns at 20 ns, -4.85 at 26, -2.11 at 34, +1.09 at 38, +4.32 at 42), and the period search needs many builds.
+- **The antenna repair and the check after detailed routing disagree** (11.1): the repair reaches 0 violations on the global route, then 7 to 11 nets of the tile are over the limit after detailed routing.
+- **The `pnr` stage has a fixed limit of 3600 s.** The tile on sky130A needs about 3000 to 3200 s for `pnr` with the default repair and exceeded the limit with a 50 % margin; the same limit applies to every design. There is no key in `chip.yaml` to raise it.
+- **A long build and the harness.** A foreground command that runs longer than the tool's timeout is moved to the background and may be stopped after 30 minutes; the builds here (30 to 70 minutes) were run detached, with `nohup`.
+
+## 12. Extrapolation (not a measurement)
+
+**Everything in this section except the rows tagged MEASURED is an extrapolation or an assumption.** The demonstrator is built in 130 nm (sky130A) and 180 nm (gf180mcuD) at clocks of 14 to 16 MHz, with an HBM-less, flash-less test bench for memory. A product needs a modern node, HBM and a package; no part of that was built or measured here. The tables are printed by `uv run python chip/examples/moe_tile/extrapolate.py` (arithmetic only; it decides nothing) and every input has a tag:
+
+- **MEASURED**: read from `chip/examples/moe_tile/measurements/*.json` (builds of this branch) or computed by the golden model's cache simulator in the run of the script.
+- **USER**: a figure given by the product person on 2026-11-26. Not verified here. Checked only for internal consistency: 18.5 GB per token at 4 bits is 37 G active parameters x 0.5 byte; 5.6 TB/s at 300 token/s is 18.5 GB x 300; the whole model is 671 G x 0.5 byte = 335 GB at 4 bits and 210 GB at 2.5 bits; they agree.
+- **EST**: an estimate of the author of this note, with the source named. Not verified: the environment of this run has no access to price lists or data sheets, so the EST values come from the author's recollection of public figures and **must be checked before any decision**.
+
+### 12.1 Product target and how the demonstrator maps to it
+
+The goal (section 1): a local, single-user LLM, **the highest token/s that fits in 3,500 USD of total cost** (cost of the finished unit, not selling price), with HBM as the fast tier, SRAM only where strictly necessary, and flash for capacity and start-up. 300 token/s is a reference point, not the target. The demonstrator's levels map as follows (details in section 1): the slow memory of a tile (serial, `25 + 8n` cycles per read, note 7) stands for the flash tier; the fast-memory slots of a tile (flip-flops, 2 x 258 words) stand for HBM, where a product keeps the weights of the experts that are resident; a tile stands for one compute stack under an HBM stack; the control die stands for the routing and cache-management logic. The lanes of the unit (P) are the product's multiply-accumulate lanes: one lane consumes one weight bit per cycle, so P lanes at a clock `f` read `P x f / 8` bytes per second from the fast tier. Three consequences, used below: the lanes needed for a token rate follow from the weight bytes per token; the compute area is small against the memory cost; and what limits the product is the memory, not the arithmetic.
+
+### 12.2 Inputs
+
+| input | value | tag and source |
+|---|---|---|
+| reference model | 671 G parameters, 37 G active per token, 61 layers (DeepSeek-V3 class) | USER |
+| HBM3E stack | 36 GB, 1.18 TB/s, 400 / 450 / 500 USD (low / mid / high) | USER |
+| HBM4 stack | 36 GB, 2.05 TB/s, 600 USD | USER |
+| package (interposer, assembly) | 500 / 800 / 1100 USD (the midpoint 800 is the author's choice) | USER (published figures are for datacenter-size packages; none found for a small one) |
+| board, power, flash, enclosure, assembly | 400 USD | USER |
+| usable share of the HBM bandwidth | 80 % | USER |
+| budget | 3,500 USD total cost | USER |
+| capacity tier (flash) | 14 GB/s sequential read, one PCIe 5.0 x4 NVMe SSD | EST: the data sheets of such drives quote about 12 to 14 GB/s for large reads; the experts are large chunks |
+| lane area | measured cell area per lane of the P = 128 unit on sky130A: 2332 um2 | MEASURED (synthesis, 11.2) |
+| node scaling of the logic | density gain 129 x over sky130A (a NAND2 of 3.75 um2 in sky130_fd_sc_hd, MEASURED from the PDK, against 0.029 um2 for an N5-class process at about 138 million transistors per mm2 and 4 transistors per NAND2) | EST for the N5 figure; the ratio is arithmetic |
+| die overhead | 1 / 0.62 (placed utilization 0.59 to 0.62 in the builds) | MEASURED |
+| clock of the product logic | 1.0 GHz | EST, and a design target: no measurement here supports it (the demonstrator closes at 14 to 16 MHz in 130 nm and 180 nm). Lanes needed are inversely proportional to it |
+| silicon price | 0.35 USD per mm2 (a wafer of 17,000 USD, about 60,000 mm2 usable, yield 0.8) | EST: public estimates for an N5-class wafer |
+| lane utilization | 128 / 138 = 0.93 at 4 bits | MEASURED (an expert of 256 MAC takes 138 busy cycles; ideal 128) |
+| hit-rate curve of the capacity tier | LRU, no prefetch: the golden cache simulator on 4-record tiles with 1 to 4 slots, uniform and Zipf routing, 2000 tokens, seed 1, reused as the shape of the curve against the share of the model that is resident | MEASURED on the tiny model; see the limit in 12.5 |
+| per-expert precision mix | 4.5 bits per expert on average (2, 4, 8, 4 bits) | MEASURED allocation of the demonstrator (11.5); a model with a different mix has another average |
+| 2.5 bits on average | 210 GB for the whole model | USER (published per-expert allocations on a different model; a reference, not our measurement) |
+
+### 12.3 What the measured clock gives
+
+The same lane arithmetic at the clock the demonstrator closes at (no assumption on the node or on HBM) shows why the numbers below depend on a modern node. A lane does one MAC in `bits` cycles:
+
+| PDK | clock MHz (unit P=8) | token/s target | bits | lanes needed | cell area at the measured node mm2 (P = 128 area per lane) |
+|---|---|---|---|---|---|
+| sky130A | 16.1 | 1 | 4 | 9892.9 | 23 |
+| sky130A | 16.1 | 300 | 4 | 2.97 M | 6921 |
+| gf180mcuD | 16.1 | 1 | 4 | 9892.9 | 73 |
+| gf180mcuD | 16.1 | 300 | 4 | 2.97 M | 22043 |
+
+At 16.1 MHz a single token per second at 4 bits needs about 9.9 thousand lanes (23 mm2 of sky130A cells, 73 mm2 on gf180mcuD, as measured at P = 128); 300 token/s needs 2.97 million lanes, 6,900 mm2 of 130 nm cells. So the speed of a 130 nm or 180 nm version of this design is far below the target, whatever the lane count one could afford. This is about the arithmetic only, not memory.
+
+### 12.4 Cost-constrained sizing: HBM3E x 3, 4, 5 and HBM4 x 2, 3
+
+For each configuration: the capacity and bandwidth of the stacks; the share of the reference model that fits in HBM; the speed if every weight were in HBM (bandwidth at 80 %); the speed when the rest of the model comes from the capacity tier at the hit rate of the measured cache curve; the lanes and the logic silicon area needed to keep up with the HBM (at 1 GHz, 129 x density); the hit rate the capacity tier needs to reach 10, 30 and 100 token/s; and the total cost (the mid price, then the low and high price with the low and high package, as a range). A configuration marked "(over)" costs more than 3,500 USD at the mid price. The rows are for the model as a whole at the precision in the title (4 bits for every expert, the measured mix of 4.5 bits, or 2.5 bits); routing is uniform or Zipf 1 (a skewed, more cache-friendly pattern).
+
+**Inputs that come from builds or simulation (MEASURED):**
+
+| width P (VL) | PDK | cell area um2 (synth) | area per lane um2 | flip-flops |
+|---|---|---|---|---|
+| 8 | sky130A | 44295 | 5537 | 582 |
+| 32 | sky130A | 79578 | 2487 | 1096 |
+| 128 | sky130A | 298488 | 2332 | 4172 |
+| 8 | gf180mcuD | 152639 | 19080 | 582 |
+| 32 | gf180mcuD | 277482 | 8671 | 1096 |
+| 128 | gf180mcuD | 950686 | 7427 | 4172 |
+
+Hit rate against the share of records that fit (4 records per tile; LRU, no prefetch, 2000 tokens, seed 1):
+
+| share of records resident | uniform | zipf 1 | zipf 2 |
+|---|---|---|---|
+| 0.25 | 0.161 | 0.185 | 0.175 |
+| 0.50 | 0.438 | 0.556 | 0.746 |
+| 0.75 | 0.713 | 0.825 | 0.926 |
+| 1.00 | 0.998 | 0.998 | 0.998 |
+
+**4 bits for every expert, uniform routing** (model 336 GB, 18.5 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.32 | 0.24 | 153 | 1.0 | flash/hit rate | 24 k | 0.71 | 0.9243 / 0.9748 / 0.9924 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.43 | 0.36 | 204 | 1.2 | flash/hit rate | 33 k | 0.95 | 0.9243 / 0.9748 / 0.9924 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.54 | 0.48 | 255 | 1.5 | flash/hit rate | 41 k | 1.19 | 0.9243 / 0.9748 / 0.9924 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.21 | 0.14 | 177 | 0.9 | flash/hit rate | 28 k | 0.82 | 0.9243 / 0.9748 / 0.9924 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.32 | 0.24 | 266 | 1.0 | flash/hit rate | 42 k | 1.24 | 0.9243 / 0.9748 / 0.9924 | 3000 (2700 to 3300) |
+
+**4 bits for every expert, zipf 1 routing** (model 336 GB, 18.5 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.32 | 0.29 | 153 | 1.1 | flash/hit rate | 24 k | 0.71 | 0.9243 / 0.9748 / 0.9924 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.43 | 0.45 | 204 | 1.4 | flash/hit rate | 33 k | 0.95 | 0.9243 / 0.9748 / 0.9924 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.54 | 0.60 | 255 | 1.9 | flash/hit rate | 41 k | 1.19 | 0.9243 / 0.9748 / 0.9924 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.21 | 0.16 | 177 | 0.9 | flash/hit rate | 28 k | 0.82 | 0.9243 / 0.9748 / 0.9924 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.32 | 0.29 | 266 | 1.1 | flash/hit rate | 42 k | 1.24 | 0.9243 / 0.9748 / 0.9924 | 3000 (2700 to 3300) |
+
+**the measured mixed allocation (4.5 bits per expert on average), uniform routing** (model 377 GB, 20.8 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.29 | 0.20 | 136 | 0.8 | flash/hit rate | 24 k | 0.71 | 0.9327 / 0.9776 / 0.9933 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.38 | 0.31 | 181 | 1.0 | flash/hit rate | 33 k | 0.95 | 0.9327 / 0.9776 / 0.9933 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.48 | 0.41 | 227 | 1.1 | flash/hit rate | 41 k | 1.19 | 0.9327 / 0.9776 / 0.9933 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.19 | 0.12 | 158 | 0.8 | flash/hit rate | 28 k | 0.82 | 0.9327 / 0.9776 / 0.9933 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.29 | 0.20 | 236 | 0.8 | flash/hit rate | 42 k | 1.24 | 0.9327 / 0.9776 / 0.9933 | 3000 (2700 to 3300) |
+
+**the measured mixed allocation (4.5 bits per expert on average), zipf 1 routing** (model 377 GB, 20.8 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.29 | 0.24 | 136 | 0.9 | flash/hit rate | 24 k | 0.71 | 0.9327 / 0.9776 / 0.9933 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.38 | 0.38 | 181 | 1.1 | flash/hit rate | 33 k | 0.95 | 0.9327 / 0.9776 / 0.9933 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.48 | 0.52 | 227 | 1.4 | flash/hit rate | 41 k | 1.19 | 0.9327 / 0.9776 / 0.9933 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.19 | 0.14 | 158 | 0.8 | flash/hit rate | 28 k | 0.82 | 0.9327 / 0.9776 / 0.9933 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.29 | 0.24 | 236 | 0.9 | flash/hit rate | 42 k | 1.24 | 0.9327 / 0.9776 / 0.9933 | 3000 (2700 to 3300) |
+
+**2.5 bits on average (the user's reference from published results, not our measurement), uniform routing** (model 210 GB, 11.6 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.52 | 0.45 | 245 | 2.2 | flash/hit rate | 24 k | 0.71 | 0.8789 / 0.9596 / 0.9879 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.69 | 0.64 | 327 | 3.4 | flash/hit rate | 33 k | 0.95 | 0.8789 / 0.9596 / 0.9879 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.86 | 0.84 | 408 | 7.4 | flash/hit rate | 41 k | 1.19 | 0.8789 / 0.9596 / 0.9879 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.34 | 0.26 | 284 | 1.6 | flash/hit rate | 28 k | 0.82 | 0.8789 / 0.9596 / 0.9879 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.52 | 0.45 | 426 | 2.2 | flash/hit rate | 42 k | 1.24 | 0.8789 / 0.9596 / 0.9879 | 3000 (2700 to 3300) |
+
+**2.5 bits on average (the user's reference from published results, not our measurement), zipf 1 routing** (model 210 GB, 11.6 GB read per token; lanes of the P = 128 unit, sky130A areas scaled to the assumed node, 1.0 GHz)
+
+| configuration | capacity GB | bandwidth TB/s | share of model in HBM | hit rate | token/s if all weights were in HBM | token/s (HBM and flash) | limited by | lanes to keep up with the HBM | logic silicon mm2 | hit rate needed for 10 / 30 / 100 token/s | total cost USD (mid; low to high) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HBM3E x3 | 108 | 3.54 | 0.52 | 0.57 | 245 | 2.8 | flash/hit rate | 24 k | 0.71 | 0.8789 / 0.9596 / 0.9879 | 2550 (2100 to 3000) |
+| HBM3E x4 | 144 | 4.72 | 0.69 | 0.76 | 327 | 5.0 | flash/hit rate | 33 k | 0.95 | 0.8789 / 0.9596 / 0.9879 | 3000 (2500 to 3500) |
+| HBM3E x5 | 180 | 5.90 | 0.86 | 0.90 | 408 | 12.1 | flash/hit rate | 41 k | 1.19 | 0.8789 / 0.9596 / 0.9879 | 3450 (2900 to 4000) |
+| HBM4 x2 | 72 | 4.10 | 0.34 | 0.32 | 284 | 1.8 | flash/hit rate | 28 k | 0.82 | 0.8789 / 0.9596 / 0.9879 | 2400 (2100 to 2700) |
+| HBM4 x3 | 108 | 6.15 | 0.52 | 0.57 | 426 | 2.8 | flash/hit rate | 42 k | 1.24 | 0.8789 / 0.9596 / 0.9879 | 3000 (2700 to 3300) |
+
+### 12.5 Result: what gives the most token/s under 3,500 USD, and what limits it
+
+Read from the tables above (mid prices, 80 % of the bandwidth, flash at 14 GB/s):
+
+- **Affordable configurations.** HBM3E x 3, 4, 5 cost 2,550, 3,000 and 3,450 USD; HBM4 x 2 and x 3 cost 2,400 and 3,000 USD. All five are under 3,500 USD at the mid price. The range of each (low prices and low package, to high prices and high package) is 2,100 to 4,000 USD: **HBM3E x 5 is over budget at the high end (4,000 USD) and HBM4 x 3 reaches 3,300 USD at most**. The logic silicon is not what costs: the lanes that keep up with the HBM need 0.7 to 1.2 mm2 at the assumed node (about 0.4 USD).
+- **The most token/s under the budget is HBM3E x 5 (3,450 USD at the mid price).** It has the largest capacity (180 GB, 54 % of the 4-bit model, 86 % of the 2.5-bit model) and a bandwidth ceiling of 255 token/s at 4 bits. With the capacity tier behind it, **the speed it reaches is 1.5 to 1.9 token/s at 4 bits (uniform and Zipf 1 routing), 1.1 to 1.4 at the 4.5-bit mix, 7.4 to 12.1 at 2.5 bits.** The same ranking holds for the other four configurations (HBM3E x 4: 1.2 to 1.4, 1.0 to 1.1, 3.4 to 5.0 token/s; HBM4 x 3 about 1 token/s at 4 bits and 2.2 to 2.8 at 2.5 bits). HBM4 has the higher bandwidth ceiling per stack (426 token/s at 2.5 bits for three stacks) but fewer gigabytes per USD (0.06 against 0.08 GB per USD at the mid prices), and capacity decides.
+- **What limits the speed: the capacity tier, that is the hit rate, not the HBM bandwidth and not the compute area.** If every weight were in HBM the five configurations would run at 153 to 266 token/s at 4 bits (bandwidth bound) and 245 to 426 at 2.5 bits. The models do not fit: 335 GB at 4 bits against 72 to 180 GB of HBM. Each token needs 18.5 GB of weights at 4 bits; the part that misses the HBM (46 to 86 % with the measured hit rates) comes at 14 GB/s, which is about 1.3 s per full 18.5 GB. Time per token in the flash-limited regime is `(1 - hit) x 18.5 GB / 14 GB/s`, so the speed is proportional to the flash bandwidth and to `1 / (1 - hit)`. With a flash tier of four such drives (56 GB/s, not priced) the rates in the last row of the 2.5-bit table would be four times higher (HBM3E x 5: 48 token/s at 2.5 bits, Zipf 1); the cost of the extra drives and lanes on the board is not in the 400 USD of the user.
+- **The hit rate the capacity tier needs** (column of the tables, independent of the cache): 10 token/s needs a hit rate of 0.92 at 4 bits (0.93 at the 4.5-bit mix, 0.88 at 2.5 bits), 30 token/s needs 0.97 (0.96 at 2.5 bits), 100 token/s needs 0.992 (0.988 at 2.5 bits). The hit rate of the measured curve at the largest affordable resident share is 0.45 to 0.60 at 4 bits (HBM3E x 5, uniform and Zipf 1) and 0.84 to 0.90 at 2.5 bits. **To reach 100 token/s with 180 GB of HBM, 99 % of the expert reads would have to hit the HBM although only 54 % (4 bits) or 86 % (2.5 bits) of the weights are in it**: that requires a routing so skewed (or a model so predictable, or a predictor of the next experts so good) that it is far beyond anything measured here. At the 2.5-bit allocation and 180 GB, the model almost fits (86 %), which is why that case has the best rates; a model whose size at its precision is below the HBM capacity (360 G parameters at 4 bits, 576 G at 2.5 bits in 180 GB, before the cache for activations and the attention state) would run at the bandwidth ceiling.
+- **The reference point of 300 token/s** is out of reach inside 3,500 USD with this model: at 4 bits no configuration reaches 300 token/s even if all weights were in HBM (maximum 266, HBM4 x 3, 3,000 USD); at 2.5 bits the bandwidth ceiling (408 and 426 token/s for HBM3E x 5 and HBM4 x 3) is above 300, but the capacity tier limits the speed to 12 token/s at best.
+
+### 12.6 The assumptions that move the answer most
+
+1. **The capacity tier** (14 GB/s, one drive, and the hit rate that the real model has on the real routing). The speed is proportional to the flash bandwidth in the limiting regime, and the hit rate enters as `1 / (1 - hit)`. This is the largest lever and the most uncertain input: the hit rate curve here comes from a tiny model whose routing depends only on the token id, with 4 records per tile (see "Limits" below).
+2. **HBM at the price a small customer pays.** The user's range is 400 to 500 USD per HBM3E stack and about 600 USD per HBM4 stack; HBM at contract price for a small customer is **not confirmed** (the large buyers' prices are not offered to a small one, and the supply may not be offered at all). Each 100 USD per stack moves the HBM3E x 5 total by 500 USD, which changes the ranking at the budget line.
+3. **The package.** 500 to 1,100 USD in the user's range, 600 USD of spread, more than the whole logic silicon. Published figures are for datacenter-size packages; none was found for a small package. The silicon for the HBM controller and PHY, the interposer and the power delivery are not modeled here; the user's package and 400 USD lines are assumed to cover them. Power and cooling of five HBM stacks are not estimated here.
+4. **The process node and the clock of the logic.** The logic area at 1 GHz and 129 x the density of sky130A is 0.7 to 1.2 mm2 for the bandwidth of the stacks. Even 100 times that area (120 mm2) would cost about 40 USD at the assumed silicon price, so the logic area is not what limits the cost for any plausible node or clock (the lane count is proportional to `1 / f`: a clock ten times lower needs ten times more lanes). What is not known is whether a lane array of this size streams from HBM at the stack's interface: that is a data-path and layout problem (the width of the HBM interface is 1024 bits per stack), not an area problem, and it was not studied.
+5. **The precision mix.** 2.5 bits on average (user, from published results on another model) gives 7.4 to 12.1 token/s with HBM3E x 5; our measured mix of 4.5 bits gives 1.1 to 1.4. The model size at the chosen precision decides how much of it fits.
+
+### 12.7 Limits: what cannot be concluded from the 130 nm and 180 nm measurements
+
+- **Speed and power of a product.** The demonstrator clocks at 14 to 16 MHz and the power figures are the OpenSTA estimate of a 130 nm or 180 nm netlist at default activity. A 1 GHz logic die in an N5-class process, its power, and a timing closure at that clock were not shown; the lane area is a synthesis area at 130 nm scaled by an assumed density ratio, not a layout at that node.
+- **The hit-rate curve.** It is the LRU hit rate of the tiny model (16 expert records, 4 per tile, routing that depends only on the token id) as a function of the resident share. A real model has hundreds of experts per layer and a routing that depends on the context. The curve gives the shape of the argument (what share of the weights fits, and the steep climb of the hit rate only near 100 %), not the number for a real model. 11.4 shows that no policy of those tried beats LRU beyond noise on that model, and 11.3 shows that prefetch costs more cycles and 32 to 64 % more slow-memory words in every pair, so the demonstrator gives no support for a cleverer capacity-tier policy.
+- **What the demonstrator does show about the product.** The slow memory dominates the time per token in the demonstrator as the capacity tier does in 12.5: with uniform routing the critical tile spends 33 % (2 bits) to 65 % (8 bits) of the cycles per token waiting for the slow memory (11.3). This agrees in kind, not in size, with the result above.
+- **The prices and the node figures** are inputs, not results. The ranking of the configurations changes with the HBM and package price (assumption 2 and 3).
