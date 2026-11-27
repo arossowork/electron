@@ -61,7 +61,7 @@ Baseline: 222.8 M tokens (hw-layout 83.4, hw-circuit 60.6, hw-parts 34.6, orches
 - `tests/test_pipeline.py` fails 2 of 2 with `7 == 0`, also on unmodified source.
 - `maxTurns` for hw-layout and hw-circuit are estimates; per-launch maxima were not measured for them.
 - The UI was not clicked through in a browser. Item 35 assumes `parent_tool_use_id` in the stream, untested on a real stream.
-- The worktree has no `tools/`: use `KRT_DIR=/home/arosso/Personal/electron-token-opt/tools/KiCadRoutingTools`.
+- The worktree has no `tools/`: use `KRT_DIR=~/Personal/electron-token-opt/tools/KiCadRoutingTools`.
 - Item 54 only reports; it does not change the verdict.
 
 ## Replay

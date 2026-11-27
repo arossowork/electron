@@ -113,7 +113,7 @@ Built-in gates do not depend on `limits`: `pnr` fails on a power grid violation;
 
 ## Optional stages
 
-Four stages run only when `chip.yaml` asks for them. A project that does not ask has the seven stages above, the same `status.json` and the same verdict as before. An optional stage that runs must pass, like the others. Their metrics can be used in `limits` (the stage must be enabled, or `check` says so). The run order is `check sim formal fpga synth pnr sta spice signoff equiv gds`. The cheap stages that need only the RTL come first, so `icflow build <proj> --until fpga` stops there; `--until` with a stage the project did not enable is an error.
+Five stages run only when `chip.yaml` asks for them. A project that does not ask has the seven stages above, the same `status.json` and the same verdict as before. An optional stage that runs must pass, like the others. Their metrics can be used in `limits` (the stage must be enabled, or `check` says so). The run order is `check sim formal fpga synth pnr sta thermal spice signoff equiv gds`. The cheap stages that need only the RTL come first, so `icflow build <proj> --until fpga` stops there; `--until` with a stage the project did not enable is an error.
 
 ### `fpga`
 
@@ -150,6 +150,65 @@ spice:
 The stage `spice` runs after `sta` and compares the delay of the worst paths in SPICE with the delay OpenSTA reports. It needs the routed design of the flow (`sta` must have run) and reads nothing else. A path fails when its endpoint does not switch in the simulation (never a made-up delay) or, if `max_error_pct` is set, when its error is above the limit. Without `max_error_pct` the stage passes when every path was simulated. The choice of a limit is a product decision; read the section "SPICE against STA" in `docs/chip-flow.md` before you set one, because the error is not centred on zero.
 
 Metrics: `paths` (a list; per path `kind` setup or hold, `startpoint`, `endpoint`, `sta_ns`, `spice_ns`, `error_pct`, `failed`, `note`, `per_pin`), `paths_simulated`, `paths_failed`, `worst_error_pct`, `mean_abs_error_pct`, `error_spread_pct` (largest minus smallest signed error), `corner`. `limits` can use the scalar ones (`spice.worst_error_pct`, `spice.error_spread_pct`).
+
+### `thermal`
+
+```yaml
+thermal:
+  ambient_c: 25             # C, default 25
+  max_junction_c: 105       # C, limit on the hottest cell of the die. Default 105 (the junction limit of commercial and industrial silicon)
+  power_corner: worst       # `worst` (default): the sta corner with the highest total power; or a corner name from `sta`
+  power_scale: 1.0          # factor on the power of the report (default 1): activity above the default of the report, a hotter use case
+  corner_check: block       # block (default) | warn | off: the junction above the temperature that the timing corners assume
+  die_thickness_um: 300     # default 300
+  die_mm: [2.0, 2.0]        # physical die, mm. Default: the die of the build (DEF DIEAREA). The design is centred in it
+  offset_mm: [0.1, 0.1]     # lower left of the design in the die, mm. Default: centred
+  mount: wirebond           # wirebond (default: die attach, pad, board side) | flipchip (bumps and underfill, substrate)
+  die_attach: {material: die_attach_epoxy, thickness_um: 25}   # defaults as shown
+  package:
+    base: {material: copper, thickness_um: 150}   # pad or substrate under the die attach. Default by mount (copper pad, wirebond)
+    body_material: mould_compound                 # default
+    top_um: 800                                   # body above the die, default 800
+    margin_mm: 1.0                                # body around the die, default 1
+    pad_margin_mm: 0.3                            # pad around the die (wirebond), default 0.3
+  cooling:                                        # one of h_w_m2k, r_k_w, t_c per face
+    top: {h_w_m2k: 10}                            # default: h 10 W/(m2 K)
+    bottom: {r_k_w: 40}                           # default: 40 K/W from the pad to the ambient (small QFN on a board)
+  beol_metal_fraction: 0.25 # area fraction of metal in the interconnect stack, default 0.25
+  beol_via_fraction: 0.02   # area fraction of vias, default 0.02
+  crosscheck: true          # ngspice RC cross-check, default true; false: the stage is not UNVERIFIED but the second method is skipped
+  transient_s: 10           # seconds of a power-on transient; default: none
+  max_cells: 60000          # cells of the finite-volume grid, 1000 to 1000000, default 60000
+  verifies: [R24]
+```
+
+The stage `thermal` runs after `sta`, reads the placed design and the power report of the flow (no place and route is redone), solves heat conduction in the die and its package and checks the result against the same network in ngspice. `thermal: {}` takes every default. Materials come from the table in `icflow/thermal/materials.py` (names listed in "Package study", below). The defaults of the package and the cooling are ESTIMATE values of a small QFN on a board in still air; replace them with your package. The default package gives a small rise for a small die (the die attach under a die of a few tenths of a millimetre is the narrow part), so set `die_mm` when the real die is bigger than the placed design. Read "Thermal analysis" in `docs/chip-flow.md` for what blocks the verdict and what the model leaves out.
+
+Metrics: `verdict`, `t_max_c`, `t_avg_c`, `rise_max_c`, `limit_c`, `margin_c`, `total_power_w`, `power_corner`, `timing_corner_c`, `cells`, `crosscheck_status`, `crosscheck_diff_c`, `crosscheck_tolerance_c`, `transient_peak_c` (with `transient_s`). `limits` can use the scalar ones (`thermal.t_max_c`, `thermal.rise_max_c`).
+
+### Package study (`icflow thermal <file.yaml>`)
+
+A standalone study of a stack of layers and blocks, without a chip build. Examples: `chip/examples/thermal_qfn/study.yaml` (a die in a QFN on a board) and `chip/examples/moe_product/thermal.yaml` (the package of `docs/moe-product.md`). Lengths in the file are mm or um as the key says; powers in W; temperatures in C.
+
+| key | meaning, unit, default |
+|---|---|
+| `name`, `description` | text; `name` is required |
+| `ambient_c`, `limit_c` | C; defaults 25 and 105 |
+| `extent_mm` | `[x, y]` of the domain, mm, required |
+| `grid` | `dx_mm` (lateral cell, default: chosen from `max_cells`), `z_cell_um` (default 200), `max_cells` (default 100000), `transient_max_cells` (default 20000), `crosscheck_max_cells` (default 12000), `crosscheck_transient_max_cells` (default 2000: the largest grid on which ngspice steps through the transient). The grid is coarsened until it fits |
+| `materials` | name to `{k_w_mk, k_xy_w_mk, k_z_w_mk, cv_j_m3k, source}`: your own materials; `k_w_mk` sets both directions |
+| `layers` | bottom to top. Each: `name`, `material`, `thickness_um` (required), `rect_mm` (the layer covers only this rectangle) with `fill` (material outside it, default air), `cells` (z cells, default from the thickness), overrides `k_w_mk`, `k_xy_w_mk`, `k_z_w_mk`, `cv_j_m3k` |
+| `blocks` | rectangles in a layer. Each: `name`, `layer`, `rect_mm`, `power_w` (default 0) or `power_w_mm2`, `heat_at` (`volume` default, `top`, `bottom` of the layer), `material` (replaces the layer material inside), `limit_c` (default the study limit), `dx_mm` (finer cells inside), `profile` (list of `[time_s, factor]`, linear, scales `power_w` in the transient), `stack`, `source` (text), the same overrides |
+| `stack` of a block | dies stacked from the bottom of the layer: elements `{name, thickness_um, material, power_w, limit_c}` or `{repeat: N, each: [elements]}` with `{n}` in the names (quote them in YAML); the element is `block.name` for limits and cases |
+| `boundary` | `top`, `bottom`, `xmin`, `xmax`, `ymin`, `ymax`: lists of `{h_w_m2k}` (to the ambient), `{r_k_w}` (total K/W of the covered area to the ambient) or `{t_c}` (fixed temperature), each with an optional `rect_mm`. A face without an entry is adiabatic |
+| `transient` | `duration_s`, `first_step_s` (default duration/1e5), `steps_per_octave` (default 4), `initial_c` (default ambient). Every block with power switches on at 0 with its `profile` |
+| `cases` | named variants: `name`, `description`, `transient: false`, `blocks` and `layers` (pattern, as `fnmatch` on block, `block.element` or layer names, to overrides: `power_w`, `limit_c`, `k_w_mk` ...), `boundary` (`"top[0]": {h_w_m2k: 50}`), `ambient_c` |
+| `find_resistance` | the largest boundary resistance at which the limits are met: `face`, `entry` (default 0), `lo`, `hi` (K/W), `tol` (default 0.005 K/W), `cases`, `limits` (list of `{title, match, limit_c}`) |
+| `report` | `groups` (`{title, match, limits_c}`: the hottest block matching) and `times_s` for the generated tables |
+
+Materials (`icflow/thermal/materials.py`, with a source for each value): `silicon`, `copper`, `aluminium`, `aluminium_alloy`, `silicon_dioxide`, `air`, `mould_compound`, `tim`, `solder`, `underfill`, `die_attach_epoxy`, `fr4`, `organic_substrate`. A value tagged ESTIMATE in the file is a typical figure, not a datasheet value.
+
+`icflow thermal study.yaml [--case NAME] [--no-crosscheck] [--out DIR] [--sync-note FILE.md]` writes `<study folder>/build/thermal/thermal.json` and `REPORT.md`. `--sync-note` rewrites the blocks `<!-- thermal:cases -->` ... `<!-- /thermal:cases -->` (and `transient`) of a markdown file with the generated tables. Exit code 0 PASS, 1 FAIL or UNVERIFIED, 2 ERROR.
 
 ### `formal`
 

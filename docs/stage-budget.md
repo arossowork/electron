@@ -5,7 +5,7 @@ Target: thermostat requirements to a print-ready layout and firmware in 6 h of w
 - run 4: `electron-e2e-4/projects/thermo-e2e-4` (6.8 h, ended `blocked` at sign-off on bench-only and certificate items);
 - run 5: `electron-e2e-5/projects/thermo-e2e-5` (stopped at 3.5 h in stage 4).
 
-Sources: `.e2e/run.log`, `state.md`, `uv run hwflow time`, and the session transcripts (`~/.claude/projects/-home-arosso-Personal-electron-e2e-N/<session>.jsonl` and `subagents/agent-*.jsonl` with their `.meta.json`), summed per agent: wall minutes, model minutes (tool result to next message), tool minutes, builds, web lookups, reads.
+Sources: `.e2e/run.log`, `state.md`, `uv run hwflow time`, and the session transcripts (`~/.claude/projects/<project>-e2e-N/<session>.jsonl` and `subagents/agent-*.jsonl` with their `.meta.json`), summed per agent: wall minutes, model minutes (tool result to next message), tool minutes, builds, web lookups, reads.
 
 ## Budgets
 

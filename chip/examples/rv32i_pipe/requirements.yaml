@@ -27,3 +27,6 @@ requirements:
   - {id: R9, priority: must, verification: simulation,
      text: "The routed gate-level netlist behaves like the RTL under the same testbench (ISA tests, generated directed, trap and random programs with wait states, built-in directed tests)",
      acceptance: "the gate-level run of the testbench prints PASS (the 40 ISA programs with always-ready and both-random memories; the gate-level subset is stated in README, Verification)"}
+  - {id: R24, priority: should,
+     text: "The junction of the die stays below 105 C and below the temperature of the slowest timing corner, at the power that the timing report gives",
+     acceptance: "the thermal stage reports a maximum below the limit, with the ngspice RC cross-check in agreement"}

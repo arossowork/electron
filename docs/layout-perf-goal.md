@@ -2,7 +2,7 @@ Goal: make the hwflow layout stage converge on its own, quickly and reproducibly
 
 ## Setup
 
-- New worktree `/home/arosso/Personal/electron-layout`, branch `layout-perf`, created from `backlog-impl` (HEAD `71b7830`). Copy `tools/KiCadRoutingTools` from `/home/arosso/Personal/electron-backlog/tools/` (it is untracked). Never touch `main` or the other worktrees.
+- New worktree `~/Personal/electron-layout`, branch `layout-perf`, created from `backlog-impl` (HEAD `71b7830`). Copy `tools/KiCadRoutingTools` from `~/Personal/electron-backlog/tools/` (it is untracked). Never touch `main` or the other worktrees.
 - This session is the orchestrator. It does not write engine code itself: it spawns Sonnet subagents (`model: sonnet`) for each work item, reviews each diff, runs the tests and commits. The session runs with a 400k autocompact window; the UI run gets the same from `evals/harness.py` (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`).
 - Subagents run one after another when they touch the same files (`pcb.py`, `cli.py`). They run in parallel only when their files are disjoint (for example L6 against L1).
 

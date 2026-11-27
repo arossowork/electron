@@ -1,0 +1,143 @@
+# Thermal study of the moe_product package (docs/moe-product.md, sections 10 "Die and package" and 11 "Power and heat").
+# Run:  uv run icflow thermal chip/examples/moe_product/thermal.yaml --sync-note docs/moe-product.md
+# Tags as in the note: USER, PRIMARY, THIRD-PARTY, ESTIMATE. NOTE = a figure of docs/moe-product.md (its tag is given).
+# Everything that the note does not give is tagged `ESTIMATE (study)`: it is a number of this file, not of the note, and the
+# cases at the end bracket it. Nothing here was measured; it is conduction arithmetic on stated inputs.
+name: moe_product_thermal
+description: One logic die and five HBM3E stacks of 12 dies on a silicon interposer, lid, thermal interface and air heat sink (35 C ambient).
+ambient_c: 35            # NOTE section 11: 35 C ambient
+limit_c: 105             # NOTE section 11: 105 C for the HBM (THIRD-PARTY; sources conflict, 95 C appears for some dies). Logic die: ESTIMATE (study), the same.
+extent_mm: [40, 39]      # NOTE section 10: interposer 40 x 39 mm (die 12 x 23, stacks 11 x 11, 1 mm gaps, 2 mm margin). Lid and sink are given the same footprint here: ESTIMATE (study)
+
+grid:
+  dx_mm: 1.0
+  max_cells: 60000
+  transient_max_cells: 12000
+  crosscheck_max_cells: 12000
+
+materials:
+  # Effective layers of the package. No source in the note: ESTIMATE (study). The cases below change the die-to-die layer.
+  dram_bond:
+    {k_w_mk: 1.5, cv_j_m3k: 1.8e6, source: "ESTIMATE (study): micro-bump and non-conductive film layer between two DRAM dies, effective, through and in plane; the note gives no figure; cases bracket it 0.5 to 5"}
+  ubump_layer:
+    {k_w_mk: 1.5, cv_j_m3k: 1.8e6, source: "ESTIMATE (study): micro-bumps and underfill between the interposer and the dies, effective"}
+  c4_layer:
+    {k_w_mk: 1.0, cv_j_m3k: 1.8e6, source: "ESTIMATE (study): C4 bumps and underfill between the interposer and the package substrate, effective"}
+
+layers:                  # bottom to top; the thicknesses are ESTIMATE (study): the note gives the lateral dimensions only
+  - {name: substrate, material: organic_substrate, thickness_um: 1000, cells: 2}
+  - {name: c4, material: c4_layer, thickness_um: 70}
+  - {name: interposer, material: silicon, thickness_um: 100}
+  - {name: ubump, material: ubump_layer, thickness_um: 30}
+  # Logic die and the HBM stacks stand side by side in this layer (710 um: an HBM3E stack of 12 dies is 0.7 to 0.8 mm high;
+  # ESTIMATE (study)). The logic die is thinned to the same height. The gaps between them are moulding compound.
+  - {name: die_layer, material: mould_compound, thickness_um: 710}
+  - {name: tim1, material: tim, thickness_um: 50}
+  - {name: lid, material: copper, thickness_um: 2000, cells: 2}
+  - {name: tim2, material: tim, thickness_um: 100}
+  - {name: heatsink_base, material: aluminium_alloy, thickness_um: 8000, cells: 3}
+
+blocks:
+  # ---- the logic die: x 14 to 26, y 2 to 25 (12 x 23 mm, NOTE section 10, beachfront minimum: the PHY depth is not known, 0 here)
+  - name: logic_die
+    layer: die_layer
+    rect_mm: [14, 2, 26, 25]
+    material: silicon
+    limit_c: 105
+    source: "NOTE section 10: die 12 x 23 mm (276 mm2); placed between the two columns of stacks. Limit 105 C: ESTIMATE (study)"
+  # Compute region: the 51.2 k lanes are 1.49 mm2 (NOTE section 10), here a 1.22 mm square at the middle of the die. Where the
+  # lanes sit on the die is not in the note: ESTIMATE (study). Power: 10.8 W (NOTE section 11, lanes at 1 GHz, scaled x1, ESTIMATE).
+  # The heat is released at the active face, the bottom of the die (flip chip).
+  - name: logic_compute
+    layer: die_layer
+    rect_mm: [19.39, 12.89, 20.61, 14.11]
+    material: silicon
+    power_w: 10.831
+    heat_at: bottom
+    dx_mm: 0.3
+    source: "NOTE sections 10 and 11: 1.49 mm2, 10.8 W (ESTIMATE in the note); position ESTIMATE (study)"
+  # PHY strips along the die edges next to the stacks, 1 mm deep. The note: the PHY power is NOT KNOWN and is not included
+  # (power 0 here); the depth is not known either. The cases `logic_x3_phy` and `worst` add a power as a bracket.
+  - {name: phy_s1, layer: die_layer, rect_mm: [14, 2, 15, 13], power_w: 0, heat_at: bottom, source: "NOTE section 11: PHY power not known; strip geometry ESTIMATE (study)"}
+  - {name: phy_s2, layer: die_layer, rect_mm: [14, 14, 15, 25], power_w: 0, heat_at: bottom}
+  - {name: phy_s3, layer: die_layer, rect_mm: [25, 2, 26, 13], power_w: 0, heat_at: bottom}
+  - {name: phy_s4, layer: die_layer, rect_mm: [25, 14, 26, 25], power_w: 0, heat_at: bottom}
+  - {name: phy_s5, layer: die_layer, rect_mm: [14.5, 24, 25.5, 25], power_w: 0, heat_at: bottom}
+
+  # ---- five HBM3E stacks of 12 DRAM dies on a base die, 11 x 11 mm (NOTE section 10: S1, S2 left, S3, S4 right, S5 on top)
+  # Per stack, nominal: HBM read 25.93 W (129.63 W / 5 stacks, 3.44 pJ per bit at 0.8 x peak bandwidth, THIRD-PARTY energy, NOTE
+  # section 11) plus idle 2 W (the low end of 2 to 3 W per stack, THIRD-PARTY) = 27.93 W. How that splits between the base die
+  # and the 12 DRAM dies is NOT in the note: ESTIMATE (study), 20 % in the base die (5.585 W), 80 % in the DRAM (1.862 W per die).
+  # Die and bond-layer thicknesses: ESTIMATE (study), 50 + 12 x (10 + 45) = 710 um.
+  - &stack
+    name: hbm_s1
+    layer: die_layer
+    rect_mm: [2, 2, 13, 13]
+    source: "NOTE sections 10 and 11; split of the power, thicknesses and the bond-layer conductivity: ESTIMATE (study)"
+    stack:
+      - {name: base, thickness_um: 50, material: silicon, power_w: 5.585}
+      - repeat: 12
+        each:
+          - {name: "bond{n}", thickness_um: 10, material: dram_bond}
+          - {name: "dram{n}", thickness_um: 45, material: silicon, power_w: 1.862, limit_c: 105}
+  - {<<: *stack, name: hbm_s2, rect_mm: [2, 14, 13, 25]}
+  - {<<: *stack, name: hbm_s3, rect_mm: [27, 2, 38, 13]}
+  - {<<: *stack, name: hbm_s4, rect_mm: [27, 14, 38, 25]}
+  - {<<: *stack, name: hbm_s5, rect_mm: [14.5, 26, 25.5, 37]}
+
+boundary:
+  # The cooler: the air heat sink (fins, fan) as one resistance from the top of the heat-sink base to the ambient. 0.37 K/W is the
+  # value that the note derives for the nominal power with a placeholder of 15 C inside the stack (NOTE section 11, ESTIMATE).
+  top: [{r_k_w: 0.37}]
+  # The board side: natural convection, small against the top. ESTIMATE (study).
+  bottom: [{h_w_m2k: 10}]
+
+transient:               # power-on: every block switches on at t = 0 from a die at the ambient temperature
+  duration_s: 100
+  first_step_s: 0.001
+  steps_per_octave: 3
+
+cases:                   # the unknowns of the note, bracketed. Powers in W per stack element (see above)
+  - name: nominal
+    description: "NOTE mid values: 3.44 pJ per bit, 2 W idle per stack, logic 10.8 W, PHY 0 W (not in the note), 20 % of a stack in the base die, bond layer 1.5 W/(m K)"
+  - name: bond_good
+    description: "die-to-die layer 5 W/(m K) (dummy copper bumps or thermal TSVs); the rest nominal"
+    transient: false
+    blocks: {"hbm_s*.bond*": {k_w_mk: 5.0}}
+  - name: bond_poor
+    description: "die-to-die layer 0.5 W/(m K) (plain film and underfill); the rest nominal"
+    transient: false
+    blocks: {"hbm_s*.bond*": {k_w_mk: 0.5}}
+  - name: hbm_high
+    description: "HBM at 4 pJ per bit (151 W for the five) and 3 W idle per stack: 33.15 W per stack (NOTE section 11, high end); the rest nominal"
+    transient: false
+    blocks: {"hbm_s*.base": {power_w: 6.629}, "hbm_s*.dram*": {power_w: 2.210}}
+  - name: logic_x3_phy
+    description: "logic power x3 = 32.5 W (NOTE section 11) and a PHY power of 4 W per stack (20 W: bracket, not in the note); the rest nominal"
+    transient: false
+    blocks: {logic_compute: {power_w: 32.493}, "phy_s*": {power_w: 4.0}}
+  - name: worst
+    description: "everything adverse at once: HBM 4 pJ per bit and 3 W idle, 40 % of it in the base die, logic x3, PHY 20 W, bond layer 0.5 W/(m K)"
+    blocks:
+      "hbm_s*.base": {power_w: 13.259}
+      "hbm_s*.dram*": {power_w: 1.657}
+      "hbm_s*.bond*": {k_w_mk: 0.5}
+      logic_compute: {power_w: 32.493}
+      "phy_s*": {power_w: 4.0}
+
+find_resistance:         # the largest cooler resistance at which the DRAM limit is just met
+  face: top
+  entry: 0
+  lo: 0.02
+  hi: 5
+  tol: 0.005
+  cases: [nominal, worst]
+  limits:
+    - {title: the DRAM at 105 C, match: "hbm_s*.dram*", limit_c: 105}
+    - {title: the DRAM at 95 C, match: "hbm_s*.dram*", limit_c: 95}
+
+report:
+  groups:
+    - {title: hottest DRAM die, match: "hbm_s*.dram*", limits_c: [95, 105]}
+    - {title: logic compute region, match: logic_compute}
+    - {title: HBM base die, match: "hbm_s*.base"}

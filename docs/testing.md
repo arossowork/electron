@@ -7,7 +7,7 @@ separate thing (see "Evals harness").
 
 | tier | command | runtime | what it runs |
 |---|---|---|---|
-| fast | `uv run pytest -q -m "not slow"` | 6 min 41 s (518 tests; the layout corpus adds 71 s) | everything except tests marked `slow` |
+| fast | `uv run pytest -q -m "not slow"` | about 10 minutes (1658 tests, of which 734 in `chip/`; counted 2026-11-27 with `--collect-only`) | everything except tests marked `slow` |
 | slow | `uv run pytest -q -m slow` | 50 min (37 tests; routing the layout corpus is 35 min of it) | end-to-end builds and router or DRC runs over 15 s |
 | full | `uv run pytest -q` | about 57 min | both tiers; run it before a merge |
 

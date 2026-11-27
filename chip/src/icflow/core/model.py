@@ -7,10 +7,11 @@ from pathlib import Path
 
 # The pipeline order. Limits address metrics by `<stage>.<key>`, so the names live here, below the pipeline.
 STAGE_NAMES = ("check", "sim", "synth", "pnr", "sta", "signoff", "gds")
-# Optional stages run only when chip.yaml asks for them (keys `formal`, `fpga`, `spice`). ALL_STAGE_NAMES is the run
-# order. The cheap stages that need only the RTL come early, the ones that read a layout result come after it.
-OPTIONAL_STAGES = ("formal", "fpga", "spice", "equiv")
-ALL_STAGE_NAMES = ("check", "sim", "formal", "fpga", "synth", "pnr", "sta", "spice", "signoff", "equiv", "gds")
+# Optional stages run only when chip.yaml asks for them (keys `formal`, `fpga`, `spice`, `thermal`). ALL_STAGE_NAMES is the
+# run order. The cheap stages that need only the RTL come early, the ones that read a layout result come after it. `thermal`
+# reads the placed design and the power report that `sta` writes, takes seconds, and comes right after `sta`.
+OPTIONAL_STAGES = ("formal", "fpga", "thermal", "spice", "equiv")
+ALL_STAGE_NAMES = ("check", "sim", "formal", "fpga", "synth", "pnr", "sta", "thermal", "spice", "signoff", "equiv", "gds")
 
 PRIORITIES = ("must", "should", "could")
 # `simulation` and `limit` are proved by the flow (linked tests, linked limits). The others are manual and need an
@@ -142,6 +143,7 @@ class Project:
     fpga: object = None                     # core.specs.FpgaSpec, when the project asks for the fpga stage
     formal: object = None                   # core.specs.FormalSpec: the formal and equiv stages
     spice: object = None                    # core.specs.SpiceSpec: the spice stage
+    thermal: object = None                  # thermal.spec.ThermalSpec: the thermal stage
     extra_files: dict[str, tuple[str, ...]] = field(default_factory=dict)   # test name -> its `extra_sources` resolved
     bench_files: dict[str, str] = field(default_factory=dict)               # test name -> its bench, normalized
     include_files: tuple[str, ...] = ()     # files reached by `include from the sources, benches and extra sources
@@ -156,5 +158,6 @@ def active_stages(project: Project | None) -> tuple[str, ...]:
     """The stages that run for this project, in order: the core ones and the optional ones it asked for."""
     on = {"formal": bool(project and project.formal and project.formal.tasks),
           "equiv": bool(project and project.formal and project.formal.equiv),
-          "fpga": bool(project and project.fpga), "spice": bool(project and project.spice)}
+          "fpga": bool(project and project.fpga), "spice": bool(project and project.spice),
+          "thermal": bool(project and project.thermal)}
     return tuple(n for n in ALL_STAGE_NAMES if n not in OPTIONAL_STAGES or on[n])

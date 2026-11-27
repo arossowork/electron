@@ -43,3 +43,10 @@ limits:
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R8]}
   - {name: antenna_clean, metric: signoff.antenna_violations, max: 0, verifies: [R8]}
   - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R8]}
+
+# Optional stage: the junction temperature from the power of the sta report (docs/chip-flow.md, "Thermal analysis").
+thermal:
+  ambient_c: 25
+  max_junction_c: 105
+  die_mm: [2.0, 2.0]
+  verifies: [R24]

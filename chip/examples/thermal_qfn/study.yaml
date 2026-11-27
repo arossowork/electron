@@ -1,0 +1,43 @@
+# A small generic package study: a 2.5 mm die in a 5 x 5 mm QFN with an exposed pad, soldered to a 30 x 30 mm two-layer board.
+# Run:  uv run icflow thermal chip/examples/thermal_qfn/study.yaml
+# Every figure is an ESTIMATE written for this example (typical QFN dimensions); none was measured.
+name: qfn_on_board
+description: 1.0 W in a 2.5 mm die, QFN 5 x 5 mm with exposed pad, soldered on a 30 x 30 mm board with a copper plane, still air.
+ambient_c: 25
+limit_c: 125                 # junction limit of the part (ESTIMATE: typical datasheet Tj max)
+extent_mm: [30, 30]
+
+grid: {dx_mm: 1.0, z_cell_um: 150}
+
+layers:                      # bottom to top
+  - {name: board, material: fr4, thickness_um: 1600, cells: 4}
+  - {name: board_cu, material: copper, thickness_um: 35}                     # 1 oz copper plane over the whole board
+  - {name: solder, material: solder, thickness_um: 75, rect_mm: [13.4, 13.4, 16.6, 16.6], fill: air}   # under the exposed pad
+  - {name: leadframe, material: copper, thickness_um: 200, rect_mm: [13.4, 13.4, 16.6, 16.6], fill: mould_compound}
+  - {name: attach, material: die_attach_epoxy, thickness_um: 25, rect_mm: [13.75, 13.75, 16.25, 16.25], fill: mould_compound}
+  - {name: die_layer, material: silicon, thickness_um: 300, rect_mm: [13.75, 13.75, 16.25, 16.25], fill: mould_compound}
+  - {name: mould, material: mould_compound, thickness_um: 400, rect_mm: [12.5, 12.5, 17.5, 17.5], fill: air}
+
+blocks:
+  - {name: core, layer: die_layer, rect_mm: [14.25, 14.25, 15.75, 15.75], power_w: 1.0, heat_at: bottom, limit_c: 125, dx_mm: 0.25,
+     source: "ESTIMATE: 1.0 W in a 1.5 mm square at the active face"}
+
+boundary:
+  top: [{h_w_m2k: 10}]       # natural convection, still air (ESTIMATE)
+  bottom: [{h_w_m2k: 10}]
+
+transient: {duration_s: 200, first_step_s: 0.01, steps_per_octave: 3}
+
+cases:
+  - name: still_air
+    description: natural convection on both sides of the board (h 10 W/(m2 K)), the case above
+  - name: fan
+    description: forced air, h 50 W/(m2 K) on both faces
+    boundary: {"top[0]": {h_w_m2k: 50}, "bottom[0]": {h_w_m2k: 50}}
+  - name: no_plane
+    description: the copper plane replaced by FR4 (conductivity 0.8 W/(m K)), still air
+    layers: {board_cu: {k_w_mk: 0.8}}
+
+report:
+  groups:
+    - {title: the junction, match: core, limits_c: [105, 125]}

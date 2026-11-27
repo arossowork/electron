@@ -8,7 +8,7 @@ import yaml
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
 
-OPTIONAL_KEYS = ("fpga", "formal", "spice")          # chip.yaml keys that switch on optional stages
+OPTIONAL_KEYS = ("fpga", "formal", "spice", "thermal")          # chip.yaml keys that switch on optional stages
 OPTIONAL_REQ = re.compile(r"^R2\d$")                  # requirements the examples add for those stages (R20 to R29)
 
 

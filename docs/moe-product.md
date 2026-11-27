@@ -438,6 +438,40 @@ HBM read energy: 2.5 to 4 pJ per bit, 3.44 as the middle (THIRD-PARTY; whether i
 
 **Heat.** About 150 W at mid values (115 to 177 W over the HBM energy range). HBM dominates: the logic at 10.8 W is 7 % of it. The HBM limit is 105 C (THIRD-PARTY; sources conflict, 95 C appears for some dies). With a 35 C ambient and an unknown rise inside the stack (15 C is a placeholder) the cooler must have a thermal resistance of 0.37 K/W or less. That is a large forced-air heat sink or a liquid cold plate, not a passive part; it is **not in the user's 400 USD** unless the enclosure is the heat sink. The heat flux is low (about 0.25 W/mm2 over the 605 mm2 of the stacks, against about 0.86 W/mm2 for an H100: 700 W over 814 mm2, ESTIMATE from memory). Five stacks at slightly different heights need a compliant thermal interface. The scaling of the logic power does not change this answer: even 3 times the scaled value is 33 W.
 
+### Thermal study
+
+`chip/examples/moe_product/thermal.yaml` is a conduction model of the package: the logic die and five HBM stacks of 12 DRAM dies on a silicon interposer on an organic substrate, under a moulded fill, a thermal interface, a copper lid, a second interface and an aluminium heat-sink base; the air heat sink is one resistance of 0.37 K/W from the sink base to the 35 C ambient (the value derived above), and 10 W/(m2 K) on the board side. It uses the same solver and ngspice cross-check as the chip flow (`docs/chip-flow.md`, "Optional stage: thermal analysis"). Run: `uv run icflow thermal chip/examples/moe_product/thermal.yaml --sync-note docs/moe-product.md` (steady state of one case in a few seconds, the whole file with six cases, the resistance searches and the power-on transient in about two minutes).
+
+**What is an estimate.** The lateral dimensions (die 12 x 23 mm, stacks 11 x 11 mm, interposer 40 x 39 mm) and the powers are the ones of sections 10 and 11 with their tags. Everything else is `ESTIMATE (study)`, a typical figure written for the study and not measured or taken from a datasheet: the thickness of every layer (stack 710 um: 50 um base die and 12 x (45 um DRAM + 10 um bond)), the conductivity of the layers between the dies (1.5 W/(m K), bracketed 0.5 to 5), the split of the stack power between the base die (20 %) and the DRAM (80 %), the position and size of the compute region (1.22 mm square, 1.49 mm2, at the die centre), the interface and substrate conductivities, the lid and heat-sink-base sizes (same footprint as the interposer) and the board-side convection. Material values come with a source in `icflow/thermal/materials.py`. The PHY power is not in the note: it is 0 in the nominal case and 4 W per stack in two bracketing cases. The heat sink is a single resistance, so airflow and fin effects are not modelled. Treat the figures below as a sensitivity study of the note's own numbers, accurate to what the unknowns allow (the bond-layer cases alone move the hottest DRAM die by about 20 K).
+
+<!-- thermal:cases -->
+| case | total W | hottest DRAM die, max C | hottest DRAM die <= 95 C | hottest DRAM die <= 105 C | logic compute region, max C | HBM base die, max C | cooler resistance at which the DRAM at 105 C is just met, K/W | cooler resistance at which the DRAM at 95 C is just met, K/W |
+|---|---|---|---|---|---|---|---|---|
+| nominal | 150.5 | 115.4 | no | no | 138.3 | 115.7 | 0.297 | 0.231 |
+| bond_good | 150.5 | 109.1 | no | no | 138.2 | 109.2 | not searched | not searched |
+| bond_poor | 150.5 | 131.0 | no | no | 138.5 | 131.7 | not searched | not searched |
+| hbm_high | 176.6 | 129.6 | no | no | 149.1 | 129.9 | not searched | not searched |
+| logic_x3_phy | 192.1 | 133.1 | no | no | 238.6 | 133.4 | not searched | not searched |
+| worst | 218.2 | 171.2 | no | no | 249.8 | 173.1 | 0.0649 | 0.025 or less |
+<!-- /thermal:cases -->
+
+The temperature of the hottest die over time after switching on at 35 C (every block at its full power at t = 0; the logic rows come from a coarser grid of about 2 mm cells and are capped at the steady value, so the early hot-spot figures are lower bounds):
+
+<!-- thermal:transient -->
+| case | temperature of | 1 ms | 10 ms | 100 ms | 1 s | 10 s | 100 s |
+|---|---|---|---|---|---|---|---|
+| nominal | everything | 47.6 | 73.0 | 84.7 | 89.3 | 112.7 | 138.3 |
+| nominal | hottest DRAM die | 35.2 | 36.7 | 44.1 | 54.0 | 79.3 | 115.4 |
+| nominal | logic compute region | 47.6 | 73.0 | 84.7 | 89.3 | 112.7 | 138.3 |
+| nominal | HBM base die | 35.3 | 36.6 | 44.1 | 54.1 | 79.6 | 115.7 |
+| worst | everything | 72.8 | 148.9 | 184.3 | 193.7 | 228.2 | 249.8 |
+| worst | hottest DRAM die | 35.3 | 37.6 | 50.5 | 74.1 | 117.0 | 171.2 |
+| worst | logic compute region | 72.8 | 148.9 | 184.3 | 193.7 | 228.2 | 249.8 |
+| worst | HBM base die | 35.6 | 38.1 | 51.0 | 75.2 | 118.7 | 173.1 |
+<!-- /thermal:transient -->
+
+**What it says.** At nominal power (150 W) with the 0.37 K/W cooler of this note, the hottest DRAM die is 115 C, not under 105 C: the rise inside the stack is about 25 K, not the 15 K placeholder used above, and the base die and the DRAM dies are within 1 K of each other because the stack carries the heat of all its dies through the base. The cooler that just meets 105 C has 0.30 K/W; for 95 C it is 0.23 K/W; in the worst bracket (HBM at 4 pJ per bit and 3 W idle, 40 % of it in the base die, logic x3, 20 W of PHY, a poor bond layer) it is 0.065 K/W for 105 C, which no air heat sink reaches. The die-to-die layer is the largest unknown in the stack: 0.5 W/(m K) gives 131 C and 5 W/(m K) 109 C at the same cooler. The compute region of the logic die, at 10.8 W in 1.5 mm2 (7 W/mm2), reaches about 138 C against 105 C if the same limit is applied to it; its limit is not given in the note and the 105 C used here is an assumption, so this row says that a compute region as dense as assumed needs either a spread of the lanes over the die or a lower power per area, and that the place of the lanes matters more than their total power. The power-on transient passes the DRAM limit of 105 C after about 33 s at nominal power and 8 s in the worst bracket, so a short benchmark does not see the steady-state temperature but a long decode run does. The cross-check in ngspice agrees with the solver to 1e-9 K on the steady state of the nominal case; the transient of this model was not compared in ngspice (the model is larger than the 2000 cells that ngspice steps through in reasonable time) and is checked by the closed-form tests only. The numbers here follow from the stated inputs and do not predict a measured product.
+
 ## 12. Start-up and prefill
 
 **Start-up.** The backbone is read from flash into HBM once: 172.5 GB at 14 GB/s (ESTIMATE, one PCIe 5.0 x4 drive) is 12.3 s. Engram stays on flash. The drive must hold 369 GB (backbone and Engram, one copy each) plus the checkpoint it was converted from if that is kept.

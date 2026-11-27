@@ -165,6 +165,8 @@ def validate(project: Project) -> list[Issue]:
         items.append(("fpga", "fpga", project.fpga.verifies))
     if project.spice:
         items.append(("spice", "spice", project.spice.verifies))
+    if project.thermal:
+        items.append(("thermal", "thermal", project.thermal.verifies))
     for where, name, verifies in items:
         for rid in verifies:
             if rid not in ids:
@@ -182,7 +184,7 @@ def validate(project: Project) -> list[Issue]:
         if q.verification == "limit" and q.id not in limited:
             out.append(Issue("error", "no-link", "verification is 'limit' but no limit verifies it", w))
         if q.verification == "formal" and q.id not in proved:
-            out.append(Issue("error", "no-link", "verification is 'formal' but no formal task, equiv, fpga or spice item verifies it", w))
+            out.append(Issue("error", "no-link", "verification is 'formal' but no formal task, equiv, fpga, spice or thermal item verifies it", w))
         if q.verification in AUTO_METHODS or q.verification is None:
             if not has_auto:
                 sev = "error" if q.priority == "must" else "warning"

@@ -26,6 +26,8 @@ SUMMARY: dict[str, tuple[tuple[str, str, str], ...]] = {
              ("fits", "fits", "")),
     "equiv": (("netlists", "netlists_compared", ""), ("mismatches", "mismatches", ""), ("unverified", "unverified", "")),
     "spice": (("paths", "paths_simulated", ""), ("worst error", "worst_error_pct", " %")),
+    "thermal": (("Tmax", "t_max_c", " C"), ("limit", "limit_c", " C"), ("power", "total_power_w", " W"),
+                ("cross-check", "crosscheck_status", ""), ("diff", "crosscheck_diff_c", " C")),
 }
 
 

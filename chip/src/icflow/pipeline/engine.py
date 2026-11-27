@@ -81,6 +81,8 @@ def carry_over(previous: dict | None, project: Project | None, results: Sequence
         o = old.get(name)
         if o is None or o["status"] == SKIPPED:
             break
+        if name == "thermal" and (o.get("metrics") or {}).get("config_hash") != project.thermal.digest:
+            break                    # computed with another `thermal` key: not current
         r = StageResult.from_dict(o)
         r.carried = True
         r.messages = [f"carried over from the previous build: the project and the results of the stages up to {until} "
@@ -138,13 +140,52 @@ def _run_one(stage: Stage, ctx: StageContext) -> StageResult:
     return res
 
 
+def _usable_results(project: Project, stored: dict) -> list[StageResult]:
+    """The stored results that are still current for this project: every stage that ran, except a thermal result computed
+    from another `thermal` key (the hash of the project leaves that key out, so the stage keeps the hash of its own)."""
+    out = []
+    for st in stored.get("stages", []):
+        if st["status"] == SKIPPED:
+            continue
+        if st["stage"] == "thermal" and project.thermal is not None and \
+                (st.get("metrics") or {}).get("config_hash") != project.thermal.digest:
+            continue
+        out.append(StageResult.from_dict(st))
+    return out
+
+
 def current_status(project: Project) -> dict:
     """The stored status when it belongs to this project as it is now; else a status with every stage not run and
-    a note saying why (no build yet, or the project changed since the build)."""
+    a note saying why (no build yet, or the project changed since the build). A stored status that predates the `thermal` key,
+    or holds a thermal result of another key, is rebuilt with that stage not run."""
     stored = status_mod.read_status(project.build_dir)
     if stored is not None and stored.get("project_hash") == status_mod.project_hash(project):
-        return stored
+        names = [s["stage"] for s in stored.get("stages", [])]
+        usable = _usable_results(project, stored)
+        if names == list(active_stages(project)) and len(usable) == sum(s["status"] != SKIPPED for s in stored["stages"]):
+            return stored
+        return build_status(project, project.pdk.name, stored.get("until", active_stages(project)[-1]), usable)
     s = build_status(project, project.pdk.name, active_stages(project)[-1], [])
     s["note"] = ("no build results yet; run `icflow build`" if stored is None else
                  "the stored results are from an older project (stale) and are ignored; run `icflow build`")
     return s
+
+
+def run_stage_on_build(project: Project, runner: ToolRunner, name: str, write: bool = True) -> tuple[StageResult, dict | None]:
+    """Run one stage against the files an earlier build left, without running the stages before it again (the stage must read
+    only those files: `thermal` does). The stored status is updated with the new result when it belongs to this project;
+    otherwise the status is left alone and None is returned in its place."""
+    from .stages import default_stages
+    ctx = StageContext(project.dir, runner, project.pdk.name)
+    ctx.project = project
+    stage = next(s for s in default_stages() if s.name == name)
+    res = _run_one(stage, ctx)
+    stored = status_mod.read_status(project.build_dir)
+    if stored is None or stored.get("project_hash") != status_mod.project_hash(project):
+        return res, None
+    results = [r for r in _usable_results(project, stored) if r.stage != name] + [res]
+    status = build_status(project, project.pdk.name, stored.get("until", name), results)
+    if write:
+        status_mod.write_atomic(status_mod.status_path(project.build_dir), status_mod.dumps(status))
+        status_mod.write_atomic(status_mod.report_path(project.build_dir), report_mod.render(project, status))
+    return res, status

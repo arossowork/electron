@@ -33,3 +33,6 @@ requirements:
   - {id: R22, priority: should,
      text: "A frame is a start bit (0), eight data bits least significant first, a stop bit (1); busy is high for the whole frame and tx is 1 when idle; a start pulse while busy is ignored",
      acceptance: "the formal task uart_frame_prove proves the frame format and busy for every state, at CLKS_PER_BIT 434, by induction"}
+  - {id: R24, priority: should,
+     text: "The junction of the die stays below 105 C at the power that the timing report gives, in a small QFN package at 25 C ambient",
+     acceptance: "the thermal stage solves the die and package conduction, the ngspice RC cross-check agrees, and the maximum is below the limit"}

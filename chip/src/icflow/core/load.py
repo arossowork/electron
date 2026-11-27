@@ -12,10 +12,11 @@ from ..pdk import PDK_NAME
 from .model import (ALL_STAGE_NAMES, DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, SIMULATORS, TEST_KINDS, TEST_LEVELS,
                     TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Pnr, Project, Requirement, SimTest, Target)
 from .profiles import PROFILES
+from ..thermal.spec import load_thermal
 from .specs import load_formal, load_fpga, load_spice
 
 TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "pnr", "target", "tests", "limits",
-            "max_ir_drop_pct", "fpga", "formal", "spice")
+            "max_ir_drop_pct", "fpga", "formal", "spice", "thermal")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -370,5 +371,6 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
                       limits=tuple(limits), requirements=tuple(reqs), product=product,
                       max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit,
                       fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")),
-                      spice=load_spice(ctx, raw.get("spice")))
+                      spice=load_spice(ctx, raw.get("spice")),
+                      thermal=load_thermal(ctx, raw.get("thermal")) if "thermal" in raw else None)
     return project, ctx.issues

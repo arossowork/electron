@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hwflow</title>
+<title>electron: PCB and chip design</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#0f172a">
@@ -12,8 +12,13 @@
 <body>
 <header>
   <button id="menu" aria-label="Projects">☰</button>
-  <h1>hwflow</h1>
+  <h1>electron</h1>
+  <div id="modes" role="tablist" aria-label="Project type">
+    <button role="tab" id="mode-pcb" aria-selected="true" data-mode="pcb">PCB</button>
+    <button role="tab" id="mode-chip" aria-selected="false" data-mode="chip">Chip</button>
+  </div>
   <span id="pname"></span>
+  <button id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark">&#9680;</button>
   <select id="model" aria-label="Model">
     <option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option>
   </select>
@@ -21,8 +26,13 @@
 <main>
   <aside id="side">
     <button id="new" class="primary">New product</button>
+    <p id="sidehint" class="muted small" hidden>Chip projects are the folders with a <code>chip.yaml</code> under <code>chip/examples</code> and <code>chip/projects</code>.</p>
     <ul id="projects"></ul>
   </aside>
+  <div id="panes" role="tablist" aria-label="Show">
+    <button role="tab" data-pane="panel" aria-selected="true">Results</button>
+    <button role="tab" data-pane="chat" aria-selected="false">Chat</button>
+  </div>
   <section id="chat">
     <details id="usage" hidden><summary></summary><table><thead><tr><th>agent</th><th>runs</th><th>turns</th><th>time</th><th>tokens</th><th>model</th></tr></thead><tbody></tbody></table></details>
     <div id="log"></div>
@@ -39,8 +49,10 @@
     </form>
   </section>
   <section id="panel">
+    <div id="chiphead" hidden></div>
     <nav id="tabs"></nav>
     <div id="view"><p class="muted">Pick or create a product.</p></div>
+    <details id="jobbox" hidden><summary></summary><pre id="joblog" tabindex="0" aria-live="off"></pre></details>
   </section>
 </main>
 <dialog id="newdlg">
@@ -53,5 +65,7 @@
 </dialog>
 <script src="md.js"></script>
 <script src="app.js"></script>
+<script src="chip.js"></script>
+<script src="chipviews.js"></script>
 </body>
 </html>

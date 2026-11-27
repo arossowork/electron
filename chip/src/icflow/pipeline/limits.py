@@ -68,4 +68,11 @@ def evaluate_checks(project, results: dict[str, dict]) -> list[dict]:
         if isinstance(rec, dict) and "paths_failed" in rec:
             ok = rec["paths_failed"] == 0 and rec.get("paths_simulated", 0) > 0
         rows.append({"name": "spice", "kind": "spice", "ok": ok, "verifies": list(project.spice.verifies), "note": ""})
+    if project.thermal and project.thermal.verifies:
+        rec = results.get("thermal")
+        ok = None
+        if isinstance(rec, dict) and rec.get("verdict") in ("PASS", "FAIL"):
+            ok = rec["verdict"] == "PASS"
+        rows.append({"name": "thermal", "kind": "thermal", "ok": ok, "verifies": list(project.thermal.verifies),
+                     "note": "" if ok is not None else "the thermal result is inconclusive or missing"})
     return rows

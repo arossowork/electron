@@ -19,11 +19,16 @@ SCHEMA = "icflow.status/1"
 
 def project_hash(project: Project) -> str:
     """Hash of the parsed chip.yaml and requirements.yaml (comments and key order do not count) and of the bytes of
-    every source, bench, data, extra source and included file (also those of sibling folders), plus the PDK in use. Results of another hash are stale."""
+    every source, bench, data, extra source and included file (also those of sibling folders), plus the PDK in use. Results of another hash are stale.
+    The `thermal` key of chip.yaml is left out: only the thermal stage reads it, and that stage keeps the hash of its own key in
+    its metrics (`config_hash`), so changing it does not invalidate the other stages (see `engine.current_status`)."""
     parts: list = [project.pdk.name, project.pdk.cell_library]
     for name in ("chip.yaml", "requirements.yaml"):
         p = project.dir / name
-        parts.append(yaml.safe_load(p.read_text()) if p.is_file() else None)
+        data = yaml.safe_load(p.read_text()) if p.is_file() else None
+        if name == "chip.yaml" and isinstance(data, dict):
+            data = {k: v for k, v in data.items() if k != "thermal"}      # nothing reads the thermal key but its own stage
+        parts.append(data)
     extra = {f for fs in project.extra_files.values() for f in fs}
     benches = {paths.bench_rel(project, t) for t in project.tests}
     files = sorted(set(project.source_files) | set(project.data_files) | set(project.include_files) | set(project.aux_files)

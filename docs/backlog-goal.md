@@ -1,4 +1,4 @@
-Goal: implement the open items of the hwflow improvement backlog, in this repo, on branch `token-opt` (worktree `/home/arosso/Personal/electron-token-opt`), and prove each one with a deterministic test or a measured number.
+Goal: implement the open items of the hwflow improvement backlog, in this repo, on branch `token-opt` (worktree `~/Personal/electron-token-opt`), and prove each one with a deterministic test or a measured number.
 
 ## Context
 

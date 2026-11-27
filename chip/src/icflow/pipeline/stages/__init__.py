@@ -47,7 +47,7 @@ class Stage:
 
 
 def default_stages() -> tuple[Stage, ...]:
-    from . import check, equiv, formal, fpga, gds, pnr, signoff, sim, spice, sta, synth
+    from . import check, equiv, formal, fpga, gds, pnr, signoff, sim, spice, sta, synth, thermal
     mods = {"check": check, "sim": sim, "formal": formal, "fpga": fpga, "synth": synth, "pnr": pnr, "sta": sta,
-            "spice": spice, "signoff": signoff, "equiv": equiv, "gds": gds}
+            "spice": spice, "thermal": thermal, "signoff": signoff, "equiv": equiv, "gds": gds}
     return tuple(Stage(n, mods[n].run) for n in ALL_STAGE_NAMES)

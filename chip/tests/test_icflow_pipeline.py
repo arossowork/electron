@@ -36,7 +36,7 @@ def run(path, until="gds", stages=None, runner=None, pdk=None):
 def test_default_stages_in_order():
     assert [n for n in STAGE_NAMES] == ["check", "sim", "synth", "pnr", "sta", "signoff", "gds"]
     assert [s.name for s in default_stages()] == list(ALL_STAGE_NAMES) == \
-        ["check", "sim", "formal", "fpga", "synth", "pnr", "sta", "spice", "signoff", "equiv", "gds"]
+        ["check", "sim", "formal", "fpga", "synth", "pnr", "sta", "thermal", "spice", "signoff", "equiv", "gds"]
 
 
 def test_build_stops_at_the_first_failed_stage(example):

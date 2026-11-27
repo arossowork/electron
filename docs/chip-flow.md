@@ -26,7 +26,7 @@ uv run icflow doctor
 
 ## Stages
 
-The order is `check`, `sim`, `formal`, `fpga`, `synth`, `pnr`, `sta`, `spice`, `signoff`, `equiv`, `gds`; the four optional stages (`formal`, `fpga`, `spice`, `equiv`) run only when `chip.yaml` asks for them (the cheap ones that need only the RTL come early, the ones that read a layout result after it); see "Optional stages" in `docs/chip-yaml.md`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
+The order is `check`, `sim`, `formal`, `fpga`, `synth`, `pnr`, `sta`, `thermal`, `spice`, `signoff`, `equiv`, `gds`; the five optional stages (`formal`, `fpga`, `thermal`, `spice`, `equiv`) run only when `chip.yaml` asks for them (the cheap ones that need only the RTL come early, the ones that read a layout result after it); see "Optional stages" in `docs/chip-yaml.md`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
 
 | stage | what runs | tool | passes when |
 |---|---|---|---|
@@ -206,6 +206,53 @@ Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip
 | `rv32i_core` | 3810 of 24288 | 1058 | 0 (the register file is in flip-flops and LUTs) | 49.1 MHz | 20 MHz | yes |
 
 Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
+
+## Optional stage: thermal analysis (`thermal`)
+
+A project with a `thermal:` key (`docs/chip-yaml.md`) gets a stage that computes the temperature of the die from the power that `sta` reports, and a standalone command, `icflow thermal <study.yaml>`, solves the same model for a package without a chip (a stack of dies, a lid, a heat sink). Both use the code in `icflow/thermal/`, which does no place and route and calls no LLM.
+
+### Where it sits and what it reads
+
+It runs after `sta` because it needs the placed design and the power report, and before `spice`. `icflow thermal <project>` runs only this stage on the existing build (`run_stage_on_build`): the other stages keep their results, the status is rebuilt, and a stored thermal result is reused as long as the `thermal:` key and the build it was made from are unchanged. It reads, from `build/<pdk>/runs/icflow/`:
+
+1. the DEF of the placed design: die area and the place of every instance;
+2. `*-openroad-stapostpnr/<corner>/power.rpt`: power per group (sequential, combinational, clock, macro, pad) of each analysed corner; `power_corner: worst` takes the corner with the highest total, and `power_scale` multiplies it. The report has no power per instance, so a group's power is shared equally among its instances (fill, tap and decap cells get none): the map shows where the cells are, not which switch more;
+3. `resolved.json` and the tech LEF: the corners (their names give the temperature) and the metal thicknesses, reduced to one effective interconnect layer (`beol_metal_fraction`, `beol_via_fraction`; a few micrometres thick, so the assumption changes the result by thousandths of a kelvin per watt);
+4. the package and the cooling of the `thermal:` key (wirebond: die attach, pad, board side; flip chip: bumps, substrate).
+
+Output: `build/<pdk>/thermal/thermal.json` (schema 1: temperature maps per layer, maximum and average, the hotspot, per-block numbers, the optional power-on transient, the cross-check), `REPORT.md`, `crosscheck/` (the ngspice decks). `thermal.json` for a study is in `<study folder>/build/thermal/`. The stage adds `t_max_c`, `limit_c`, `total_power_w` and the cross-check difference to `status.json` and `REPORT.md`.
+
+### What blocks the verdict
+
+- The hottest cell above `max_junction_c` (default 105 C, the junction limit of commercial and industrial silicon): fail.
+- The hottest cell above the highest temperature that the timing corners assume (read from the corner names, 100 C for `nom_ss_100C_1v60`) with `corner_check: block` (the default): fail, because the timing signoff of `sta` does not cover a hotter junction. `warn` only reports it; `off` skips it. A chip in a hot product sets the ambient and the cooling, and if the junction is above the corner, the corner must be re-run, not the check switched off.
+- The two methods disagree beyond the tolerance (0.5 % of the rise for the steady state, 1 % for the transient): fail.
+- The cross-check did not run (no docker): the verdict is UNVERIFIED, the stage fails with `unverified` (the engine words it as inconclusive, like any stage with a missing second method). `crosscheck: false` is the explicit opt-out: the verdict follows the first method and `thermal.json` says `skipped`.
+- A missing input or a broken tool: error.
+
+### The two methods
+
+1. A finite-volume solver for 3D heat conduction (`solver.py`): cell-centred cells on a graded grid, harmonic-mean conductances between cells, steady state by a sparse LU factorization, transient by implicit BDF2 with growing steps. Closed-form tests run in the fast tier: a 1D slab, series resistance, the RC step response of a lumped body, energy balance (heat out equals power in to 1e-6), grid refinement and symmetry.
+2. The same model as a thermal RC network in ngspice (`rcnet.py`, V is K, A is W, R is K/W, C is J/K), assembled by separate code, `.op` for the steady state and `.tran` for the power-on, on a coarser grid (at most 12000 cells for the steady state). It compares the maximum and probe points of the finite-volume solution on that grid. It runs in the pinned image. ngspice needs milliseconds per node and step, so the transient is compared on a grid of at most 2000 cells (`crosscheck_transient_max_cells`; about a minute for 1400 cells), and for a study with cases only in the first case that has a transient. When the layers need more cells than that, the transient is not compared (`transient_status: not_run` in `thermal.json`, with the reason), the steady state is, and the transient rests on the closed-form tests. The time step of the transient (`steps_per_octave`, default 4) sets its accuracy: 3 per octave leaves about 1 % of the rise against 8 per octave, and the cross-check fails a step that is too coarse.
+
+The two share the idea of the model (a conduction network), so they can catch assembly, boundary and solver errors but not a wrong material or a wrong power. That is what the inputs and their tags are for.
+
+### Why an own solver
+
+Open-source thermal tools exist: HotSpot (compact RC model of a die and package, widely used for architecture studies), 3D-ICE (transient 3D conduction with microchannel cooling for stacked ICs), PACT (full-chip RC thermal simulation, steady and transient) and Elmer (a general finite-element suite with a heat equation solver). None is in the pinned image, they differ in input formats, and the stage needs the placed design and a package description from `chip.yaml` and a study file turned into a model in one step. The solver is about a thousand lines and is checked against closed forms and a second method; a general FEM code would be more than needed. **No comparison with HotSpot, 3D-ICE, PACT or Elmer was done**; adding one needs a pinned download and its own tests.
+
+### Model limits
+
+Conduction only: no airflow, no radiation; the cooler is a convection coefficient or a thermal resistance to the ambient that you give. The power is one corner of the `sta` report with the default switching activity (not a measurement), shared by instance counts; leakage rises with temperature and is not fed back, so a die near its limit is optimistic. The interconnect is one effective layer; package layers are effective layers with a stated conductivity; bond wires, board traces and package leads are not modelled. Where a value has no source in the study it is tagged `ESTIMATE` in the file.
+
+### Measured on the examples
+
+Run from the existing builds, with `thermal:` added to `uart_tx` (die 0.4 mm square in the default QFN) and `rv32i_pipe` (die 2 mm square). The rises are small because the designs dissipate 0.17 mW and 11.5 mW:
+
+| design | power | rise of the hottest cell | cross-check difference |
+|---|---|---|---|
+| `uart_tx` | 0.174 mW | 0.08 K | 4e-14 C |
+| `rv32i_pipe` | 11.5 mW | 0.85 K | 7e-13 C |
 
 ## Optional stage: SPICE against STA (`spice`)
 
