@@ -65,8 +65,8 @@
       },
       {
         "file": "rtl/moe_ctrl.v",
-        "find": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n",
-        "replace": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n    always @(posedge clk) tmo_q <= (st_q == S_COL) ? tmo_q + 11'd1 : 11'd0;\n"
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_COL) ? tmo_q + 11'd1 : 11'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
       },
       {
         "file": "rtl/moe_ctrl.v",
@@ -86,8 +86,8 @@
       },
       {
         "file": "rtl/moe_ctrl.v",
-        "find": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n",
-        "replace": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 8'd1 : 8'd0;\n"
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 8'd1 : 8'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
       },
       {
         "file": "rtl/moe_ctrl.v",
@@ -107,8 +107,8 @@
       },
       {
         "file": "rtl/moe_ctrl.v",
-        "find": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n",
-        "replace": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 10'd1 : 10'd0;\n"
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= (st_q == S_ROW) ? tmo_q + 10'd1 : 10'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
       },
       {
         "file": "rtl/moe_ctrl.v",
@@ -128,8 +128,8 @@
       },
       {
         "file": "rtl/moe_ctrl.v",
-        "find": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n",
-        "replace": "    always @(posedge clk) od_q <= (st_q == S_OUT) ? vr_data : 8'd0;\n    always @(posedge clk) tmo_q <= ((st_q == S_COL) & (gota_q ^ gotb_q)) ? tmo_q + 10'd1 : 10'd0;\n"
+        "find": "    assign tok_ready = (st_q == S_TOK);\n",
+        "replace": "    always @(posedge clk) tmo_q <= ((st_q == S_COL) & (gota_q ^ gotb_q)) ? tmo_q + 10'd1 : 10'd0;\n    assign tok_ready = (st_q == S_TOK);\n"
       },
       {
         "file": "rtl/moe_ctrl.v",

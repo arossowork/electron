@@ -77,6 +77,31 @@ Measured with tiles that answer without delay (`cycles_b8_uniform`, 16 layers; t
 
 Per token on top of two layers: EMBED and ROW (about 40 with a tile that answers at once) and the 16 output cycles.
 
+## Reset and unknowns
+
+Zero-delay gate-level simulation starts every flip-flop at X, and what an X can reach in a mapped netlist depends on how the mapper
+factored the logic, not on the RTL: the unit had a start-up X that showed only on the gf180mcuD netlist of the tile (fixed in `moe_unit`,
+commit 9f260bb). The die was audited the same way. Rule: control, address and counter state is reset; a pure data register may stay
+unreset only if an X in it cannot reach an output or a state register.
+
+| register | where an X in it can go | decision |
+|---|---|---|
+| `st_q`, `ack_q`, `row_q`, `gota_q`, `gotb_q`, `pa_q`, `pb_q`, `err_q`, `ov_q`, `ol_q`, `lv_q`, `seq_q`, `cfg_i_q` | everything (sequencer state, match enables, tags, the ports `idle`, `err`, `out_valid`) | reset |
+| `layer_q`, `tok_q`, `pf_q`, `la0..lb1_q`, `tag_*_q`, `ea_q`, `eb_q`, `ti_q`, `a_q`, `bb_q`, `oi_q` | counters and addresses of the sequencer, the unit commands, the message arguments | reset |
+| `m_q`, `q_q`, `r_q`, `best1_q`, `best2_q` | compares and the shift amount of the unit commands, the gate index, so the state through `S_NORM` and `S_TOP` | reset (they were found on sky130A, the first gate-level run hung: an X made the sequencer X) |
+| `od_q` | the port `out_data` (its X lasts until the second reset edge in RTL, but nothing guarantees it in a mapped netlist) | reset (new in this audit, 8 gates) |
+| tx engine: `wb_q`, `pv_q`, `v_q`, `l_q`, `d_q`, `wt_q`, `wtag_q`, `warg_q`, `cnt_q`, `pt_q`, `ptag_q`, `parg_q` | the link outputs `d`, `v`, `l` and the packet counter | reset |
+| rx engine: `cnt_q`, `pay_q`, `disc_q`, `typ_q`, `tag_q`, `b1_q`, `pidx_q`, `dstb_q` | the parser state, the write port, the events | reset |
+| router memory (256 x 8, enable flip-flops) | the activations of the router MATVEC, so the logits, the top-2 and everything after | **not reset, on purpose** (2048 flip-flops; a reset would cost a gate each): the host writes all 256 words through `cfg_*` before `start`, as every bench does; `start` before the write gives X |
+| `moe_unit` registers | see the unit's README: its control state is reset, its vector bytes are written before they are read | fixed in the unit |
+
+Result: gate-level runs of all 20 `level: gate` entries on the synthesized netlists of **both** PDKs (each with its own cell models:
+sky130A `-DFUNCTIONAL -DUNIT_DELAY=`, gf180mcuD `-DFUNCTIONAL`), compiled and run by hand as the flow does after signoff
+(`iverilog -g2012`, the netlist `runs/icflow/06-yosys-synthesis/moe_ctrl.nl.v`, the PDK's `<lib>.v` and `primitives.v`): 40 of 40 PASS, no X.
+The cost of the audit against the first version of the die: the data-register resets (about 450 flip-flop enables, 1 % of the area) and `od_q`;
+with the fixed unit the die has 11808 cells / 164062 um2 on sky130A (11604 / 163382 before the unit fix and `od_q`) and 18885 cells / 571242 um2 on
+gf180mcuD (18885 / 570666).
+
 ## Verification
 
 The tiles are behavioral models in the bench (`tb/moe_ctrl_bench.vh`, included by `tb/tb_moe_ctrl.v`). A tape per
@@ -308,11 +333,11 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 | | sky130A | gf180mcuD |
 |---|---|---|
 | shortest passing period / fmax from it | TBD | TBD |
-| cells after synthesis | 11604 | 18885 |
-| flip-flops | 3545 (3101 with enable, 444 without) | 3545 (dffq, the enable is a mux in front) |
+| cells after synthesis (unit with its reset fix 9f260bb, `od_q` reset) | 11808 | 18885 |
+| flip-flops | 3545 (3087 with enable, 458 without) | 3545 (dffq, the enable is a mux in front) |
 | of which the router memory | 2048 (57.8 % of the flip-flops; sky130A 61.5k um2 = 37.6 % of the cell area, without its 256-to-1 read mux) | 2048 |
 | of which the unit's vector registers (8 x 16 x 8) | 1024 (30.7k um2, 18.8 %) | 1024 |
-| cell area after synthesis | 163382 um2 | 570666 um2 |
+| cell area after synthesis | 164062 um2 (before: 163382) | 571242 um2 (before: 570666) |
 | die area / final utilization | TBD | TBD |
 | total power as reported | TBD | TBD |
 | DRC / LVS / antenna / XOR | TBD | TBD |
