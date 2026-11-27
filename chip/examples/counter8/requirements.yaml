@@ -19,3 +19,12 @@ requirements:
   - {id: R7, priority: must, verification: limit,
      text: "No max-slew and no max-capacitance violation in any analysed corner (slow, typical and fast, minimum, nominal and maximum wire RC)",
      acceptance: "zero max-slew and zero max-capacitance violations in the static timing analysis of the routed design, in every corner"}
+  - {id: R20, priority: should,
+     text: "Builds an FPGA bitstream for a Lattice ECP5 (LFE5U-25F) that fits the device and reaches 50 MHz",
+     acceptance: "the fpga stage writes the bitstream, the design fits and nextpnr reports fmax at or above the clock target"}
+  - {id: R21, priority: should,
+     text: "The synthesized netlist and the netlist after place and route are logically equal to the RTL",
+     acceptance: "the equiv stage proves both netlists equal to the RTL (flip-flop correspondence plus a SAT proof of the logic)"}
+  - {id: R22, priority: should,
+     text: "The counter resets to 0 (reset wins over enable), holds without enable, counts up by one with enable and wraps from 255 to 0",
+     acceptance: "the formal task counter8_props proves the four properties by induction"}

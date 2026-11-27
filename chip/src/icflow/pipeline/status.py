@@ -23,7 +23,8 @@ def project_hash(project: Project) -> str:
     for name in ("chip.yaml", "requirements.yaml"):
         p = project.dir / name
         parts.append(yaml.safe_load(p.read_text()) if p.is_file() else None)
-    files = sorted(set(project.source_files) | set(project.data_files) | {t.bench for t in project.tests})
+    files = sorted(set(project.source_files) | set(project.data_files) | set(project.extra_files)
+                   | {t.bench for t in project.tests})
     for f in files:
         p = project.dir / f
         parts.append([f, sha256_file(p)[0] if p.is_file() else None])

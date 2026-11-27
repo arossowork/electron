@@ -79,6 +79,9 @@ def run_test(runner: ToolRunner, project: Project, test: SimTest, files: list[st
     """Compile and run one test. Returns {passed, level, message} and writes its logs under build/<pdk>/sim/<name>/.
     `files` are container paths: for the RTL level the sources, for gate level the netlist and the cell models; the
     bench is added first."""
+    if test.simulator == "verilator":
+        from . import verilator
+        return verilator.run_test(runner, project, test, files, defines, timeout_run)
     rel = f"sim/{test.name}"
     out_dir = project.build_dir / rel
     out_dir.mkdir(parents=True, exist_ok=True)

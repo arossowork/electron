@@ -24,3 +24,12 @@ requirements:
   - {id: R8, priority: should, verification: simulation,
      text: "The routed netlist with the delays extracted after routing (SDF) behaves like the RTL under the same testbench at the clock period of chip.yaml, in the slowest and in the fastest corner, with no setup, hold, width or period violation and no X on the outputs",
      acceptance: "the SDF run of the testbench prints PASS in both corners and prints no timing violation"}
+  - {id: R20, priority: should,
+     text: "Builds an FPGA bitstream for a Lattice ECP5 (LFE5U-25F) that fits the device and reaches 50 MHz",
+     acceptance: "the fpga stage writes the bitstream, the design fits and nextpnr reports fmax at or above the clock target"}
+  - {id: R21, priority: should,
+     text: "The synthesized netlist and the netlist after place and route are logically equal to the RTL",
+     acceptance: "the equiv stage proves both netlists equal to the RTL (flip-flop correspondence plus a SAT proof of the logic)"}
+  - {id: R22, priority: should,
+     text: "A frame is a start bit (0), eight data bits least significant first, a stop bit (1); busy is high for the whole frame and tx is 1 when idle; a start pulse while busy is ignored",
+     acceptance: "the formal task uart_frame_prove proves the frame format and busy for every state, at CLKS_PER_BIT 434, by induction"}

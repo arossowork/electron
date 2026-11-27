@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from ..core.model import AUTO_METHODS, MANUAL_METHODS, Project
-from .limits import evaluate_limits, evaluate_tests
+from .limits import evaluate_checks, evaluate_limits, evaluate_tests
 
 
 def natural(s: str):
@@ -31,13 +31,18 @@ def trace(project: Project, results: dict[str, dict]) -> dict:
     """`results` is {stage: metrics} of a current build, or {} when there is none."""
     tests = evaluate_tests(project.tests, results)
     limits = evaluate_limits(project.limits, results)
+    checks = evaluate_checks(project, results)
     rows = []
     for q in sorted(project.requirements, key=lambda r: natural(r.id)):
         linked = ([(f"test {t['name']}", t["ok"]) for t in tests if q.id in t["verifies"]]
                   + [(f"limit {lim['name']} {lim['metric']}={lim['value']:g} ({lim['bound']})"
                       if lim["value"] is not None else f"limit {lim['name']}", lim["ok"])
-                     for lim in limits if q.id in lim["verifies"]])
-        method = q.verification or ("limit" if all(n.startswith("limit") for n, _ in linked) and linked else "simulation")
+                     for lim in limits if q.id in lim["verifies"]]
+                  + [(f"{c['kind']} {c['name']}" + (f" ({c['note']})" if c["note"] else ""), c["ok"])
+                     for c in checks if q.id in c["verifies"]])
+        method = q.verification or ("limit" if all(n.startswith("limit") for n, _ in linked) and linked else
+                                    "formal" if all(n.startswith(("formal", "fpga", "spice")) for n, _ in linked) and linked else
+                                    "simulation")
         absent = [n for n, ok in linked if ok is None]
         failed = [n for n, ok in linked if ok is False]
         ev_state, ev_reason = _manual_evidence(project, q.evidence) if method in MANUAL_METHODS else ("none", "")
@@ -59,7 +64,7 @@ def trace(project: Project, results: dict[str, dict]) -> dict:
         rows.append({"id": q.id, "text": q.text, "priority": q.priority, "status": status, "method": method,
                      "measures": [f"{n}:{'ok' if ok else 'FAIL' if ok is False else 'n/a'}" for n, ok in linked],
                      "sources": sorted({n.split()[0] for n, _ in linked}), **({"reason": reason} if reason else {})})
-    return {"rows": rows, "total": len(rows), "limits": limits, "tests": tests,
+    return {"rows": rows, "total": len(rows), "limits": limits, "tests": tests, "checks": checks,
             "covered": sum(r["status"] not in ("UNVERIFIED", "FAIL") for r in rows),
             "failing": sum(r["status"] == "FAIL" for r in rows),
             "unverified": sum(r["status"] == "UNVERIFIED" for r in rows),

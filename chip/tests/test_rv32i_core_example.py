@@ -19,8 +19,9 @@ SKIP = {"fence_i", "ma_data"}          # outside the ISA of the core; build.sh a
 
 def test_project_checks_clean():
     project, issues = check_project(EX)
-    assert project is not None and issues == []
-    assert project.data_files and all(f.startswith("fw/hex/") for f in project.data_files)
+    # the bench has `=== 1'bx` checks: the check says plainly that Verilator cannot see them
+    assert project is not None and [i for i in issues if i.code != "two-state"] == []
+    assert project.data_files and all(f.startswith(("fw/hex/", "fw/long/hex/")) for f in project.data_files)
 
 
 def test_every_vendored_program_has_a_hex_file():

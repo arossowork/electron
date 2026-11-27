@@ -21,6 +21,11 @@ SUMMARY: dict[str, tuple[tuple[str, str, str], ...]] = {
     "signoff": (("DRC", "drc_violations", ""), ("LVS", "lvs_mismatches", ""), ("antenna", "antenna_violations", ""),
                 ("XOR", "xor_differences", ""), ("profile", "profile_violations", "")),
     "gds": (("GDS", "gds_bytes", " bytes"),),
+    "formal": (("tasks", "tasks_run", ""), ("failed", "tasks_failed", ""), ("unverified", "tasks_unverified", "")),
+    "fpga": (("LUT", "luts", ""), ("FF", "ffs", ""), ("BRAM", "bram", ""), ("fmax", "fmax_mhz", " MHz"),
+             ("fits", "fits", "")),
+    "equiv": (("netlists", "netlists_compared", ""), ("mismatches", "mismatches", ""), ("unverified", "unverified", "")),
+    "spice": (("paths", "paths_simulated", ""), ("worst error", "worst_error_pct", " %")),
 }
 
 
@@ -88,6 +93,10 @@ def render(project: Project | None, status: dict) -> str:
             L.append(f"  - ... {len(s['messages']) - MAX_MESSAGES} more in status.json")
         if s["status"] != SKIPPED:
             results[s["stage"]] = s["metrics"]
+            for name, r in sorted((s["metrics"].get("tasks") or {}).items()) if s["stage"] == "formal" else ():
+                L.append(f"  - formal task {name}: {r.get('status')}" + (f" ({r['detail']})" if r.get("detail") else ""))
+            for name, r in sorted((s["metrics"].get("netlists") or {}).items()) if s["stage"] == "equiv" else ():
+                L.append(f"  - equiv {name} netlist: {r.get('status')}" + (f" ({r['detail']})" if r.get("detail") else ""))
             for name, c in sorted((s["metrics"].get("profile_checks") or {}).items()):
                 if c["passed"]:      # a failed check is already in the messages above
                     L.append(f"  - profile check {name}: ok ({c['message']})")

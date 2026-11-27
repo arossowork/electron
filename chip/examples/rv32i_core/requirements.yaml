@@ -27,3 +27,6 @@ requirements:
   - {id: R9, priority: should, verification: simulation,
      text: "A subset of the ISA tests (ALU, upper immediate, shift, compare, branch, jump, load, store; bus always ready) runs on the routed netlist with the delays extracted after routing (SDF), at the clock period of chip.yaml, in the slowest and in the fastest corner, with no setup, hold, width or period violation and no X on the bus",
      acceptance: "the SDF run of the testbench prints PASS in both corners and prints no timing violation"}
+  - {id: R20, priority: should,
+     text: "Builds an FPGA bitstream for a Lattice ECP5 (LFE5U-25F) that fits the device and reaches 20 MHz",
+     acceptance: "the fpga stage writes the bitstream, the design fits and nextpnr reports fmax at or above the clock target"}

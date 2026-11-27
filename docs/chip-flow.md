@@ -26,12 +26,12 @@ uv run icflow doctor
 
 ## Stages
 
-The order is `check`, `sim`, `synth`, `pnr`, `sta`, `signoff`, `gds`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
+The order is `check`, `sim`, `formal`, `fpga`, `synth`, `pnr`, `sta`, `spice`, `signoff`, `equiv`, `gds`; the four optional stages (`formal`, `fpga`, `spice`, `equiv`) run only when `chip.yaml` asks for them (the cheap ones that need only the RTL come early, the ones that read a layout result after it); see "Optional stages" in `docs/chip-yaml.md`. A stage ends in `pass`, `fail` or `error`. `fail`: the tool ran and the design violates something. The message says what and how many. `error`: the tool crashed, timed out or left an expected output out. The message keeps the last log lines and the log path. The run stops at the first stage that is not `pass`.
 
 | stage | what runs | tool | passes when |
 |---|---|---|---|
 | `check` | schema, files, top module, one clock, links to requirements | none | no error |
-| `sim` | every test with `level: rtl` | Icarus Verilog | each bench follows the PASS rule (`docs/chip-yaml.md`) |
+| `sim` | every test with `level: rtl` | Icarus Verilog, Verilator (`simulator: verilator`) | each bench follows the PASS rule (`docs/chip-yaml.md`) |
 | `synth` | lint, synthesis, unmapped-cell and netlist checks | Verilator, Yosys, LibreLane | the tool's checkers pass |
 | `pnr` | floorplan, placement, clock tree, global and detailed routing, parasitics | OpenROAD, LibreLane | the flow finishes |
 | `sta` | timing and electrical rules on the routed design with extracted parasitics, in every corner | OpenSTA in OpenROAD | setup and hold slack not negative, zero max-slew and max-capacitance violations, in every corner |
@@ -160,7 +160,7 @@ What the stage does, all found by running Icarus 14.0 on both PDKs:
 - gf180mcuD limit: some cells (`xor2`) have duplicate unconditional IOPATH entries that Icarus cannot match (`Unable to match ModPath A1 -> Z`). These arcs keep the model delay of 1.0 ns, which is pessimistic. The number is in `annotation.unmatched_paths` of the test metrics.
 - The bench gets `ICFLOW_CLOCK_PERIOD_NS` as a define on every compile (functional and SDF). A bench that uses it for its clock and its watchdog tests the period that `chip.yaml` declares.
 
-Only Icarus is used. The other simulators in the tool image do not apply: GHDL and NVC simulate VHDL, `cvc_rv` is a circuit checker, and Verilator does not model specify-block delays.
+A `timing: sdf` test always runs in Icarus (`simulator: verilator` with `timing: sdf` is a `check` error). The other simulators in the tool image do not apply: GHDL and NVC simulate VHDL, `cvc_rv` is a circuit checker, and Verilator does not model specify-block delays (it is used for the functional tests, "Verilator" below).
 
 ### `--until` and the previous build
 
@@ -170,6 +170,181 @@ Only Icarus is used. The other simulators in the tool image do not apply: GHDL a
 2. every stage that was run again has the same status and the same metrics as in the stored build. The flow is deterministic, so the same inputs give the same results.
 
 Kept stages carry `carried: true`; the report shows `[carried over from the previous build]` and no wall time. Otherwise the later stages are dropped and show as not run, and the verdict is FAIL (not PASS) because they are missing. The `runs/` step directories of the dropped or carried stages are not recovered; the files in `out/` stay.
+## Verilator
+
+A test with `simulator: verilator` runs through `chip/src/icflow/tools/verilator.py` instead of Icarus: `verilator --binary --timing --top-module <bench top> -Mdir obj -o simv -CFLAGS -O2 -j 2 ...`, then `obj/simv +<plusargs>`. The bench top is the one module of the bench file that no other module of the file instantiates. The verdict is the one of Icarus (exit code 0, a line `PASS`, no line starting with `FAIL`). Logs are in `sim/<test>/` (`compile.log`, `run.log`, and `timing.json` with the wall seconds of the build and of the run; they are not in `status.json`, because they change from run to run).
+
+Gate-level tests on Verilator load the PDK cell models too. Those files are not the project's: icflow writes `sim/<test>/waive.vlt`, which switches the lint warnings off in them, so only the project's own code is linted strictly. Checked by real builds: `uart_tx` RTL test on `sky130A`, `counter8` gate-level test on `gf180mcuD` (the models raise `MULTIDRIVEN` and `IMPLICIT` warnings without the waiver).
+
+What it proves and does not prove: the same test passes on a second, independent simulator, 2-state. That finds simulator-dependent behaviour in the RTL (races, uninitialized state that Icarus shows as `x` and Verilator shows as 0 are *not* found: the 2-state semantics hide them). It does not prove more than the bench checks.
+
+Measured on the pinned image (shared machine, load 20 to 25, so read the ratios, not the seconds). The test is `rv32i_core` with its own bench, three bus modes, RTL level:
+
+| workload | simulator | build | run | total | result |
+|---|---|---|---|---|---|
+| 40 ISA programs + directed tests (`rv32i_rtl`, 26 k cycles in mode 0) | Icarus | not split | not split | 7.1 s | PASS |
+| | Verilator | 21.6 s | 0.7 s | 22.3 s | PASS |
+| long program `fw/long` (`rv32i_long`, 390 k instructions, 840 k cycles in mode 0) | Icarus | not split | not split | 135.3 s | PASS |
+| | Verilator | 24.6 s | 3.0 s | 27.6 s | PASS |
+
+Icarus wall time is the whole call (compile and run, not split). Verilator is slower than Icarus on a short test (the C++ build dominates) and on the long one its run takes 3.0 s against at most 135.3 s: at least 45 times faster on the run, 4.9 times including the build. The break-even is at about 25 s of Icarus time. The example runs both simulators on the short suite (`rv32i_rtl_verilator`) and the long program on Verilator only (`rv32i_long_verilator`). The program is `fw/long/loop.S`; `fw/long/build.sh` rebuilds its hex file and the expected checksum comes from a Python model of the loop (noted in the script).
+
+## Optional stage: FPGA bitstream (`fpga`)
+
+A project with an `fpga:` key (`docs/chip-yaml.md`) gets a stage that builds a Lattice ECP5 bitstream from the same RTL: `yosys -p "read_verilog -sv ...; synth_ecp5 -top <top> -json"`, then `nextpnr-ecp5 --<device> --package <p> --speed <s> --json ... --lpf ... --freq <MHz> --seed 1 --timing-allow-fail --report`, then `ecppack`. All three are in the pinned image (nextpnr 0.11.1). The stage never needs a board. It judges timing itself (`--timing-allow-fail` keeps the report and the bitstream of a design that misses its clock, so the numbers are real). The seed is fixed: the same project gives the same numbers.
+
+What it proves: the RTL maps to ECP5 primitives, fits the device, routes, reaches the clock target with nextpnr's timing model, and packs. It does not prove that the bitstream works on a board: the pins you give are not checked against any board, and the stage runs no simulation of the placed design.
+
+Output in `build/<pdk>/fpga/`: `design.json` (Yosys netlist), `pins.lpf` (generated from `pins`), `design.config`, `design.bit`, `report.json` (nextpnr utilisation and fmax), `synth.log`, `nextpnr.log`, `result.json` (sha256 of the bitstream). It does not depend on the PDK: the stage ran identically with `--pdk sky130A` and `--pdk gf180mcuD`.
+
+Measured (ECP5 LFE5U-25F, CABGA256, speed 6, seed 1, pins from the example `chip.yaml` or LPF; the pin sites are an example assignment):
+
+| project | LUT4 slices | flip-flops | block RAM | fmax | target | fits |
+|---|---|---|---|---|---|---|
+| `counter8` | 13 | 8 | 0 | 371 MHz | 50 MHz | yes |
+| `uart_tx` | 77 | 30 | 0 | 233 MHz | 50 MHz | yes |
+| `rv32i_core` | 3810 of 24288 | 1058 | 0 (the register file is in flip-flops and LUTs) | 49.1 MHz | 20 MHz | yes |
+
+Failure paths checked on the real tools: a design of 29001 flip-flops and 38570 LUT4 (the 25k device has 24288) fails with nextpnr's `Unable to place cell` and the Yosys numbers; an unknown package (`CABGA999`) fails with nextpnr's message; `freq_mhz: 500` on `counter8` fails with `timing not met: 384.76 MHz reached, 500 MHz needed`; a port without a pin fails before nextpnr runs.
+
+## Optional stage: SPICE against STA (`spice`)
+
+A project with a `spice:` key (`docs/chip-yaml.md`) gets a stage that takes the worst timing paths of the routed design, simulates each one in SPICE, and puts the SPICE delay next to the delay of OpenSTA. It does not replace STA. It answers one question: is the delay that the liberty tables give for these paths about what the transistors do?
+
+### What it runs
+
+1. `sta` (OpenSTA, from the image) reads the final netlist, the SDC and the SPEF of the typical corner (`nom_tt_025C_1v80` for sky130A, `nom_tt_025C_5v00` for gf180mcuD, the flow's default corner), picks the N worst setup paths (one per endpoint) and the worst hold path, prints each as a `report_checks` listing, and writes a SPICE netlist of each with `write_path_spice`. The netlist has the clock path from the clock port, the cells of the path as subcircuits of the PDK, the other cells on the nets as loads with their inputs held at the level that lets the path switch, and the parasitics of the nets as RC networks from the SPEF.
+2. ngspice simulates it with the PDK device models (`tt` for sky130A, `typical` for gf180mcuD). Two at a time.
+3. The SPICE delay is the time from the 50 % point of the first pin of the path (the clock or input port) to the 50 % point of the endpoint, each in the direction of its transition. The STA delay is the same interval in the OpenSTA report. Both start at the same pin, so the clock tree, the clock-to-output delay and the logic are all inside.
+
+Two things needed work, and they are done in `icflow/tools/spicepath.py`:
+
+- OpenSTA's reader of cell subcircuits takes the last word of a line as the subcircuit name; the PDK files end device lines with `w=... l=...`. The copy that OpenSTA reads has the parameters removed and the transistor models defined empty; the netlist that ngspice reads has the original definitions back.
+- A flip-flop has two stable states, and OpenSTA writes no initial state, so a naive run can start in the state where nothing switches (it did: `counter8` showed no transition on three of four paths). For a path launched by a flip-flop the deck now has a pre-roll: D starts at the opposite level, a first clock pulse loads it, D moves to the value OpenSTA chose, and the second edge is the one measured.
+
+### What it reads from `sta` (assumptions)
+
+The stage reads only the run directory `build/<pdk>/runs/icflow/` that the flow leaves behind, and none of the code, metrics or reports of the `sta` stage. If the flow's layout changes, these are the things to check:
+
+1. `resolved.json` with the keys `DEFAULT_CORNER`, `CELL_LIBS` (corner pattern to liberty files), `CELL_SPICE_MODELS`, `PDK_ROOT`, `VDD_PIN`, `GND_PIN`.
+2. A directory `*-openroad-stapostpnr` (proof that `sta` ran; its content is not read).
+3. `final/nl/<top>.nl.v`, `final/sdc/<top>.sdc` and `final/spef/<c>/<top>.<c>.spef`, where `<c>` is the first word of `DEFAULT_CORNER` (`nom`).
+4. The default corner is a typical one (`_tt_` in its name). Another corner is an error, because the device models used are typical.
+
+Output in `build/<pdk>/spice/`: `paths.tcl`, `sta.log` (the reports), `p<n>.run.sp` (the deck of path n), `p<n>.log`, `results.json`.
+
+### Measured
+
+Four paths per project (3 setup, 1 hold), `counter8` and `uart_tx`, both PDKs, real tools. Error is (SPICE - STA) / STA.
+
+| project | PDK | STA delay | SPICE delay | error |
+|---|---|---|---|---|
+| `counter8` | sky130A | 0.77 to 0.99 ns | 0.52 to 0.58 ns | -34 % to -43 % |
+| `uart_tx` | sky130A | 0.80 to 1.81 ns | 0.54 to 1.27 ns | -28 % to -37 % |
+| `counter8` | gf180mcuD | 1.61 to 2.58 ns | 0.97 to 1.02 ns | -39 % to -62 % |
+| `uart_tx` | gf180mcuD | 1.58 to 3.92 ns | 0.97 to 2.01 ns | -36 % to -52 % |
+
+Time: 35 to 85 s for four paths on a machine at a load of 10 to 30.
+
+SPICE is always faster, by a third to a half. This is a property of the inputs, not noise: the cell netlists in both PDKs (`sky130_fd_sc_hd.spice`, `gf180mcu_fd_sc_mcu7t5v0.spice`) have no resistors or capacitors (no line starting with R or C in either file) and the PDKs ship no extracted version with parasitics, while the liberty tables were characterised on extracted cells. The wires between the cells are in the SPICE netlist (from the SPEF); the inside of each cell is not. So the numbers say that SPICE and STA agree on the shape (every path of one project is off by a similar amount, and the order of the paths is the same) and that the absolute error of this method is tens of percent. Do not set `max_error_pct` below the measured range of your PDK; a limit of about 60 % catches a path that is wrong by a lot more than the systematic offset, and `error_spread_pct` (largest minus smallest signed error: 9 to 22 points in the table) is the better number to watch for a regression. Which limit the project wants is an open decision.
+
+### Why not the whole chip
+
+SPICE solves the circuit equations of every transistor at every time step. A routed block has tens of thousands of cells and hundreds of thousands of transistors, and the parasitic network of every net on top. One path of about 10 stages, with a few dozen load cells, 4 ns of simulated time and a 5 ps maximum step, took 40 to 80 s in ngspice with BSIM models here. The cost grows with the number of devices (faster than linearly, because of the matrix solve) and with the number of simulated cycles. A chip test (`rv32i_core` runs about 800000 cycles of its long test) is a million times longer than a path. Besides time, memory and convergence problems, a full-chip run needs input vectors that exercise the critical paths, an initial state for every flip-flop, and the parasitics inside the cells, which the PDKs do not give. And the result would be waveforms, not a verdict. This stage checks a bounded set of paths, which is what SPICE can do here. Full-chip SPICE is not feasible with this flow, and the stage does not pretend to be it.
+
+## Optional stage: formal properties (`formal`)
+
+A project with `formal.tasks` (`docs/chip-yaml.md`) gets a stage that runs SymbiYosys (`sby -f -d <dir> <task>.sby`) once per task, on the RTL only. For each task the stage writes `build/<pdk>/formal/<task>/<task>.sby` (the `read_verilog -formal -sv` lines, the `chparam` lines and `prep -top`), runs it, and keeps the log and the counterexample traces. The engine is `smtbmc yices`.
+
+The result of a task comes from the exit code of `sby` (PASS 0, FAIL 2, UNKNOWN 4, TIMEOUT 8, ERROR 16) and its log. A zero exit without the PASS line (and, for `prove`, the proof line) in the log is an `error`, not a pass. Three results stay apart:
+
+- `proved`: `mode: prove`, the base case holds to `depth` and the induction step holds. True for every cycle.
+- `bounded`: `mode: bmc`. No violation in the first `depth` steps. A claim about those steps, not a proof, and only asked for when the project names `mode: bmc`.
+- `unverified`: a `prove` task where the base case passed but the induction step failed (sby says UNKNOWN), or a timeout. The stage fails and the message says "bounded to depth N, but the induction did not converge: not a proof". It is never reported as `bounded` or `proved`. A requirement that depends on it is UNVERIFIED.
+
+Cover tasks (`mode: cover`) show that the properties are not vacuous: they must reach a state where the property has something to say (a whole frame sent, the counter at 16).
+
+### The properties of the examples
+
+`uart_tx` (in `rtl/uart_tx.v`, under `` `ifdef FORMAL ``). The frame is specified by what the pins do, with a shadow model that counts cycles from the accepted start pulse and keeps the byte it latched: `busy` is high for exactly `10 * CLKS_PER_BIT` cycles; `tx` is 0 for the start bit, then the 8 data bits least significant first, then 1 for the stop bit; `tx` is 1 when idle; after a reset the transmitter is idle; a start pulse while busy is ignored (the shadow model only latches a byte when it is idle). Relations between the state, the counters and the shift register (the invariants) make the induction go through. Tasks: `uart_frame_prove` (induction at the real `CLKS_PER_BIT` 434, depth 12: converges, about 2 s), `uart_frame_bmc` (`CLKS_PER_BIT` 5, depth 90: two frames, about 15 s) and `uart_frame_cover` (a whole frame is reachable).
+
+`counter8` (in `formal/counter8_props.sv`, a wrapper around the unchanged RTL, so it shows the `files` and `top` keys). After a reset the count is 0 (reset wins over enable); without enable it holds; with enable it counts up by one; from 255 it wraps to 0. Proved by induction at depth 4 in about 1 s. `counter8_reach` covers the count reaching 16.
+
+Evidence that the properties are not vacuous: broken copies of the RTL (the real tools, `chip/tests/test_icflow_formal_slow.py`):
+
+| example | change to the RTL | result |
+|---|---|---|
+| `counter8` | counts by 2 instead of 1 | `counter8_props` failed |
+| `counter8` | enable wins over reset | `counter8_props` failed |
+| `counter8` | counts even without enable | `counter8_props` failed |
+| `uart_tx` | the next data bit comes from `shreg[2]` | `uart_frame_bmc` failed; `uart_frame_prove` unverified (the base case to depth 12 cannot see a fault 40 cycles into the frame, and the induction step fails: not a proof) |
+| `uart_tx` | a frame ends one bit early | same as above |
+| `uart_tx` | a start pulse with data 0x55 is ignored | `uart_frame_prove` and `uart_frame_bmc` failed |
+
+The `uart_tx` rows show why both task kinds are in the example: a deliberately shallow `prove` task is never taken for a pass, and the `bmc` task finds the fault.
+
+### riscv-formal for `rv32i_core`: evaluated, not implemented
+
+[riscv-formal](https://github.com/YosysHQ/riscv-formal) checks a core through the RVFI trace port. I read its documentation and the configurations of its example cores (`nerv`, `picorv32`; the repository was cloned into an empty directory outside the package and nothing from it was run). What it needs, and why it does not fit here:
+
+1. **An RVFI port on the core.** About 25 output signals per retired instruction: `rvfi_valid`, `order`, `insn`, `trap`, `halt`, `intr`, `mode`, `ixl`, `rs1_addr`, `rs2_addr`, `rs1_rdata`, `rs2_rdata`, `rd_addr`, `rd_wdata`, `pc_rdata`, `pc_wdata`, `mem_addr`, `mem_rmask`, `mem_wmask`, `mem_rdata`, `mem_wdata`. `rv32i_core` is multi-cycle (FETCH, EXEC, MEM), so the operands and the memory result must be held until the retire cycle. This is an RTL change under `` `ifdef RISCV_FORMAL `` (an estimate: 100 to 150 lines) plus a wrapper `wrapper.sv` that drives the valid/ready bus with free inputs and the protocol assumptions of `README.md`.
+2. **A `checks.cfg`** (`isa rv32i`, a `[depth]` table, `solver yices`) and the repository script `checks/genchecks.py`, which writes one `.sby` job per check: one `insn_*` check per instruction (37 for RV32I), and `reg`, `pc_fwd`, `pc_bwd`, `causal`, `unique`, `liveness`, `ill` and `cover`. That is on the order of 100 jobs. The depth in the example configs is 10 to 30 steps (`nerv` insn 10, `picorv32` insn 20).
+3. **Deviations to write down.** The core traps and stops (no `mtvec`, no CSRs), `fence` is a no-op, a branch target with bit 1 set traps. riscv-formal's `ill` and trap rules would have to be matched or waived one by one, with a reason.
+4. **A solver.** riscv-formal's default is Boolector. The pinned image has no Boolector, Z3 or Bitwuzla; sby can use `yices` (`smtbmc`) or the `abc bmc3` engine.
+
+Time, measured on one point: a bounded check of `rv32i_core` with a small property set (the trap is sticky, the bus is stable while valid and not ready, `mem_addr` is word aligned), written by hand with free bus inputs, `smtbmc yices`, no riscv-formal, on a machine at load 12 to 30. Step 7 started after 2.5 minutes, step 8 after 6.3 minutes, step 10 after 6.9 minutes, and the solver had not finished step 10 a minute later, when I stopped it (about 9 minutes in). The time per step jumps from seconds to minutes. The core has about 1000 flip-flops, most of them the register file. That is one property set at a depth that is half of what an `insn_*` check needs. riscv-formal needs about 100 such jobs, each at depth 10 to 25, so on this image the run time is hours to days (an extrapolation, not a measurement), against a limit of 40 minutes per command and one container at a time. Boolector is much faster on this kind of bit-vector problem; I did not measure it because it is not in the image.
+
+So it is not implemented. The plan, in order:
+
+1. Add the RVFI port and `wrapper.sv` to the example under `` `ifdef RISCV_FORMAL `` (no change to the synthesized design).
+2. Run one `insn_addi` job and one `reg` job and record the time with `yices` and with `abc bmc3`. If one job needs more than about 20 minutes, stop here.
+3. Add Boolector (or Bitwuzla) to the pinned image, with a new image digest, and repeat step 2. This is a change to the whole flow, so it is a decision for the project, not a part of this task.
+4. Add a key `formal.riscv_formal: {config: formal/checks.cfg, solver: ..., timeout_s: ...}`. The stage runs `genchecks.py` from a pinned, reviewed copy of the repository in the project, runs the jobs one after the other, and records each check as a row of the formal metrics, so that each `insn_*` can be linked to a requirement. All of its results are bounded (BMC to the configured depth): `bounded`, never `proved`, and a timeout is `unverified`.
+
+## Optional stage: equivalence check (`equiv`)
+
+A project with `formal.equiv` (`docs/chip-yaml.md`) gets a stage that proves the netlists equal to the RTL with Yosys. It runs after `signoff`, because it needs the netlist after place and route. It checks two netlists: the one Yosys wrote (`synth`) and the final one from OpenROAD (`final`). For `final`, two proofs are chained: RTL equals `synth`, and `synth` equals `final`. Equal in both means equal end to end. (After place and route the net names change, but the instance names of the flip-flops stay, so the second proof can pair them. The RTL has no instance names, so the first proof pairs by register name.)
+
+### Method
+
+Both sides are reduced to single-bit flip-flops and simple gates (`proc`, `flatten`, `splitnets`, `dffunmap`, `async2sync`, `techmap`). The netlist side reads the Liberty file of the cell library (`read_liberty ... -setattr liberty_cell`) so every standard cell has its function. Tap, fill, decap and other physical-only cells have no function and no connection and are removed first.
+
+1. The check pairs the flip-flops one to one by the name of the net they drive. Ports that differ in name or width, or a flip-flop that is not clocked directly by the clock port, give `failed` at once. Flip-flops that cannot be paired (a re-encoded state machine, a merged or duplicated register) give `unverified`.
+2. Method A: Yosys `equiv_make`, `equiv_simple -seq 5`, `equiv_induct -seq 5`, `equiv_status`.
+3. Method B, the cut miter: every paired flip-flop is cut out of both designs (its Q net becomes an input, its D net an output), a miter compares all outputs and all D nets, and a SAT solver proves the miter cannot differ. With every state bit cut, the proof is about the combinational logic only, and the pairing of step 1 is what makes that enough: equal next-state logic on equal state, plus equal outputs, means equal sequential behaviour from the same reset state.
+
+The verdict is `proved` only when both methods agree that the designs are equal. If method B finds a counterexample the result is `failed`. If either method does not finish, or they disagree, it is `unverified`. The stage fails on `failed` and on `unverified` (the message says which; the verdict says `equiv inconclusive` when nothing differs but something is not proved). A requirement linked to the stage is never verified by an inconclusive result.
+
+Why two methods: an earlier trial with `eqy` gave a false PASS on a mutant, and the same happened here with method A alone. `equiv_make` drops a pair of wires when the gate side becomes a constant, so a netlist with a gate output stuck at 1 was reported equal (`uart_tx`, `gf180mcuD`, final netlist, found by an independent SAT run). The cut miter has no such blind spot: it compares every state input and output directly.
+
+### What it does not prove
+
+- The clock network. Clock buffers and the clock tree are not logic; the check demands that every flip-flop is clocked directly by the clock port (after flattening) and says so otherwise. A fault inside the clock tree is not found.
+- Initial state and reset. The proof is the same next-state logic on the same state; it does not show that two designs reach the same state from power-up.
+- Re-encoded or retimed registers. With no one-to-one pairing there is no verdict (`unverified`). The check never guesses a pairing.
+- Falling-edge flip-flops, latches and multiple clocks: reported as not supported.
+- Timing, power, and the physical correctness of the layout (`sta` and `signoff` do those).
+
+### The method is only accepted with mutants
+
+`icflow equiv-selftest <proj>` takes a true netlist and makes mutants of it (text edits of the structural Verilog, on logic cells only, never on clock or filler cells): `inverted` (a gate output inverted), `stuck` (a gate output tied to 0 or to 1), `swapped` (the D inputs of two flip-flops exchanged). It runs the same check on each mutant and on the true netlist. It exits 0 only when the true netlist is proved and no mutant is proved. A check that passes one mutant is not accepted; the result is `NOT ACCEPTED` and the file `build/<pdk>/equiv/selftest.json` lists the mutant.
+
+Measured with 4 mutants per kind (12 per netlist, deterministic: the same netlist always gives the same mutants), real tools, both netlists of each project:
+
+| project | PDK | netlist | true netlist | mutants not proved | difference found (`failed`) |
+|---|---|---|---|---|---|
+| `counter8` | sky130A | synth | proved | 12 of 12 | 12 |
+| `counter8` | sky130A | final | proved | 12 of 12 | 12 |
+| `counter8` | gf180mcuD | synth | proved | 12 of 12 | 12 |
+| `counter8` | gf180mcuD | final | proved | 12 of 12 | 12 |
+| `uart_tx` | sky130A | synth | proved | 12 of 12 | 12 |
+| `uart_tx` | sky130A | final | proved | 12 of 12 | 12 |
+| `uart_tx` | gf180mcuD | synth | proved | 12 of 12 | 11 (1 `unverified`) |
+| `uart_tx` | gf180mcuD | final | proved | 12 of 12 | 12 |
+
+"Not proved" is what the requirement needs (the stage fails on it). "Difference found" means the check also proved that the netlist differs. On `uart_tx` for `gf180mcuD` one mutant of the synthesized netlist was left `unverified` because the flip-flop pairing failed after the fault removed a net name: the result is a stage FAIL, never a pass. A selftest of both netlists (about 50 checks) took 60 to 130 s per project and PDK on a loaded machine, so one check takes a few seconds for these two designs. `rv32i_core` (1058 flip-flops) has no `formal.equiv` key in its example: its netlist equivalence was not measured in this version, because that needs a synthesized netlist and its full flow was out of budget.
+
+Output in `build/<pdk>/equiv/<netlist>/`: `prepare.ys`, `equiv.ys` and their logs, `gold.json`, `gate.json`, the RTLIL of both sides (`*_x.il` with the flip-flops named by pair, `*_c.il` cut). `equiv/selftest.json` and `equiv/mutants/` come from `equiv-selftest`.
 
 ## Outputs
 

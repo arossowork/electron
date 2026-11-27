@@ -7,11 +7,15 @@ from pathlib import Path
 
 # The pipeline order. Limits address metrics by `<stage>.<key>`, so the names live here, below the pipeline.
 STAGE_NAMES = ("check", "sim", "synth", "pnr", "sta", "signoff", "gds")
+# Optional stages run only when chip.yaml asks for them (keys `formal`, `fpga`, `spice`). ALL_STAGE_NAMES is the run
+# order. The cheap stages that need only the RTL come early, the ones that read a layout result come after it.
+OPTIONAL_STAGES = ("formal", "fpga", "spice", "equiv")
+ALL_STAGE_NAMES = ("check", "sim", "formal", "fpga", "synth", "pnr", "sta", "spice", "signoff", "equiv", "gds")
 
 PRIORITIES = ("must", "should", "could")
 # `simulation` and `limit` are proved by the flow (linked tests, linked limits). The others are manual and need an
 # `evidence` record, as in hwflow.
-AUTO_METHODS = ("simulation", "limit")
+AUTO_METHODS = ("simulation", "limit", "formal")
 MANUAL_METHODS = ("inspection", "datasheet", "analysis", "test")
 METHODS = AUTO_METHODS + MANUAL_METHODS
 TEST_KINDS = ("sim",)
@@ -21,6 +25,7 @@ TEST_LEVELS = ("rtl", "gate")
 TEST_TIMING = ("functional", "sdf")
 # Limit of the worst static IR drop of every power and ground net, in percent of the supply (`max_ir_drop_pct`).
 DEFAULT_MAX_IR_DROP_PCT = 5.0
+SIMULATORS = ("iverilog", "verilator")      # the first is the default
 
 
 @dataclass(frozen=True)
@@ -76,6 +81,8 @@ class SimTest:
     timing: str = "functional"              # "functional" or "sdf" (gate level only)
     corners: tuple[str, ...] = ()           # sdf only: corner names to run; empty = the slowest and the fastest of the PDK
     dut: str | None = None                  # sdf only: hierarchical path of the design instance in the bench ("tb.dut")
+    simulator: str = "iverilog"             # one of SIMULATORS
+    simulator_args: tuple[str, ...] = ()    # extra arguments of the verilator command (waivers such as -Wno-WIDTH)
 
 
 @dataclass(frozen=True)
@@ -123,7 +130,19 @@ class Project:
     source_files: tuple[str, ...] = ()      # `sources` resolved, project relative, sorted
     data_files: tuple[str, ...] = ()        # the `data` of all tests resolved, project relative, sorted
     max_ir_drop_pct: float = DEFAULT_MAX_IR_DROP_PCT   # blocking limit of the sta stage, percent of the supply
+    extra_files: tuple[str, ...] = ()       # formal property files and FPGA constraints: they count for the hash
+    fpga: object = None                     # core.specs.FpgaSpec, when the project asks for the fpga stage
+    formal: object = None                   # core.specs.FormalSpec: the formal and equiv stages
+    spice: object = None                    # core.specs.SpiceSpec: the spice stage
 
     @property
     def build_dir(self) -> Path:
         return self.dir / "build" / self.pdk.name
+
+
+def active_stages(project: Project | None) -> tuple[str, ...]:
+    """The stages that run for this project, in order: the core ones and the optional ones it asked for."""
+    on = {"formal": bool(project and project.formal and project.formal.tasks),
+          "equiv": bool(project and project.formal and project.formal.equiv),
+          "fpga": bool(project and project.fpga), "spice": bool(project and project.spice)}
+    return tuple(n for n in ALL_STAGE_NAMES if n not in OPTIONAL_STAGES or on[n])

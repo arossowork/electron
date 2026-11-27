@@ -10,7 +10,8 @@
 //
 // Memory: 64 KiB at 0. A write to TOHOST (0x1000_0000) ends a test: 1 is pass, 2n+1 is failed test case n.
 // The bench uses ports only, so the same file runs on the RTL and on the gate-level netlist (it relies on the
-// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7), +list=<file> (ISA test list in hexdir, default tests.txt), +directed=0 (skip the directed tests).
+// default RESET_VECTOR of 0). Plusargs: +hexdir=<dir> (default fw/hex), +modes=<mask> (bit i runs mode i, default 7), +list=<file> (ISA test list in hexdir, default tests.txt), +directed=0 (skip the directed tests),
+// +limit=<cycles per program> (default 200000).
 //
 // 4. Before any other test, with the register file still as power-up left it (X in simulation: it has no reset),
 //    a program that reads registers it never wrote through the register fields an instruction does not use.
@@ -24,7 +25,7 @@
 module tb_rv32i_core;
     localparam [31:0] TOHOST    = 32'h1000_0000;
     localparam integer MEM_WORDS = 16384;
-    localparam integer LIMIT     = 200000;     // cycles per program
+    integer limit = 200000;                    // cycles per program; +limit=<n> raises it for long programs
 
     reg         clk = 1'b0;
     reg         rst_n = 1'b0;
@@ -185,7 +186,7 @@ module tb_rv32i_core;
         begin
             c = 0;
             run_end = 2;
-            while (c < LIMIT && run_end == 2) begin
+            while (c < limit && run_end == 2) begin
                 @(negedge clk);
                 c = c + 1;
                 if (tohost_seen) run_end = 0;
@@ -461,11 +462,21 @@ module tb_rv32i_core;
             do_reset;
             run_program;
             x_control = 0;
+`ifdef VERILATOR
+            // A 2-state simulator (Verilator): nothing starts as X, so the control cannot hold and the test above checks only that the
+            // results are right. The X evidence comes from the Icarus runs of this bench (rv32i_rtl, rv32i_gate).
+            if (run_end != 0) begin
+                errors = errors + 1;
+                $display("FAIL x_start control: the program did not finish");
+            end
+            $display("INFO x_start: 2-state simulator, X control skipped; errors so far %0d", errors);
+`else
             if (run_end != 0 || (^mem[32'h40]) !== 1'bx) begin
                 errors = errors + 1;
                 $display("FAIL x_start control: an unwritten register did not read as X (%h): the test is vacuous", mem[32'h40]);
             end
             $display("INFO x_start: register file started as X, results known, an unwritten register reads X; errors so far %0d", errors);
+`endif
         end
     endtask
 
@@ -561,7 +572,7 @@ module tb_rv32i_core;
                     $display("FAIL rv32ui-%0s: unexpected trap after %0d cycles (%0s)", name, run_cycles, mode_name(mode));
                 end else begin
                     errors = errors + 1;
-                    $display("FAIL rv32ui-%0s: no result after %0d cycles (%0s)", name, LIMIT, mode_name(mode));
+                    $display("FAIL rv32ui-%0s: no result after %0d cycles (%0s)", name, limit, mode_name(mode));
                 end
             end
         end
@@ -572,6 +583,7 @@ module tb_rv32i_core;
         if (!$value$plusargs("modes=%d", modes)) modes = 7;
         if (!$value$plusargs("list=%s", listname)) listname = "tests.txt";
         if (!$value$plusargs("directed=%d", do_directed)) do_directed = 1;
+        if (!$value$plusargs("limit=%d", limit)) limit = 200000;
         n_isa = 0; n_pass = 0; cyc_sum = 0; instr_sum = 0;
         $sformat(listpath, "%0s/%0s", hexdir, listname);
         fd = $fopen(listpath, "r");

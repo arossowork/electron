@@ -17,6 +17,25 @@ tests:
     plusargs: ["hexdir={project}/fw/hex"]
     data: [fw/hex/*.hex, fw/hex/tests.txt, fw/hex/sdf_tests.txt]
     verifies: [R1, R2, R3, R4]
+  # The same bench on Verilator (2-state, compiled). The width warnings come from the bench and from the 33-bit shift in
+  # rv32i_alu.v; they are waived here on purpose, any other Verilator warning still fails the test.
+  - name: rv32i_rtl_verilator
+    simulator: verilator
+    simulator_args: [-Wno-WIDTHTRUNC, -Wno-WIDTHEXPAND]
+    bench: tb/tb_rv32i_core.v
+    level: rtl
+    plusargs: ["hexdir={project}/fw/hex"]
+    data: [fw/hex/*.hex, fw/hex/tests.txt]
+    verifies: [R1, R2, R3, R4]
+  # A long program (about 420000 instructions) that Icarus needs minutes for: docs/chip-flow.md, "Verilator".
+  - name: rv32i_long_verilator
+    simulator: verilator
+    simulator_args: [-Wno-WIDTHTRUNC, -Wno-WIDTHEXPAND]
+    bench: tb/tb_rv32i_core.v
+    level: rtl
+    plusargs: ["hexdir={project}/fw/long/hex", "limit=100000000"]
+    data: [fw/long/hex/*.hex, fw/long/hex/tests.txt]
+    timeout_s: 1800
   - name: rv32i_gate
     bench: tb/tb_rv32i_core.v
     level: gate
@@ -44,3 +63,11 @@ limits:
   - {name: xor_clean, metric: signoff.xor_differences, max: 0, verifies: [R6]}
   - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R8]}
   - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R8]}
+
+# Optional stage: Lattice ECP5 bitstream (LFE5U-25F). fpga/pins.lpf is an example assignment, not a board.
+fpga:
+  device: 25k
+  package: CABGA256
+  speed: 6
+  constraints: fpga/pins.lpf
+  verifies: [R20]

@@ -19,3 +19,35 @@ limits:
   - {name: lvs_clean, metric: signoff.lvs_mismatches, max: 0, verifies: [R5]}
   - {name: max_slew_clean, metric: sta.max_slew_violations, max: 0, verifies: [R7]}
   - {name: max_cap_clean, metric: sta.max_cap_violations, max: 0, verifies: [R7]}
+
+# Optional stage: Lattice ECP5 bitstream (LFE5U-25F). The pins are an example assignment, not a board.
+fpga:
+  device: 25k
+  package: CABGA256
+  speed: 6
+  io_type: LVCMOS33
+  verifies: [R20]
+  pins:
+    clk: A2
+    rst: A3
+    en: A4
+    count[0]: A5
+    count[1]: A6
+    count[2]: A7
+    count[3]: A8
+    count[4]: A9
+    count[5]: A10
+    count[6]: A11
+    count[7]: A12
+
+# Optional stage: the RTL against the synthesized and the placed netlist (docs/chip-flow.md, "Equivalence check").
+formal:
+  equiv: {netlists: [synth, final], verifies: [R21]}
+  tasks:
+    - {name: counter8_props, mode: prove, depth: 4, files: [formal/counter8_props.sv], top: counter8_props, verifies: [R22]}
+    - {name: counter8_reach, mode: cover, depth: 25, files: [formal/counter8_props.sv], top: counter8_props}
+
+# Optional stage: the worst paths in SPICE against OpenSTA (docs/chip-flow.md, "SPICE against STA").
+spice:
+  setup_paths: 3
+  hold_paths: 1

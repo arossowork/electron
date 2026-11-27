@@ -9,11 +9,13 @@ from pathlib import Path
 import yaml
 
 from ..pdk import PDK_NAME
-from .model import (DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, STAGE_NAMES, TEST_KINDS, TEST_LEVELS, TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project,
-                    Requirement, SimTest, Target)
+from .model import (ALL_STAGE_NAMES, DEFAULT_MAX_IR_DROP_PCT, METHODS, PRIORITIES, SIMULATORS, TEST_KINDS, TEST_LEVELS,
+                    TEST_TIMING, Clock, Die, Issue, Limit, Pdk, Project, Requirement, SimTest, Target)
 from .profiles import PROFILES
+from .specs import load_formal, load_fpga, load_spice
 
-TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "max_ir_drop_pct")
+TOP_KEYS = ("name", "description", "top", "sources", "pdk", "clocks", "die", "target", "tests", "limits", "max_ir_drop_pct",
+            "fpga", "formal", "spice")
 REQ_FILE_KEYS = ("product", "requirements")
 REQ_KEYS = ("id", "text", "priority", "verification", "acceptance", "source", "evidence")
 ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
@@ -273,7 +275,8 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         if not isinstance(t, dict):
             ctx.error("bad-type", "must be a mapping", w)
             continue
-        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data", "timing", "corners", "dut"), w)
+        ctx.keys(t, ("name", "kind", "bench", "level", "verifies", "plusargs", "timeout_s", "data", "timing", "corners", "dut",
+                     "simulator", "simulator_args"), w)
         n = ctx.string(t, "name", w, pattern=NAME_RE)
         bench = ctx.string(t, "bench", w)
         kind, level = t.get("kind", "sim"), t.get("level", "rtl")
@@ -293,13 +296,23 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
             ctx.error("bad-value", "`timing: sdf` needs `level: gate` (the SDF belongs to the routed netlist)", f"{w}.timing")
         if len(set(corners)) != len(corners):
             ctx.error("duplicate-id", "a corner is listed twice", f"{w}.corners")
+        simulator = t.get("simulator", SIMULATORS[0])
+        if simulator not in SIMULATORS:
+            ctx.error("bad-value", f"simulator must be one of {', '.join(SIMULATORS)}, got {simulator!r}", f"{w}.simulator")
+            simulator = SIMULATORS[0]
+        sim_args = _strings(ctx, t, "simulator_args", w, no_space=True)
+        if sim_args and simulator != "verilator":
+            ctx.error("bad-value", "simulator_args only applies to `simulator: verilator`", f"{w}.simulator_args")
+        if simulator == "verilator" and timing == "sdf":
+            ctx.error("bad-value", "`timing: sdf` needs Icarus: Verilator does not model the delays of the specify blocks",
+                      f"{w}.simulator")
         if n in names:
             ctx.error("duplicate-id", f"test name '{n}' appears twice", w)
         if n and bench and kind in TEST_KINDS and level in TEST_LEVELS:
             names.add(n)
             tests.append(SimTest(n, bench, level, kind, ctx.idlist(t, "verifies", w),
                                  _strings(ctx, t, "plusargs", w, no_space=True), ctx.number(t, "timeout_s", w, positive=True),
-                                 _strings(ctx, t, "data", w), timing, corners, dut))
+                                 _strings(ctx, t, "data", w), timing, corners, dut, simulator, sim_args))
 
     limits: list[Limit] = []
     lnames: set[str] = set()
@@ -313,9 +326,9 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
         metric = ctx.string(lim, "metric", w)
         lo, hi = ctx.number(lim, "min", w), ctx.number(lim, "max", w)
         if metric is not None:
-            if not METRIC_RE.match(metric) or metric.split(".")[0] not in STAGE_NAMES:
+            if not METRIC_RE.match(metric) or metric.split(".")[0] not in ALL_STAGE_NAMES:
                 ctx.error("bad-value", f"metric '{metric}' must be '<stage>.<key>[.<key>...]' with stage one of "
-                          f"{', '.join(STAGE_NAMES)}", f"{w}.metric")
+                          f"{', '.join(ALL_STAGE_NAMES)}", f"{w}.metric")
                 metric = None
         if lo is None and hi is None:
             ctx.error("missing-key", "needs min, max or both", w)
@@ -337,5 +350,7 @@ def load_project(path: str | Path, pdk: str | None = None) -> tuple[Project | No
     project = Project(dir=root, name=name or root.name, description=desc or "", top=top or "", sources=tuple(srcs),
                       pdk=Pdk(pname or "", lib), clocks=tuple(clocks), die=die, target=target, tests=tuple(tests),
                       limits=tuple(limits), requirements=tuple(reqs), product=product,
-                      max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit)
+                      max_ir_drop_pct=DEFAULT_MAX_IR_DROP_PCT if ir_limit is None else ir_limit,
+                      fpga=load_fpga(ctx, raw.get("fpga")), formal=load_formal(ctx, raw.get("formal")),
+                      spice=load_spice(ctx, raw.get("spice")))
     return project, ctx.issues

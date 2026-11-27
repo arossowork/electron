@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import settings
-from .core.model import STAGE_NAMES
+from .core.model import ALL_STAGE_NAMES, STAGE_NAMES
 from .core.validate import check_project
 from .pipeline import engine, status as status_mod
 from .pipeline.report import render
@@ -39,7 +39,11 @@ def cmd_check(a) -> int:
 
 
 def cmd_build(a) -> int:
-    status = engine.run_pipeline(a.project, a.runner or DockerRunner(), a.until, a.pdk)
+    try:
+        status = engine.run_pipeline(a.project, a.runner or DockerRunner(), a.until, a.pdk)
+    except ValueError as e:
+        print(f"icflow: {e}", file=sys.stderr)
+        return 2
     ran = [s for s in status["stages"] if s["status"] != "skipped"]
     for s in ran:
         msgs = s["messages"] if s["status"] != "pass" else []
@@ -49,6 +53,30 @@ def cmd_build(a) -> int:
     v = status["verdict"]
     print(f"Verdict: {'PASS' if v['ok'] else 'FAIL: ' + '; '.join(v['reasons'])}")
     return 0 if v["ok"] else 1
+
+
+def cmd_equiv_selftest(a) -> int:
+    """Prove the equivalence check on this project: the true netlists must be proved and every mutant must not."""
+    from .pipeline.stages import equiv as equiv_stage
+    project = _load(a.project, a.pdk)
+    if project is None:
+        return 1
+    try:
+        rep = equiv_stage.selftest(a.runner or DockerRunner(), project, per_kind=a.per_kind)
+    except Exception as e:  # tool container problems surface as one clear line
+        print(f"icflow: equiv-selftest could not run: {e}", file=sys.stderr)
+        return 2
+    if not rep["netlists"]:
+        print("icflow: no netlist to test; run `icflow build --until pnr` first", file=sys.stderr)
+        return 2
+    for label, e in rep["netlists"].items():
+        print(f"{label}: true netlist {e['true']['status']}; mutants not proved {e['caught']} of {len(e['mutants'])} "
+              f"(difference found {e['differs']})")
+        for n, r in e["mutants"].items():
+            if r["status"] == "proved":
+                print(f"    NOT CAUGHT: {n} ({r['what']})")
+    print("equiv-selftest: " + ("ACCEPTED" if rep["accepted"] else "NOT ACCEPTED (the method does not catch every mutant)"))
+    return 0 if rep["accepted"] else 1
 
 
 def cmd_doctor(a) -> int:
@@ -92,8 +120,13 @@ def main(argv=None, runner=None) -> int:
         p.add_argument("project")
         p.add_argument("--pdk", help="override pdk.name of chip.yaml; outputs go to build/<pdk>/")
         if name == "build":
-            p.add_argument("--until", choices=STAGE_NAMES, default=STAGE_NAMES[-1])
+            p.add_argument("--until", choices=ALL_STAGE_NAMES, default=STAGE_NAMES[-1])
         p.set_defaults(fn=fn)
+    p = sub.add_parser("equiv-selftest", help="mutants of the netlists: the equivalence check must fail every one")
+    p.add_argument("project")
+    p.add_argument("--pdk")
+    p.add_argument("--per-kind", type=int, default=3, help="mutants per kind (inverted, stuck, swapped), default 3")
+    p.set_defaults(fn=cmd_equiv_selftest)
     sub.add_parser("doctor", help="docker and the pinned tool image are usable").set_defaults(fn=cmd_doctor)
     a = ap.parse_args(argv)
     a.runner = runner

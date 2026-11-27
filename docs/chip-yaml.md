@@ -33,9 +33,15 @@ tests:
   - {name: t_rtl, kind: sim, bench: tb/tb.v, level: rtl, verifies: [R1]}
   - {name: t_prog, bench: tb/tb_prog.v, plusargs: ["datadir={project}/fw"], data: [fw/*.hex], timeout_s: 1800}
   - {name: t_sdf, bench: tb/tb.v, level: gate, timing: sdf, corners: [max_ss_100C_1v60]}   # delays of the routed design
+  - {name: t_long, bench: tb/tb.v, simulator: verilator, simulator_args: [-Wno-WIDTHTRUNC]}   # long workload
 limits:
   - {name: setup_slack, metric: sta.setup_slack_ns, min: 0, verifies: [R3]}
 max_ir_drop_pct: 5              # optional, default 5: blocking limit of the IR drop, percent of the supply, in (0, 100]
+fpga:                           # optional: turns on the `fpga` stage ("Optional stages" below)
+  device: 25k
+  package: CABGA256
+  io_type: LVCMOS33
+  pins: {clk: A2, "count[0]": A5}
 ```
 
 Unknown keys are errors, with a "did you mean" hint.
@@ -46,9 +52,9 @@ Unknown keys are errors, with a "did you mean" hint.
 | `clocks` | Keep the list form. Zero or several clocks fail `check` ("not supported yet"). `port` is the clock input, `period_ns` the target. |
 | `die` | Required, unless the target profile fixes the die (`tinytapeout`): then it must be absent. `utilization` (a fraction) lets the flow size the die: it becomes `FP_SIZING: relative` and `FP_CORE_UTIL` (percent) in LibreLane. `width_um` and `height_um` fix it: `FP_SIZING: absolute` and `DIE_AREA: [0, 0, width, height]`. The core is smaller than the die by the flow's margins, and repair buffers raise the final utilization above the set value. |
 | `target` | A profile is a named set of extra checks, configuration, signoff checks and outputs, given as data and hooks (`icflow.core.profiles`). The profile must exist (`tinytapeout` is registered). Its keys are listed in "Target profile tinytapeout" below; unknown keys are errors. |
-| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). `timing`, for `level: gate` only: `functional` (default) runs the netlist with the zero-delay functional cell models; `sdf` runs the routed netlist with the PDK timing models annotated with the SDF the flow wrote after parasitic extraction, at the clock period of `clocks`, and with timing checks (`docs/chip-flow.md`, "Timing simulation"). `corners`, `timing: sdf` only: the corners to run, names as in the run (`runs/icflow/final/sdf/<corner>/`); default the slowest (`max_ss_*`) and the fastest (`min_ff_*`) corner of the run, found by name (for example `max_ss_100C_1v60` and `min_ff_n40C_1v95` on `sky130A`). `dut`, `timing: sdf` only: the hierarchical path of the design instance in the bench (`tb.dut`); by default icflow finds the instance of `top` in the bench source. `include` in a bench or a source finds files in the folder of the bench and in the folders of the sources (`-I`); list an included helper under `data` so that a change to it makes older results stale. |
+| `tests` | `kind` is `sim` (default). `bench` is a Verilog testbench in the project; its output decides (see "Testbench verdict"). `level` is `rtl` (default) or `gate` (the synthesized or routed netlist). `verifies` lists requirement ids. Optional, for a bench that reads files or runs long: `plusargs`, a list of strings, each passed to the simulator as `+<entry>` (the bench reads it with `$value$plusargs`); `{project}` in an entry is replaced by the project folder inside the container (read-only; the simulation runs in `build/<pdk>/sim/<name>/`, so a relative path does not reach the project). `data`, a list of paths or globs inside the project: each must match a file, and the files count for the project hash like the sources, so a changed data file makes older results stale. `timeout_s`, the run timeout in seconds (default 600; the compile timeout stays 300). `timing`, for `level: gate` only: `functional` (default) runs the netlist with the zero-delay functional cell models; `sdf` runs the routed netlist with the PDK timing models annotated with the SDF the flow wrote after parasitic extraction, at the clock period of `clocks`, and with timing checks (`docs/chip-flow.md`, "Timing simulation"). `corners`, `timing: sdf` only: the corners to run, names as in the run (`runs/icflow/final/sdf/<corner>/`); default the slowest (`max_ss_*`) and the fastest (`min_ff_*`) corner of the run, found by name (for example `max_ss_100C_1v60` and `min_ff_n40C_1v95` on `sky130A`). `dut`, `timing: sdf` only: the hierarchical path of the design instance in the bench (`tb.dut`); by default icflow finds the instance of `top` in the bench source. `include` in a bench or a source finds files in the folder of the bench and in the folders of the sources (`-I`); list an included helper under `data` so that a change to it makes older results stale. `simulator`: `iverilog` (default) or `verilator`, see "Simulator" below. `simulator_args`: extra arguments for the Verilator command, for example `-Wno-WIDTHTRUNC`; an error with any other simulator. |
 | `max_ir_drop_pct` | Optional. The `sta` stage fails when the worst static IR drop of any power or ground net is above this share of the supply. A number in (0, 100]; anything else (text, 0, negative, above 100) is a `check` error. Default 5. The result is in `REPORT.md` ("need <= 5 %: ok") and in the `sta` metrics (`ir_drop_limit_pct`, `ir_drop_violations`, `ok` per net in `ir_drop`). A build with no IR drop result is an error, not a pass. What it proves: `docs/chip-flow.md`, "IR drop". |
-| `limits` | `metric` is `<stage>.<key>[.<key>...]`, a dotted path into the metrics of that stage (stage is one of `check sim synth pnr sta signoff gds`). `min`, `max` or both, inclusive. A limit with no metric value in the build is not evaluated, so its requirement stays unverified. |
+| `limits` | `metric` is `<stage>.<key>[.<key>...]`, a dotted path into the metrics of that stage (stage is one of `check sim formal fpga synth pnr sta spice signoff equiv gds`; the optional ones only exist when chip.yaml asks for them). `min`, `max` or both, inclusive. A limit with no metric value in the build is not evaluated, so its requirement stays unverified. |
 
 Test outcomes come from `metrics.tests.<name>.passed` of the stage that runs the level: `sim` for `rtl`, `signoff` for `gate` (`icflow.pipeline.limits.TEST_STAGE`).
 
@@ -64,6 +70,17 @@ Conventions that keep a bench from passing on an unknown value:
 - **No X on the outputs you observe.** `` `include "icflow_check.vh" `` (always on the include path, read-only) gives `` `ICFLOW_NO_X(SIG, ARMED) ``: from the time `ARMED` is true, any X or Z bit in `SIG` prints `FAIL: X or Z on ...` and ends the simulation, so the test cannot pass. Arm it when reset is released: `reg armed = 0; `ICFLOW_NO_X({tx, busy}, armed)`.
 - **`===` and `!==` everywhere else.** `==` and `!=` give X for an X operand and `if (X)` takes the else branch, so a check with them passes on an unknown value. Compare expected values with `!==`.
 - **Uninitialised state.** A register without reset starts as X in an RTL and in a gate simulation (the flip-flop models start at X); a bench that must show a design works from that state runs a directed test first, before any other program has written the state, and a control that proves the state really was X (`examples/rv32i_core/tb/tb_rv32i_core.v`, `x_start_test`).
+
+### Simulator
+
+`simulator: iverilog` (default) runs the bench in Icarus Verilog, 4-state, interpreted, fast to start. `simulator: verilator` builds the bench with `verilator --binary --timing` and runs the executable. Use it for long workloads: the build costs 15 to 30 s, a run is about 40 times faster (`docs/chip-flow.md`, "Verilator").
+
+The pass rule is the same. The differences are on you, and none is hidden:
+
+- Verilator is 2-state: `x` and `z` become 0. A check on `x` (`=== 1'bx`) never fires. `check` warns (`two-state`) when a bench has an x or z literal.
+- Verilator lints strictly, and a warning stops the build. A test it cannot build fails with Verilator's own lines and a hint. Waive a warning on purpose in `simulator_args` (each waiver is in `chip.yaml`, where a reviewer sees it). There is no fallback to Icarus.
+- A test result records the simulator that produced it (`metrics.tests.<name>.simulator`, only for `verilator`). The same test can be listed twice with two simulators and two names.
+- `level: gate` works: the netlist and the cell models of both PDKs build (checked on `counter8` and `uart_tx`).
 
 ### Metrics
 
@@ -81,6 +98,87 @@ The names a limit can use. All are numbers; tool key names appear only in `icflo
 
 Built-in gates do not depend on `limits`: `pnr` fails on a power grid violation; `sta` fails on a negative setup or hold slack, a max-slew or a max-capacitance violation, in any corner, or an IR drop above `max_ir_drop_pct` on any supply net; `signoff` fails on any DRC, LVS, XOR or antenna violation; with a target profile, `synth` and `signoff` also fail on any `profile_violations`. The rows behind that count are in `metrics.profile_checks` of the stage (`<name>: {passed, message}`) and in `REPORT.md`.
 
+## Optional stages
+
+Four stages run only when `chip.yaml` asks for them. A project that does not ask has the seven stages above, the same `status.json` and the same verdict as before. An optional stage that runs must pass, like the others. Their metrics can be used in `limits` (the stage must be enabled, or `check` says so). The run order is `check sim formal fpga synth pnr sta spice signoff equiv gds`. The cheap stages that need only the RTL come first, so `icflow build <proj> --until fpga` stops there; `--until` with a stage the project did not enable is an error.
+
+### `fpga`
+
+```yaml
+fpga:
+  family: ecp5                  # the only one for now
+  device: 25k                   # 12k 25k 45k 85k um-25k um-45k um-85k um5g-25k um5g-45k um5g-85k
+  package: CABGA256             # as nextpnr-ecp5 spells it
+  speed: 6                      # 6 (default), 7 or 8
+  freq_mhz: 50                  # target; default 1000 / clocks[0].period_ns
+  io_type: LVCMOS33             # default IO standard of the pins below; there is no built-in default
+  pins:                         # port bit to site. A vector bit is written count[0].
+    clk: P6
+    rst: {loc: R5, io_type: LVCMOS25, drive: 8, pullmode: UP}
+  # or, instead of `pins`: constraints: fpga/board.lpf     (an LPF file inside the project)
+  verifies: [R20]
+```
+
+Pin constraints come from the project and are never guessed. Give `pins` or `constraints`, not both. With `pins`, every port bit of the top module needs a pin and no pin may name a missing port; the stage fails before it places anything and lists the differences. With `constraints`, nextpnr checks the file. The file counts for the project hash.
+
+Metrics: `luts` (nextpnr `TRELLIS_COMB` after packing: logic, carry and pass-through LUT4 slices), `ffs`, `bram` (`DP16KD`), `dsp` (`MULT18X18D`, `ALU54B`), `io`, `fits` (1 or 0), `fmax_mhz` (lowest clock of the design), `target_mhz`, `timing_met`, `bitstream_bytes`, and `synth_luts`, `synth_ffs`, `synth_bram` (Yosys numbers, before placement). The stage fails when the design does not fit, a pin or the package is invalid, or a clock is below its target.
+
+### `spice`
+
+```yaml
+spice:
+  setup_paths: 5          # the N worst setup paths, one per endpoint (1 to 50, default 5)
+  hold_paths: 1           # the worst hold paths (0 to 50, default 1)
+  max_error_pct: 60       # limit on |SPICE delay - STA delay| / STA delay, in percent. Default: none, the stage only reports.
+  timeout_s: 1800         # for the whole stage; default: the tool timeout of the flow
+  verifies: [R23]
+```
+
+The stage `spice` runs after `sta` and compares the delay of the worst paths in SPICE with the delay OpenSTA reports. It needs the routed design of the flow (`sta` must have run) and reads nothing else. A path fails when its endpoint does not switch in the simulation (never a made-up delay) or, if `max_error_pct` is set, when its error is above the limit. Without `max_error_pct` the stage passes when every path was simulated. The choice of a limit is a product decision; read the section "SPICE against STA" in `docs/chip-flow.md` before you set one, because the error is not centred on zero.
+
+Metrics: `paths` (a list; per path `kind` setup or hold, `startpoint`, `endpoint`, `sta_ns`, `spice_ns`, `error_pct`, `failed`, `note`, `per_pin`), `paths_simulated`, `paths_failed`, `worst_error_pct`, `mean_abs_error_pct`, `error_spread_pct` (largest minus smallest signed error), `corner`. `limits` can use the scalar ones (`spice.worst_error_pct`, `spice.error_spread_pct`).
+
+### `formal`
+
+```yaml
+formal:
+  equiv:                          # the RTL against the netlists (stage `equiv`)
+    netlists: [synth, final]      # default: both. synth: after synthesis. final: after place and route.
+    verifies: [R21]
+```
+
+```yaml
+formal:
+  tasks:                          # SymbiYosys properties on the RTL (stage `formal`)
+    - name: uart_frame_prove      # unique, [A-Za-z_][A-Za-z0-9_.-]*
+      mode: prove                 # prove (default): bounded check plus induction. bmc: bounded check. cover: reach every cover.
+      depth: 12                   # steps; default 20
+      files: [formal/props.sv]    # more files, read after `sources` (a wrapper with the properties); default none
+      top: uart_tx                # the module to check; default: the chip top
+      parameters: {CLKS_PER_BIT: 5}   # chparam on `top`, integers only
+      timeout_s: 600              # default: the tool timeout of the flow
+      verifies: [R22]
+```
+
+The properties are in the RTL under `` `ifdef FORMAL `` (the stage reads the files with Yosys `-formal`, which defines `FORMAL`; synthesis and simulation never define it) or in a file named in `files`. `equiv: true` is the same as `equiv: {}`.
+
+Status of a task and what it means for a requirement:
+
+| status | when | verifies a requirement |
+|---|---|---|
+| `proved` | `mode: prove` and the induction converged: true for every depth | yes |
+| `bounded` | `mode: bmc` and no violation up to `depth` | yes (the project asked for a bounded claim) |
+| `covered` | `mode: cover` and every cover statement is reachable | yes |
+| `failed` | a counterexample (a `.vcd` trace is in the artifacts), or a cover not reached | FAIL |
+| `unverified` | UNKNOWN or a timeout; a `prove` task whose induction did not converge (it ran a bounded check, which is not the claim) | stays UNVERIFIED |
+| `error` | `sby` broke | stage `error` |
+
+The stage `formal` runs after `sim` and before `fpga`; it needs only the RTL. Metrics: `tasks.<name>.{status, passed, mode, depth, detail}`, `tasks_run`, `tasks_failed`, `tasks_unverified`. The verdict says `formal inconclusive` when no task failed but one is unverified. Every file in `files` counts for the project hash. The engine is `smtbmc yices` (the only SMT solver of the image that sby can use; boolector, z3 and bitwuzla are missing). The stage `equiv` runs after `signoff` (it needs the final netlist). It passes only when every listed netlist is proved equal to the RTL. A netlist that differs, or that the check cannot decide, fails the stage; the verdict says `equiv failed` for the first and `equiv inconclusive` for the second. A requirement linked to `equiv` is verified only by a proof: a difference makes it FAIL, an inconclusive result leaves it UNVERIFIED. What the check proves and what it does not: `docs/chip-flow.md`, "Equivalence check".
+
+Metrics: `netlists.<synth|final>.{status, passed, detail, points, unproven}` (`status` is `proved`, `failed`, `unverified` or `error`; `passed` is true, false or null), `netlists_compared`, `mismatches`, `unverified`.
+
+`icflow equiv-selftest <proj> [--pdk p] [--per-kind n]` proves the check on your own netlists: it makes mutants (inverted gate, stuck signal, swapped flip-flop inputs) and exits 0 only when the true netlists are proved and no mutant is.
+
 ## requirements.yaml
 
 Same shape as hwflow's:
@@ -91,7 +189,7 @@ requirements:
   - {id: R1, priority: must, verification: simulation, text: "...", acceptance: "..."}
 ```
 
-`priority` is `must` (default), `should` or `could`. `verification` is optional: `simulation` (proved by the tests that name it), `limit` (by the limits that name it), or a manual method (`inspection`, `datasheet`, `analysis`, `test`) that needs `evidence: {status: pass|fail, artifact: <file in the project>}`. Without `verification`, the tests and limits that name the requirement decide. Unlike hwflow, an evidence record carries no design hash: it does not go stale when the project changes.
+`priority` is `must` (default), `should` or `could`. `verification` is optional: `simulation` (proved by the tests that name it), `limit` (by the limits that name it), `formal` (by formal tasks, the equivalence check or the FPGA stage that name it), or a manual method (`inspection`, `datasheet`, `analysis`, `test`) that needs `evidence: {status: pass|fail, artifact: <file in the project>}`. Without `verification`, the tests and limits that name the requirement decide. Unlike hwflow, an evidence record carries no design hash: it does not go stale when the project changes.
 
 ## Checks (`icflow check`)
 
