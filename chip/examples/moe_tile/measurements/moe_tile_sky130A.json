@@ -1,0 +1,79 @@
+{
+ "clock_period_ns": 72.0,
+ "flip_flops": 5875,
+ "latches": 0,
+ "note": "full build at 72 ns with the default antenna repair (3 iterations): signoff FAIL, 11 nets with antenna violations (this record). With pnr.antenna_repair_iterations 6: 7 nets (pnr 3193 s, signoff 791 s). With iterations 6 and margin 50 %: the pnr stage hit the 3600 s timeout. DRC, LVS, XOR were 0 in both runs that reached signoff. The flip-flop count is from the synthesis netlist (same RTL).",
+ "pdk": "sky130A",
+ "project": "moe_tile",
+ "stages": {
+  "check": {
+   "metrics": {
+    "errors": 0,
+    "warnings": 0
+   },
+   "status": "pass",
+   "wall_s": 0
+  },
+  "gds": {
+   "metrics": {},
+   "status": "skipped",
+   "wall_s": null
+  },
+  "pnr": {
+   "metrics": {
+    "die_area_um2": 566205.0,
+    "instance_count": 60441,
+    "route_drc_errors": 0,
+    "utilization": 0.617326
+   },
+   "status": "pass",
+   "wall_s": 2906
+  },
+  "signoff": {
+   "metrics": {
+    "antenna_violations": 11,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "xor_differences": 0
+   },
+   "status": "fail",
+   "wall_s": 689
+  },
+  "sim": {
+   "metrics": {
+    "tests_failed": 0,
+    "tests_run": 44
+   },
+   "status": "pass",
+   "wall_s": 47
+  },
+  "sta": {
+   "metrics": {
+    "hold_slack_ns": 0.12405510303480582,
+    "max_cap_violations": 277,
+    "max_slew_violations": 9774,
+    "power_total_w": 0.01577226258814335,
+    "setup_slack_ns": 24.76269570595698,
+    "setup_tns_ns": 0.0
+   },
+   "status": "pass",
+   "wall_s": 55
+  },
+  "synth": {
+   "metrics": {
+    "area_um2": 270911.0752,
+    "cell_count": 17578
+   },
+   "status": "pass",
+   "wall_s": 56
+  }
+ },
+ "verdict_ok": false,
+ "verdict_reasons": [
+  "signoff failed",
+  "stages not run: gds",
+  "requirements not all verified"
+ ]
+}

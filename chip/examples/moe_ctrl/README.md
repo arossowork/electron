@@ -322,8 +322,9 @@ all of the "gives up after" kind). The others are tile-id, tag and PREFETCH bugs
 
 ## Clock
 
-`period_ns: 60` is a placeholder (the unit closes well below it on sky130A), not a measured closing point and not a product
-target. The orchestrator measures it.
+`period_ns: 68` passes on both PDKs. On gf180mcuD 60 ns failed with the RTL before 6e6e853 (-5.0 ns), 64 ns failed with the
+final RTL (-0.83 ns) and 68 ns passes (+3.17 ns). On sky130A the final RTL was built once, at 68 (+13.26 ns), so 68 ns is not
+the shortest passing period there. Not a product target.
 
 ## Results
 
@@ -332,13 +333,13 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 
 | | sky130A | gf180mcuD |
 |---|---|---|
-| shortest passing period / fmax from it | TBD | TBD |
+| period of the passing build | 68 ns (PASS, 11/11 requirements verified; setup slack +13.26 ns, hold +0.117 ns) | 68 ns (PASS; setup slack +3.17 ns, hold +0.238 ns; 64 ns fails at -0.83) |
 | cells after synthesis (unit with its reset fix 9f260bb, `od_q` reset) | 11808 | 18885 |
 | flip-flops | 3545 (3087 with enable, 458 without) | 3545 (dffq, the enable is a mux in front) |
 | of which the router memory | 2048 (57.8 % of the flip-flops; sky130A 61.5k um2 = 37.6 % of the cell area, without its 256-to-1 read mux) | 2048 |
 | of which the unit's vector registers (8 x 16 x 8) | 1024 (30.7k um2, 18.8 %) | 1024 |
 | cell area after synthesis | 164062 um2 (before: 163382) | 571242 um2 (before: 570666) |
-| die area / final utilization | TBD | TBD |
-| total power as reported | TBD | TBD |
-| DRC / LVS / antenna / XOR | TBD | TBD |
-| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | about 115 (21 die tests; 394 with the 19 system runs), about 45, TBD | the same, about 100 (loaded machine), TBD |
+| die area / final utilization | 347151 um2 / 0.622 | 1190790 um2 / 0.608 |
+| total power as reported | 5.36 mW | 81.2 mW |
+| DRC / LVS / antenna / XOR | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| wall time (s): sim, synth, pnr, sta, signoff incl. gate sim | 191 (all 40 RTL tests), 30, 1318, 34, 1193 | 267, 80, 416, 81, 1746 |

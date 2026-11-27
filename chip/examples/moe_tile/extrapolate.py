@@ -230,7 +230,6 @@ def measured_tables():
                 macs = EXPERT_MACS * f * 1e6 / c
                 out.append(f"| {label} | {pdk} | {f:.1f} | {b} | {macs/1e6:.2f} M | {macs/area/1e6:.2f} M | {macs/pw/1e6:.1f} M |")
     out.append("")
-    out.append("Width sweep (synthesis only; MEASURED cell area; MAC/s of the ideal lanes at the clock of the P = 8 unit is not given: P = 32 and 128 have no closing period):\n")
     return "\n".join(out)
 
 

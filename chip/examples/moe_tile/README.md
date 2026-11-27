@@ -239,9 +239,10 @@ no memory word. The bench is unchanged and fails on X.
 
 ## Clock
 
-`period_ns: 60` is a placeholder: it is not a measured closing point and not a product target. The `rv32i_core` closes at
-30 ns on sky130A and 50 ns on gf180mcuD, the tile adds the combinational ROM and the fast-memory read mux to paths around
-the core and the unit. The orchestrator measures it.
+`period_ns: 72` is the period of the full build that passes on gf180mcuD (slack +4.2 ns). It is not the shortest passing
+period of the final RTL: the search was made with the unit before its reset fix (62 ns failed at -4.54 ns, 66 at -0.54, 68 and
+70 passed), then the final RTL was built once, at 72. On sky130A the same period has +24.8 ns of setup slack, but the build
+fails at signoff (below). `docs/moe-tile.md`, section 11, has the full table.
 
 ## Results
 
@@ -250,11 +251,15 @@ Synthesis numbers are from `icflow build ... --until synth` (Yosys through Libre
 
 | | sky130A | gf180mcuD |
 |---|---|---|
-| shortest passing period / fmax from it | TBD | TBD |
+| period of the build / verdict | 72 ns, **FAIL at signoff: 11 nets with antenna violations** (DRC, LVS, XOR 0; 7 nets with `pnr.antenna_repair_iterations: 6`; a run with a 50 % margin hit the 3600 s limit of `pnr`); setup slack +24.76 ns, hold +0.124 ns | 72 ns, PASS (11/11 requirements verified), setup slack +4.21 ns, hold +0.245 ns |
 | cells after synthesis | 17578 | 30843 |
 | flip-flops (fast memory share) | 5875 (4128 of them the fast memory, 70 %) | 5875 (the same flops: 4128, 70 %) |
 | cell area after synthesis | 270911 um2 | 959441 um2 |
-| die area / final utilization | TBD | TBD |
-| total power as reported | TBD | TBD |
-| DRC / LVS / antenna / XOR | TBD | TBD |
-| wall time (s): sim (44 tests), synth, pnr, sta, signoff incl. gate sim | 97, 102, TBD | 94, 172, TBD |
+| die area / final utilization | 566205 um2 / 0.617 | 1981360 um2 / 0.619 |
+| total power as reported | 15.8 mW | 164.9 mW |
+| DRC / LVS / antenna / XOR | 0 / 0 / **11** / 0 | 0 / 0 / 0 / 0 |
+| wall time (s): sim (44 tests), synth, pnr, sta, signoff incl. gate sim | 47, 56, 2906, 55, 689 (no gds: signoff failed) | 57, 108, 648, 136, 2079 |
+
+The sky130A failure is the antenna check after detailed routing (nets on met2 and met3, 1.0 to 3.3 times the side-area
+limit). The tile is not closed on sky130A. Not tried for lack of builds (29 of 30 used): a lower `die.utilization`, a
+longer `pnr` timeout with more repair iterations, diodes on the inputs. Section 11.1 of the note has the details.

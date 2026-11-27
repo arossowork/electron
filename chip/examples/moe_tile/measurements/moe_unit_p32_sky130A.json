@@ -1,16 +1,16 @@
 {
- "clock_period_ns": 40.0,
+ "clock_period_ns": 50.0,
  "flip_flops": 1096,
  "latches": 0,
- "note": "synthesis only (check, sim, synth); no place and route in the budget",
+ "note": "one full build at 50 ns: sta PASS, signoff FAIL (1 net with an antenna violation, default antenna repair); no period search",
  "pdk": "sky130A",
  "project": "moe_unit_p32",
  "requirements": {
-  "covered": 1,
-  "failing": 0,
+  "covered": 2,
+  "failing": 1,
   "total": 3,
-  "unverified": 2,
-  "unverified_must": 2
+  "unverified": 0,
+  "unverified_must": 0
  },
  "stages": {
   "check": {
@@ -27,14 +27,26 @@
    "wall_s": null
   },
   "pnr": {
-   "metrics": {},
-   "status": "skipped",
-   "wall_s": null
+   "metrics": {
+    "die_area_um2": 172479.0,
+    "instance_count": 21186,
+    "route_drc_errors": 0,
+    "utilization": 0.592738
+   },
+   "status": "pass",
+   "wall_s": 1669
   },
   "signoff": {
-   "metrics": {},
-   "status": "skipped",
-   "wall_s": null
+   "metrics": {
+    "antenna_violations": 1,
+    "drc_violations": 0,
+    "klayout_drc_violations": 0,
+    "lvs_mismatches": 0,
+    "magic_drc_violations": 0,
+    "xor_differences": 0
+   },
+   "status": "fail",
+   "wall_s": 244
   },
   "sim": {
    "metrics": {
@@ -45,22 +57,38 @@
    "wall_s": 2
   },
   "sta": {
-   "metrics": {},
-   "status": "skipped",
-   "wall_s": null
+   "metrics": {
+    "hold_slack_ns": 0.14063040019433345,
+    "max_cap_violations": 59,
+    "max_slew_violations": 4040,
+    "power_total_w": 0.00514983618631959,
+    "setup_slack_ns": 7.341469862051454,
+    "setup_tns_ns": 0.0
+   },
+   "status": "pass",
+   "wall_s": 22
   },
   "synth": {
    "metrics": {
-    "area_um2": 80114.336,
-    "cell_count": 7507
+    "area_um2": 79577.5712,
+    "cell_count": 7526
    },
    "status": "pass",
-   "wall_s": 26
+   "wall_s": 23
   }
  },
  "verdict_ok": false,
  "verdict_reasons": [
-  "stages not run: pnr, sta, signoff, gds",
+  "signoff failed",
+  "stages not run: gds",
   "requirements not all verified"
- ]
+ ],
+ "worst_setup_path": {
+  "corner": "max_ss_100C_1v60",
+  "end": "_12865_",
+  "end_kind": "rising edge-triggered flip-flop clocked by clk",
+  "hold_fix_delay_cells": 30,
+  "start": "vr_idx[0]",
+  "start_kind": "input port clocked by clk"
+ }
 }
