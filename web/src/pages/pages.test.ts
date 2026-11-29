@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "../components/Markdown";
 import { buildUploadForm } from "./ProjectPage";
-import { eventLine } from "./RunPage";
+import { eventLine } from "../workspace/events";
 
 const file = (name: string) => new File(["x"], name);
 

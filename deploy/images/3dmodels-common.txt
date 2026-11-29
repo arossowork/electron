@@ -1,0 +1,76 @@
+# The KiCad 3D model folders (`<name>.3dshapes`, written without the suffix) that the worker image keeps with
+# WITH_3D_MODELS=common (deploy/images/prune-3dmodels.sh; files over 600 KB are dropped from them). One folder per line,
+# comments start with #. The list holds the standard families (passives, LEDs and diodes, IC packages, common
+# connectors, switches, modules) and every folder that a footprint of the repository references: the library overlay,
+# the project and fixture libraries, and the stock footprints that the designs in examples/, projects/, evals/ and
+# tests/fixtures use. tests/test_worker_3dmodels.py fails when one of them is missing here (it skips the folders that
+# KiCad 10 no longer ships: Connector_Wire, Rotary_Encoder, TerminalBlock). Left out: the rarer connector families
+# (1.27 mm and 2 mm headers and sockets, Phoenix MC and MSTB, Samtec, DIN, Stocko), displays and RF. A part from one of
+# them shows without its model and the rest of the board is unaffected.
+# Passives
+Resistor_SMD
+Resistor_THT
+Capacitor_SMD
+Capacitor_THT
+Capacitor_Tantalum_SMD
+Inductor_SMD
+Inductor_THT
+Crystal
+Oscillator
+Fuse
+Varistor
+Ferrite_THT
+Filter
+Potentiometer_SMD
+Potentiometer_THT
+Transformer_SMD
+Transformer_THT
+# LEDs, diodes, opto
+LED_SMD
+LED_THT
+Diode_SMD
+Diode_THT
+OptoDevice
+# IC and discrete packages
+Package_SO
+Package_TO_SOT_SMD
+Package_TO_SOT_THT
+Package_DFN_QFN
+Package_QFP
+Package_SON
+Package_DIP
+Package_SIP
+Package_LGA
+Package_LCC
+Package_CSP
+Package_BGA
+Package_DirectFET
+# Connectors and terminal blocks
+Connector
+Connector_Pin
+Connector_PinHeader_2.54mm
+Connector_PinSocket_2.54mm
+Connector_JST
+Connector_Molex
+Connector_USB
+Connector_BarrelJack
+Connector_Audio
+Connector_RJ
+Connector_Coaxial
+Connector_Wuerth
+TerminalBlock_Phoenix
+TerminalBlock_Wuerth
+# Switches, relays, modules, misc
+Button_Switch_SMD
+Button_Switch_THT
+Battery
+Buzzer_Beeper
+Relay_SMD
+Relay_THT
+Module
+Converter_DCDC
+Sensor
+Symbol
+TestPoint
+MountingEquipment
+Heatsink

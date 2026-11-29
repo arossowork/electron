@@ -12,8 +12,8 @@ vi.mock("../api/api", async (orig) => {
   return { ...real, runs: { ...real.runs, sendChat: (id: string, t: string) => sendChat(id, t), answer: (id: string, a: Record<string, string>) => answer(id, a) } };
 });
 
-import { ChatPanel, ChatThread, DefaultBadge, DefaultedQuestions } from "./RunChat";
-import { eventLine } from "./RunPage";
+import { ChatThread, Composer, DefaultBadge, DefaultedQuestions, QuestionCard } from "./Conversation";
+import { eventLine } from "./events";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -87,10 +87,10 @@ describe("ChatThread", () => {
   });
 });
 
-describe("ChatPanel", () => {
+describe("Composer", () => {
   it("sends a message and clears the box", async () => {
     const onSent = vi.fn(async () => {});
-    act(() => root.render(<ChatPanel runId="r1" messages={[]} active onSent={onSent} />));
+    act(() => root.render(<Composer runId="r1" enabled onSent={onSent} />));
     const send = host.querySelector("button[type=submit]") as HTMLButtonElement;
     expect(send.disabled).toBe(true);
     const box = host.querySelector("textarea") as HTMLTextAreaElement;
@@ -103,9 +103,22 @@ describe("ChatPanel", () => {
     expect(onSent).toHaveBeenCalledTimes(1);
     expect(box.value).toBe("");
   });
+  it("sends on Enter and adds a line on Shift+Enter", async () => {
+    act(() => root.render(<Composer runId="r1" enabled onSent={async () => {}} />));
+    const box = host.querySelector("textarea") as HTMLTextAreaElement;
+    act(() => setValue(box, "go"));
+    await act(async () => {
+      box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true, cancelable: true }));
+    });
+    expect(sendChat).not.toHaveBeenCalled();
+    await act(async () => {
+      box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    });
+    expect(sendChat).toHaveBeenCalledWith("r1", "go");
+  });
   it("shows an error from the API and keeps the text", async () => {
     sendChat.mockRejectedValueOnce(new Error("run already succeeded"));
-    act(() => root.render(<ChatPanel runId="r1" messages={[]} active onSent={async () => {}} />));
+    act(() => root.render(<Composer runId="r1" enabled onSent={async () => {}} />));
     act(() => setValue(host.querySelector("textarea") as HTMLTextAreaElement, "late"));
     await act(async () => {
       (host.querySelector("button[type=submit]") as HTMLButtonElement).click();
@@ -113,11 +126,26 @@ describe("ChatPanel", () => {
     expect(host.querySelector("[role=alert]")?.textContent).toContain("run already succeeded");
     expect((host.querySelector("textarea") as HTMLTextAreaElement).value).toBe("late");
   });
-  it("is read-only once the run has ended", () => {
-    act(() => root.render(<ChatPanel runId="r1" messages={[msg({})]} active={false} onSent={async () => {}} />));
-    expect(host.querySelector("textarea")).toBeNull();
+  it("is read-only, with the reason, once the run has ended", () => {
+    act(() => root.render(<Composer runId="r1" enabled={false} reason="The run has ended: the chat is read-only." onSent={async () => {}} />));
+    expect((host.querySelector("textarea") as HTMLTextAreaElement).disabled).toBe(true);
+    expect((host.querySelector("button[type=submit]") as HTMLButtonElement).disabled).toBe(true);
     expect(host.textContent).toContain("read-only");
-    expect(host.textContent).toContain("use a 5 V rail");
+  });
+});
+
+describe("QuestionCard", () => {
+  it("is answered inline with the recommended option preselected", async () => {
+    const onAnswered = vi.fn(async () => {});
+    act(() => root.render(<QuestionCard q={question({ status: "open", auto_answered: false, answers: null })} onAnswered={onAnswered} />));
+    const sel = host.querySelector("select") as HTMLSelectElement;
+    expect(sel.value).toBe("AA");
+    act(() => setValue(sel, "CR2032"));
+    await act(async () => {
+      (Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Send answers") as HTMLButtonElement).click();
+    });
+    expect(answer).toHaveBeenCalledWith("q1", { bat: "CR2032" });
+    expect(onAnswered).toHaveBeenCalled();
   });
 });
 

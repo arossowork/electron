@@ -411,6 +411,7 @@ def test_run_detail_manifest_report_and_artifact_download(make_api, gateway, api
         loc.startswith(api_settings().s3_endpoint_url)
         and "X-Amz-Signature" in loc
         and "X-Amz-Expires=300" in loc
+        and "response-content-type=application%2Foctet-stream" in loc  # the artifact record's media type
     )
     assert httpx.get(loc, timeout=10).content == board  # the bytes come from S3, not through the API
     # the signature covers the key: another object under the same bucket is refused

@@ -1,0 +1,200 @@
+/* App shell: a compact top bar and a content area. The run workspace uses the whole content area. */
+
+.shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.topbar {
+  flex: none;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 4px;
+  margin-right: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+.nav a:hover {
+  color: var(--text);
+  background: var(--elevated);
+}
+.nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--elevated);
+}
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.topbar select {
+  width: auto;
+  max-width: 180px;
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: var(--fs-small);
+}
+.tenant-name,
+.who {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who .role {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: 6px;
+  color: var(--faint);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Theme toggle: three icon buttons in a pill. */
+.theme-toggle {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+}
+.theme-toggle button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.theme-toggle button:hover:not(:disabled) {
+  background: var(--elevated);
+  color: var(--text);
+}
+.theme-toggle button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-sm);
+}
+.theme-toggle .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.content.page {
+  overflow-y: auto;
+}
+.page-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+.content.full {
+  overflow: hidden;
+  display: flex;
+}
+
+@media (max-width: 720px) {
+  .who,
+  .tenant-name {
+    display: none;
+  }
+  .nav a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nav a {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.page-inner > h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+.page-inner > p:first-child {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.demo-banner {
+  flex: none;
+  text-align: center;
+  padding: 3px 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

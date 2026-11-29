@@ -21,7 +21,7 @@ async def serve_object(
     signer = download_store(request, ctx)
     if signer is not None:
         ttl = request.app.state.settings.s3_download_url_ttl_s
-        url = signer.presigned_get_url(sha256, expires_s=ttl, filename=filename)
+        url = signer.presigned_get_url(sha256, expires_s=ttl, filename=filename, media_type=media_type)
         return RedirectResponse(url, status_code=status.HTTP_302_FOUND)
     store = tenant_store(request, ctx)
     if await asyncio.to_thread(store.stat, sha256) is None:

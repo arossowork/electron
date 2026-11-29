@@ -1,0 +1,263 @@
+/* The 3D tab: a stage that is a CSS backdrop (radial gradient from the theme tokens) under a transparent WebGL canvas.
+   Its caption, toolbar, buttons and states are the shared ones of overlay.css; this file has what only 3D needs:
+   the stage, the explode slider, the hover tip and the selection chip. Loaded with the 3D chunk. */
+
+.three-stage {
+  --stage-hi: var(--bg);
+  --stage-lo: color-mix(in srgb, var(--elevated) 82%, var(--canvas));
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 40%, var(--stage-hi) 0%, var(--stage-lo) 100%);
+}
+:root[data-theme="dark"] .three-stage {
+  --stage-hi: #1a1a20;
+  --stage-lo: #07070a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .three-stage {
+    --stage-hi: #1a1a20;
+    --stage-lo: #07070a;
+  }
+}
+.three-stage:fullscreen {
+  min-height: 0;
+}
+
+/* the canvas fills the host, the host fills the stage */
+.three-host {
+  position: absolute;
+  inset: 0;
+}
+.three-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.three-canvas:active {
+  cursor: grabbing;
+}
+
+/* captions: the shared .viewer-fig (overlay.css), moved to the right or the bottom */
+.three-dims,
+.three-note {
+  z-index: 2;
+}
+.three-dims {
+  left: auto;
+  right: 14px;
+  display: flex;
+  gap: 10px;
+  color: var(--text);
+}
+.three-dims span + span {
+  color: var(--faint);
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+.three-note {
+  top: auto;
+  bottom: 70px;
+  margin: 0;
+  max-width: calc(100% - 28px);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 11px;
+}
+.three-note.err {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: transparent;
+}
+
+/* explode slider */
+.three-explode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px 0 10px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+.three-explode .icon {
+  width: 14px;
+  height: 14px;
+}
+.three-explode input[type="range"] {
+  --fill: 0%;
+  width: 96px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  accent-color: var(--accent);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.three-explode input[type="range"]:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.three-explode input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border-strong) var(--fill));
+}
+.three-explode input[type="range"]::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.three-explode input[type="range"]::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.three-explode input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.three-explode input[type="range"]::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--panel);
+}
+
+/* hover tooltip and selection chip */
+.three-tip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.three-tip[data-show="true"] {
+  opacity: 1;
+}
+.three-tip-value {
+  opacity: 0.7;
+}
+.three-chip {
+  position: absolute;
+  z-index: 3;
+  top: 48px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100% - 28px));
+  padding: 4px 4px 4px 4px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.three-chip-ref {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.three-chip-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.three-chip-value {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.three-chip-part {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.three-chip-x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* fallbacks */
+.three-static {
+  display: grid;
+  place-items: center;
+  padding: 56px 24px 72px;
+}
+.three-png {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+.three-static .three-note {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 14px;
+  width: max-content;
+  white-space: normal;
+}
+
+@media (max-width: 720px) {
+  .three-explode input[type="range"] {
+    width: 72px;
+  }
+  .three-explode span {
+    display: none;
+  }
+  .three-note {
+    bottom: 100px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .three-tip {
+    transition: none;
+  }
+}

@@ -7,6 +7,7 @@
 // stolen refresh token is detected by the API (reuse of a rotated token revokes the family).
 
 import type { components } from "./schema";
+import { isDemo, netFetch } from "./transport";
 
 export type TokenOut = components["schemas"]["TokenOut"];
 
@@ -50,7 +51,7 @@ function emit(): void {
 
 export const session = {
   /** True when a refresh token exists (a restore or a refresh may succeed). */
-  hasSession: () => refreshToken !== null || readStore() !== null,
+  hasSession: () => isDemo || refreshToken !== null || readStore() !== null,
   accessToken: () => access,
   set(t: TokenOut): void {
     access = t.access_token;
@@ -76,7 +77,7 @@ export const session = {
     if (!rt) return Promise.resolve(false);
     inflight = (async () => {
       try {
-        const r = await fetch(`${API}/auth/refresh`, {
+        const r = await netFetch(`${API}/auth/refresh`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ refresh_token: rt }),
@@ -107,7 +108,7 @@ export const session = {
     let failure: ApiError | null = null;
     inflight = (async () => {
       try {
-        const r = await fetch(`${API}/auth/switch-tenant`, {
+        const r = await netFetch(`${API}/auth/switch-tenant`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ refresh_token: rt, tenant_id: tenantId }),
@@ -173,7 +174,7 @@ export async function rawFetch(method: string, path: string, o: RequestOpts = {}
       headers["content-type"] = "application/json";
       body = JSON.stringify(o.json);
     }
-    return fetch(buildUrl(path, o.query), { method, headers, body, signal: o.signal });
+    return netFetch(buildUrl(path, o.query), { method, headers, body, signal: o.signal });
   };
   if (o.auth !== false && !access && session.hasSession()) await session.refresh();
   let r = await go();

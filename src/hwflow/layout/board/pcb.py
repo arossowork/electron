@@ -228,10 +228,7 @@ def _place_footprint(fp_tree: list, ref: str, value: str, part: Part, netidx: di
             item.append(["uuid", uid()])
         elif head == "model":
             item = copy.deepcopy(item)
-            for k in ("path",):
-                pass
-            mp = str(item[1]).replace("${KICAD9_3DMODEL_DIR}", "${KICAD10_3DMODEL_DIR}")
-            item[1] = Q(mp)
+            item[1] = Q(_model_path(str(item[1])))
         elif head == "zone":
             # .kicad_mod zones are in footprint coordinates, .kicad_pcb zones in board coordinates
             item = copy.deepcopy(item)
@@ -244,6 +241,16 @@ def _place_footprint(fp_tree: list, ref: str, value: str, part: Part, netidx: di
         _quote_tokens(item)
         out.append(item)
     return out
+
+
+def _model_path(path: str) -> str:
+    """A footprint's `(model ...)` path for KiCad 10: its folder variable is KICAD10_3DMODEL_DIR and its models are STEP
+    (no VRML ships), so a path written for KiCad 6 to 9 (`${KICAD6_3DMODEL_DIR}/X.3dshapes/Y.wrl`) moves to it. A
+    model that has no STEP twin stays unresolved, and kicad-cli leaves that part bare."""
+    p = re.sub(r"\$\{KICAD[6-9]_3DMODEL_DIR\}", "${KICAD10_3DMODEL_DIR}", path)
+    if p.startswith("${KICAD10_3DMODEL_DIR}") and p.lower().endswith((".wrl", ".wrz")):
+        p = p[:-4] + ".step"
+    return p
 
 
 def _rotate_text(item: list, r: float):

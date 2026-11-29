@@ -55,6 +55,8 @@ Files with a `slow` mark are noted.
 | `test_settings.py` | env names, defaults, call-time reads; env reads only in `settings.py` | none |
 | `test_import_shims.py` | old module paths are aliases of the moved modules | none |
 | `test_artifacts.py` | content-addressed store: atomic writes, hash check | synthetic |
+| `test_fab_exports.py` | the fab stage declares each viewer file as an artifact (media types, optional outputs), the export steps with kicad-cli stubbed | synthetic |
+| `test_worker_3dmodels.py` | the worker image's 3D model list covers the tracked footprints, the prune script's modes and size cap, the model path and folder kicad-cli gets | synthetic, `git ls-files`; one test needs a KiCad install |
 | `test_min_width.py` | minimum track width rules | synthetic |
 
 ### Simulation (SPICE)
@@ -69,7 +71,8 @@ Files with a `slow` mark are noted.
 
 | file | covers | data |
 |---|---|---|
-| `test_sch.py` | generated schematics keep content on the sheet | synthetic |
+| `test_sch.py` | generated schematics keep content on the smallest standard sheet; every part is drawn | synthetic |
+| `test_sch_netlist.py` | wired schematic equals the design: `kicad-cli sch export netlist` against `design.nets()` on `sensor_preamp`, `pr_pmic` and `home-thermostat-3`; ERC against the label-only drawing; geometry check and its fallback to labels; same bytes under two hash seeds; net map (`docs/schematic.md`) | `examples/`, layout corpus, `projects/` |
 
 ### Layout: place, route, board
 

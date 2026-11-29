@@ -269,10 +269,16 @@ class S3ArtifactStore:
             return None
         return ArtifactRef(sha256, int(h["ContentLength"]), h.get("ContentType") or DEFAULT_MEDIA_TYPE)
 
-    def presigned_get_url(self, sha256: str, *, expires_s: int = 900, filename: str | None = None) -> str:
-        """Time-limited GET URL for a download (the API hands this out; the bytes bypass the API)."""
+    def presigned_get_url(
+        self, sha256: str, *, expires_s: int = 900, filename: str | None = None, media_type: str | None = None
+    ) -> str:
+        """Time-limited GET URL for a download (the API hands this out; the bytes bypass the API). `media_type`
+        overrides the Content-Type of the response: the object keeps the type of whoever stored the bytes first
+        (a file inside a tree is stored as octet-stream), the artifact record has the right one."""
         params = {"Bucket": self.bucket, "Key": self.key(sha256)}
         if filename:
             safe = re.sub(r"[^A-Za-z0-9._-]", "_", filename)
             params["ResponseContentDisposition"] = f'attachment; filename="{safe}"'
+        if media_type:
+            params["ResponseContentType"] = media_type
         return self.client.generate_presigned_url("get_object", Params=params, ExpiresIn=expires_s)

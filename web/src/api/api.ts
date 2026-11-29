@@ -89,6 +89,10 @@ export const runs = {
   cancel: (id: string) => post<unknown>(`/runs/${id}/cancel`),
   report: (id: string) => get<string>(`/runs/${id}/report`),
   artifacts: (id: string) => get<Artifact[]>(`/runs/${id}/artifacts`),
+  /** A JSON run artifact (`score.json`, `status.json`) read through the API (bearer token, redirect followed). */
+  artifactJson: <T>(id: string, name: string) => get<T>(artifactPath(id, name)),
+  /** A text run artifact (`bom.csv`, `REPORT.md`). */
+  artifactText: (id: string, name: string) => get<string>(artifactPath(id, name)),
   questions: (id: string) => get<Question[]>(`/runs/${id}/questions`),
   answer: (qid: string, answers: Record<string, string>) => post<unknown>(`/questions/${qid}/answer`, { answers }),
   chat: (id: string) => get<ChatMessage[]>(`/runs/${id}/chat`),

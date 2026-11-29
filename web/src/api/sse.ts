@@ -1,3 +1,5 @@
+import { netFetch } from "./transport";
+
 // Server-sent events over fetch streaming. EventSource cannot send an Authorization header, so the stream is read
 // with fetch + ReadableStream and parsed here (WHATWG "event stream interpretation").
 
@@ -136,7 +138,7 @@ export function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
  * replays only what was missed. A 401 triggers one refresh, then the stream is retried.
  */
 export async function follow(o: FollowOptions): Promise<void> {
-  const f = o.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const f = o.fetchImpl ?? ((url: string, init?: RequestInit) => netFetch(url, init));
   const sleep = o.sleep ?? abortableSleep;
   const parser = new SseParser();
   parser.lastEventId = o.lastEventId;

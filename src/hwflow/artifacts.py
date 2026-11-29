@@ -25,8 +25,16 @@ from typing import BinaryIO, ContextManager, Protocol
 TREE_MEDIA_TYPE = "application/vnd.hwflow.tree+json"
 DEFAULT_MEDIA_TYPE = "application/octet-stream"
 TREE_SCHEMA = "hwflow.tree/1"
+# media type of a stage output file by extension (a browser viewer needs the real type); anything else stays DEFAULT
+MEDIA_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".pdf": "application/pdf", ".glb": "model/gltf-binary",
+               ".csv": "text/csv", ".json": "application/json"}
 CHUNK = 8 * 1024 * 1024  # read size (ADR 2.1): nothing loads a large file into memory
 _SHA = re.compile(r"^[0-9a-f]{64}$")
+
+
+def media_type_for(path: Path | str) -> str:
+    """The media type of an output file from its extension; `DEFAULT_MEDIA_TYPE` for an unknown one."""
+    return MEDIA_TYPES.get(Path(path).suffix.lower(), DEFAULT_MEDIA_TYPE)
 
 
 @dataclass(frozen=True)
