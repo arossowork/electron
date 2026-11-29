@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import buildplan
-from ..artifacts import ArtifactRef, ArtifactStore, LocalCAS, put_tree
+from ..artifacts import ArtifactRef, ArtifactStore, LocalCAS, media_type_for, put_tree
 from ..ids import uuid7
 from ..runs import DesignVersionRef, FileRunStore, Run, RunStatus, StageRecord, StageStatus, checkout, run_to_manifest
 from ..runs import now as runs_now
@@ -128,7 +128,7 @@ def result_from_build(d: Design, st: str, store: ArtifactStore) -> StageResult |
         if p.is_dir():
             outs[name] = put_tree(store, p, name=name)
         elif p.is_file():
-            outs[name] = store.put_file(p, name=name)
+            outs[name] = store.put_file(p, media_type=media_type_for(p), name=name)
     return StageResult(stage=st, verdict=verdict_of(res), cache_key=str(prev.get("inputs_hash") or ""), cached=True,
                        result=ref, outputs=outs)
 

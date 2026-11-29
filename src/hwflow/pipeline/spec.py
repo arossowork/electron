@@ -217,6 +217,18 @@ LAYOUT_OUTPUTS = {"board": "{name}.kicad_pcb", "drc": "{name}.drc.json", "placem
                   "dru": "{name}.kicad_dru", "project": "{name}.kicad_pro", "krt_log": "krt.log", "auto": "auto"}
 
 
+# The fab stage: the `fab` tree (the fab package) and, for the web viewers, the same files one by one (a browser reads
+# only top-level run artifacts, `fab/<key>`). The 3D PNG, the GLB and the per-layer SVGs are optional (no OpenGL, no
+# 3D model, no such layer on a 2-layer board): collect() leaves out what the stage did not write.
+FAB_OUTPUTS = {"fab": "fab", "board_glb": "fab/pcb.glb", "board_png": "fab/pcb_3d_top.png", "pcb_svg": "fab/pcb.svg",
+               "pcb_bottom_svg": "fab/pcb_bottom.svg", "pcb_layer_f_cu": "fab/pcb_F_Cu.svg",
+               "pcb_layer_in1_cu": "fab/pcb_In1_Cu.svg", "pcb_layer_in2_cu": "fab/pcb_In2_Cu.svg",
+               "pcb_layer_b_cu": "fab/pcb_B_Cu.svg", "pcb_layer_f_silk": "fab/pcb_F_SilkS.svg",
+               "pcb_layer_b_silk": "fab/pcb_B_SilkS.svg", "pcb_layer_edge": "fab/pcb_Edge_Cuts.svg",
+               "sch_svg": "fab/schematic.svg", "sch_pdf": "fab/schematic.pdf", "bom_csv": "fab/bom.csv",
+               "cpl_csv": "fab/cpl.csv"}
+
+
 def output_rel(spec: StageSpec, name: str, design_name: str, params: Mapping[str, Any] | None = None) -> str:
     """Build-relative path of output `name`; `params` of the stage run (an attempt's k and auto place its files)."""
     p = params or {}
@@ -248,8 +260,9 @@ def _specs() -> dict[str, StageSpec]:
         StageSpec(name="sch", queue="hwflow-verify", project_files=_rel_inputs, upstream=("check",), state_in=(),
                   settings_groups=(), params=(), code_modules=CODE["sch"], tools=("kicad-cli", "kicad-libs"),
                   outputs={"schematic": "{name}.kicad_sch", "project": "{name}.kicad_pro", "dru": "{name}.kicad_dru",
-                           "fp_lib_table": "fp-lib-table", "sym_lib_table": "sym-lib-table"},
-                  run=_run_sch, summarize=_summary(("errors", "warnings")), **common),
+                           "fp_lib_table": "fp-lib-table", "sym_lib_table": "sym-lib-table",
+                           "sch_nets": "{name}.sch_nets.json"},
+                  run=_run_sch, summarize=_summary(("errors", "warnings")), **{**common, "version": 2}),
         StageSpec(name="sim", queue="hwflow-sim", project_files=_rel_inputs, upstream=("sch",),
                   state_in=("monte_carlo",), state_out=("monte_carlo",), settings_groups=(), params=("mc",),
                   code_modules=CODE["sim"], tools=("ngspice", "kicad-libs"), outputs={"sim": "sim"}, run=_run_sim,
@@ -277,8 +290,9 @@ def _specs() -> dict[str, StageSpec]:
                   tools=("ngspice", "kicad-libs"), outputs={"post": "post"}, run=_run_post, summarize=_summary(()),
                   **common),
         StageSpec(name="fab", queue="hwflow-verify", project_files=_rel_inputs, upstream=("layout_select", "sch"),
-                  state_in=(), settings_groups=(), params=(), code_modules=CODE["fab"], tools=("kicad-cli",),
-                  outputs={"fab": "fab"}, run=_run_fab, summarize=_summary(("steps",)), **common),
+                  state_in=(), settings_groups=(), params=(), code_modules=CODE["fab"],
+                  tools=("kicad-cli", "kicad-libs"),
+                  outputs=FAB_OUTPUTS, run=_run_fab, summarize=_summary(("steps",)), **{**common, "version": 2}),
     ]}
 
 

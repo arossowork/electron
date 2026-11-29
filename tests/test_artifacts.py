@@ -96,3 +96,12 @@ def test_tree_paths_cannot_leave_the_destination(tmp_path):
     with pytest.raises(ValueError):
         get_tree(cas, ref, tmp_path / "dst")
     assert not (tmp_path / "escape").exists()
+
+
+def test_media_type_for_maps_the_viewer_extensions():
+    from hwflow.artifacts import DEFAULT_MEDIA_TYPE, media_type_for
+    assert {e: media_type_for(f"fab/x{e}") for e in (".svg", ".png", ".pdf", ".glb", ".csv", ".json")} == {
+        ".svg": "image/svg+xml", ".png": "image/png", ".pdf": "application/pdf", ".glb": "model/gltf-binary",
+        ".csv": "text/csv", ".json": "application/json"}
+    assert media_type_for("A.SVG") == "image/svg+xml"  # case does not matter
+    assert media_type_for("x.kicad_pcb") == DEFAULT_MEDIA_TYPE and media_type_for("noext") == DEFAULT_MEDIA_TYPE

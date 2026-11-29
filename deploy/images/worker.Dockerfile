@@ -1,8 +1,10 @@
 # hwplatform worker image (issue #10): the hwplatform-worker entry point, the hwflow engine and the tools the stage
 # activities call (ADR 0001 section 4.2): kicad-cli with the symbol and footprint libraries, ngspice, the
-# KiCadRoutingTools router, and optionally Java + Freerouting. No Claude CLI, no UI, no KiCad GUI, no 3D models.
+# KiCadRoutingTools router, and optionally Java + Freerouting. No Claude CLI, no UI, no KiCad GUI. KiCad's 3D models
+# are in the image for the GLB of the hosted 3D view (WITH_3D_MODELS, below).
 #   docker build -f deploy/images/worker.Dockerfile -t hwplatform-worker:dev .
 #   docker build -f deploy/images/worker.Dockerfile --build-arg WITH_FREEROUTING=0 -t hwplatform-worker:dev .
+#   docker build -f deploy/images/worker.Dockerfile --build-arg WITH_3D_MODELS=none -t hwplatform-worker:dev .   # bare board
 # gcc and libc6-dev (about +143 MB in the image, measured, with the sanitizer and LTO parts removed) are
 # there for `hwflow fw test` (firmware host tests, #54); make is not needed.
 # The agent worker (#15) gets its own image later. docker/Dockerfile stays the all-in-one image for local use.
@@ -42,6 +44,28 @@ COPY harness/src harness/src
 COPY services/platform/src services/platform/src
 RUN uv sync --frozen --no-dev --package hwplatform --extra evals --no-editable
 
+# ---------------------------------------------------------------------------------------------- 3D models
+# The models of `kicad-cli pcb export glb` (fab stage, artifact fab/board_glb). The package kicad-packages3d is 3.3 GB
+# installed (280 MB download; KiCad 10 ships STEP only, which is the format the GLB export reads), so it is unpacked in
+# this stage only and the runtime stage copies what WITH_3D_MODELS selects:
+#   common (default)  the folders in deploy/images/3dmodels-common.txt (standard passives, LEDs, diodes, IC packages,
+#                     common connectors and every folder that the repository's footprints reference), without the
+#                     files over MODEL_MAX_KB: about 0.5 GB
+#   all               the whole package, 3.3 GB
+#   none              no models: the GLB shows the bare board, the image is 0.5 GB smaller than common
+# A part whose model is not in the image shows without it (kicad-cli says `file not found` and carries on).
+FROM ${UBUNTU} AS models
+ARG DEBIAN_FRONTEND=noninteractive
+ARG WITH_3D_MODELS=common
+ARG MODEL_MAX_KB=600
+COPY deploy/images/prune-3dmodels.sh deploy/images/3dmodels-common.txt /prune/
+RUN mkdir -p /pkg && if [ "$WITH_3D_MODELS" != none ]; then \
+      apt-get update && apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates \
+   && add-apt-repository -y ppa:kicad/kicad-10.0-releases && apt-get update \
+   && cd /tmp && apt-get download kicad-packages3d && dpkg -x kicad-packages3d_*.deb /pkg; fi \
+ && sh /prune/prune-3dmodels.sh "$WITH_3D_MODELS" /pkg/usr/share/kicad/3dmodels /out /prune/3dmodels-common.txt "$MODEL_MAX_KB" \
+ && rm -rf /pkg /tmp/kicad-packages3d_*.deb /var/lib/apt/lists/*
+
 # ---------------------------------------------------------------------------------------------- runtime
 FROM ${UBUNTU} AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
@@ -50,8 +74,8 @@ ARG WITH_RENDER=0
 # WITH_RENDER=1 adds xvfb and Mesa (about 250 MB) so `kicad-cli pcb render` (fab stage, pcb_3d_top.png) has an OpenGL
 # context; without it that one step reports FAILED in the stage messages and the stage carries on (export_fab).
 # KiCad 10 from the official PPA (matches the all-in-one image). The package pulls the GUI libraries kicad-cli links
-# against, but we remove the GUI programs, the demos, templates, help and 3D models in the same layer. One RUN: a
-# later rm would not shrink the image. Without WITH_RENDER the Mesa software GL driver (LLVM, 190 MB) is deleted: it is
+# against, but we remove the GUI programs, the demos, templates, help and the package's 3D models in the same layer
+# (the models stage below puts the selected ones back). One RUN: a later rm would not shrink the image. Without WITH_RENDER the Mesa software GL driver (LLVM, 190 MB) is deleted: it is
 # only loaded when a program opens an OpenGL context, which kicad-cli does for `pcb render` alone.
 RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates \
  && add-apt-repository -y ppa:kicad/kicad-10.0-releases \
@@ -74,6 +98,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
  && (userdel -r ubuntu 2>/dev/null || true) \
  && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin hwp
 
+COPY --from=models /out /usr/share/kicad/3dmodels
 COPY --from=build /opt/python /opt/python
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /opt/tools /opt/tools
@@ -94,7 +119,7 @@ ENV SCRATCH=/scratch \
     JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/scratch/tmp -Duser.home=/scratch/home -XX:MaxRAMPercentage=50" \
     PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
-    KICAD_CLI=/usr/bin/kicad-cli KICAD_SHARE=/usr/share/kicad JAVA=/usr/bin/java \
+    KICAD_CLI=/usr/bin/kicad-cli KICAD_SHARE=/usr/share/kicad KICAD10_3DMODEL_DIR=/usr/share/kicad/3dmodels JAVA=/usr/bin/java \
     FREEROUTING=/opt/tools/freerouting.jar KRT_DIR=/opt/tools/KiCadRoutingTools \
     HWFLOW_ROOT=/opt/hwflow HWFLOW_TOOLS_DIR=/opt/tools
 COPY deploy/images/worker-entrypoint.sh /usr/local/bin/worker-entrypoint.sh

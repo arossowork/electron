@@ -26,7 +26,8 @@ from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any
 
-from ..artifacts import TREE_MEDIA_TYPE, ArtifactRef, ArtifactStore, LocalCAS, get_tree, put_tree, ref_from_dict, ref_to_dict
+from ..artifacts import (TREE_MEDIA_TYPE, ArtifactRef, ArtifactStore, LocalCAS, get_tree, media_type_for, put_tree, ref_from_dict,
+                         ref_to_dict)
 from ..core import settings as settings_mod
 from .spec import (CACHEABLE, JSON_MEDIA_TYPE, STATE_PATHS, StageCache, StageContext, StageInput, StageResult, StageSpec, cache_key,
                    canonical_json, inputs_id)
@@ -118,13 +119,15 @@ def materialize(spec: StageSpec, inp: StageInput, store: ArtifactStore, work: Pa
 
 def collect(spec: StageSpec, store: ArtifactStore, build: Path, design_name: str,
             params: dict | None = None) -> dict[str, ArtifactRef]:
+    """The declared outputs that exist: a directory is a tree, a file keeps the media type of its extension. An
+    output the stage did not produce (an optional one: no OpenGL for the 3D render) is left out, not an error."""
     out = {}
     for name in spec.outputs:
         p = build / output_path(spec, name, design_name, params)
         if p.is_dir():
             out[name] = put_tree(store, p, name=name)
         elif p.is_file():
-            out[name] = store.put_file(p, name=name)
+            out[name] = store.put_file(p, media_type=media_type_for(p), name=name)
     return out
 
 

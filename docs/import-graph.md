@@ -15,7 +15,7 @@ Layers, from the top (a package imports only from packages below it):
 | `hwflow.verify` | `postlayout` (extraction, post-layout SPICE), `em` (openEMS), `checks` (the whole `hwflow check`), `blocks` (block authoring: `extract`, `verify`) | layout, sim, core |
 | `hwflow.layout` | `checks` (layout part of `hwflow check`), `feasibility` (registry of pre-layout proofs), `diagnose`; sub-packages `route`, `place`, `board` | sim, core |
 | `hwflow.sim` | `spice`, `simrobust`, `optimize`, `budgets` | core |
-| `hwflow.schematic` | `sch` (KiCad schematic writer) | core |
+| `hwflow.schematic` | `sch` (KiCad schematic writer), `geom`, `model`, `plan`, `place`, `canvas` (placement, wiring, occupancy), `verify` (geometry against the design), `netmap` (viewer JSON); see `docs/schematic.md` | core |
 | `hwflow.core` | `design`, `units`, `sexpr`, `libs`, `parts`, `blocks` (library, bindings, copper), `floorplan` (the `floorplan:` field as data), `geometry` (Part, Rigid, rot, copper layers), `settings` | nothing |
 | `hwflow.fw` | HW/SW contract to firmware headers and skeletons | core only |
 

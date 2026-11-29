@@ -11,7 +11,7 @@ separate thing (see "Evals harness").
 | slow | `uv run pytest -q -m slow` | 50 min (37 tests; routing the layout corpus is 35 min of it) | end-to-end builds and router or DRC runs over 15 s |
 | full | `uv run pytest -q` | about 57 min | both tiers; run it before a merge |
 
-`testpaths` is `tests` and `harness/tests` (root `pyproject.toml`). The platform service has its own pytest config and
+`testpaths` is `tests`, `harness/tests` and `chip/tests` (root `pyproject.toml`). The platform service has its own pytest config and
 its tests run from `services/platform` (`testpaths = ["tests"]`), not from the root command.
 
 External tools. A test that needs one skips when it is missing, so a bare checkout still passes:
@@ -28,15 +28,16 @@ External tools. A test that needs one skips when it is missing, so a bare checko
 
 `.github/workflows/ci.yml` has three jobs:
 
-- `lint`: `ruff check` on src, harness, tests, evals, ui, scripts, then `lint-imports` (contracts in `docs/import-graph.md`).
+- `lint`: `ruff check` on src, harness, tests, evals, ui, scripts and chip, then `lint-imports` (contracts in `docs/import-graph.md`).
 - `test`: installs KiCad 10 and ngspice, then runs the fast tier. The Freerouting jar and the KRT binary are not
   installed, so router tests skip.
 - `slow`: nightly (03:17 UTC), on demand, and on pull requests that touch `src/hwflow`, `tests`, `examples`, `library`,
   `blocks`, `uv.lock`, `pyproject.toml` or the workflow. It installs Freerouting (Java 25) and runs `pytest -m slow`
   (exit code 5, nothing ran, is accepted). KRT tests still skip there.
 
-`scripts/pre-commit` (copy it into the hooks folder to enable): when `src`, `tests`, `evals`, `ui` or `scripts` changed
-it runs `ruff check`, `lint-imports`, and, when `src` or `tests` changed, `pytest -q -x -m "not slow"`.
+`scripts/pre-commit` (copy it into the hooks folder to enable): when `src`, `harness`, `tests`, `evals`, `ui`, `scripts`
+or `chip` changed it runs `ruff check`, `lint-imports`, and, when `src`, `harness`, `tests` or `chip` changed,
+`pytest -q -x -m "not slow"`.
 
 ## Test files
 
@@ -55,6 +56,8 @@ Files with a `slow` mark are noted.
 | `test_settings.py` | env names, defaults, call-time reads; env reads only in `settings.py` | none |
 | `test_import_shims.py` | old module paths are aliases of the moved modules | none |
 | `test_artifacts.py` | content-addressed store: atomic writes, hash check | synthetic |
+| `test_fab_exports.py` | the fab stage declares each viewer file as an artifact (media types, optional outputs), the export steps with kicad-cli stubbed | synthetic |
+| `test_worker_3dmodels.py` | the worker image's 3D model list covers the tracked footprints, the prune script's modes and size cap, the model path and folder kicad-cli gets | synthetic, `git ls-files`; one test needs a KiCad install |
 | `test_min_width.py` | minimum track width rules | synthetic |
 
 ### Simulation (SPICE)
@@ -69,7 +72,8 @@ Files with a `slow` mark are noted.
 
 | file | covers | data |
 |---|---|---|
-| `test_sch.py` | generated schematics keep content on the sheet | synthetic |
+| `test_sch.py` | generated schematics keep content on the smallest standard sheet; every part is drawn | synthetic |
+| `test_sch_netlist.py` | wired schematic equals the design: `kicad-cli sch export netlist` against `design.nets()` on `sensor_preamp`, `pr_pmic` and `home-thermostat-3`; ERC against the label-only drawing; geometry check and its fallback to labels; same bytes under two hash seeds; net map (`docs/schematic.md`) | `examples/`, layout corpus, `projects/` |
 
 ### Layout: place, route, board
 

@@ -29,6 +29,35 @@ CHUNK = 8 * 1024 * 1024  # read size and multipart part size (ADR 2.1)
 MULTIPART_THRESHOLD = 64 * 1024 * 1024
 
 _SEGMENT = re.compile(r"^[A-Za-z0-9._-]+$")
+_MEDIA_TYPE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,63}/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,63}$")
+_ACTIVE_MEDIA_TYPES = frozenset(
+    {
+        "text/html",
+        "application/xhtml+xml",
+        "text/javascript",
+        "application/javascript",
+        "application/x-javascript",
+    }
+)
+FORCE_ATTACHMENT_MEDIA_TYPES = frozenset(
+    {
+        "image/svg+xml",
+        "text/html",
+        "application/xhtml+xml",
+        "application/xml",
+        "text/xml",
+    }
+)
+
+
+def safe_media_type(media_type: str | None) -> str:
+    """Validate a MIME type token and downgrade active HTML/JS types to octet-stream."""
+    if not media_type:
+        return DEFAULT_MEDIA_TYPE
+    mt = media_type.strip().lower()
+    if not _MEDIA_TYPE.match(mt) or mt in _ACTIVE_MEDIA_TYPES:
+        return DEFAULT_MEDIA_TYPE
+    return mt
 
 
 def tenant_prefix(tenant_id: uuid.UUID) -> str:
@@ -269,10 +298,18 @@ class S3ArtifactStore:
             return None
         return ArtifactRef(sha256, int(h["ContentLength"]), h.get("ContentType") or DEFAULT_MEDIA_TYPE)
 
-    def presigned_get_url(self, sha256: str, *, expires_s: int = 900, filename: str | None = None) -> str:
-        """Time-limited GET URL for a download (the API hands this out; the bytes bypass the API)."""
+    def presigned_get_url(
+        self, sha256: str, *, expires_s: int = 900, filename: str | None = None, media_type: str | None = None
+    ) -> str:
+        """Time-limited GET URL for a download (the API hands this out; the bytes bypass the API).
+        `media_type` overrides the response Content-Type: an object keeps the type of whoever stored
+        the bytes first (files in a tree use octet-stream), while the artifact record has the real one."""
         params = {"Bucket": self.bucket, "Key": self.key(sha256)}
         if filename:
             safe = re.sub(r"[^A-Za-z0-9._-]", "_", filename)
             params["ResponseContentDisposition"] = f'attachment; filename="{safe}"'
+        elif media_type:
+            params["ResponseContentDisposition"] = "attachment"
+        if media_type:
+            params["ResponseContentType"] = safe_media_type(media_type)
         return self.client.generate_presigned_url("get_object", Params=params, ExpiresIn=expires_s)

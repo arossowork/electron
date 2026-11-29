@@ -4,6 +4,7 @@ import { defineConfig } from "@playwright/test";
 // HWPLATFORM_DEV_AUTO_VERIFY=true is required so the test can sign up without reading an e-mail.
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "demo.spec.ts", // `npm run e2e:demo` runs it (playwright.demo.config.ts)
   timeout: 60_000,
   retries: 0,
   workers: 1,

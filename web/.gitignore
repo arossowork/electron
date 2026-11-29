@@ -2,3 +2,10 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+
+# demo mode: the files that `npm run demo:assets` generates from a built project (SVGs, GLB, net map, BOM) stay out of git;
+# the README and the two hand-edited text fixtures (REPORT.md, status.json) are committed
+src/demo/assets/*
+!src/demo/assets/README.md
+!src/demo/assets/REPORT.md
+!src/demo/assets/status.json

@@ -181,7 +181,33 @@ changes an undeclared section and gets identical outputs (a too-narrow key gives
 | layout_attempt | sch | layout, repair, router | seeds, iters, passes, k, seed0 | krt, freerouting, kicad-cli | `board`, `drc`=`<name>.drc.json`, `placement`, `krt_log`, `metrics` |
 | layout_select | all `layout_attempt` | - | - | kicad-cli | as `layout` today: `board`, `drc`, `placement`, `dru`, `project`; `state_out`: placement, layout_history |
 | post | layout_select, sim | - | - | ngspice | `post` (tree) |
-| fab | layout_select, sch | - | - | kicad-cli | `fab` (tree: gerbers, drill, `bom.csv`, `cpl.csv`, `positions.csv`) |
+| fab | layout_select, sch | - | - | kicad-cli, kicad-libs | `fab` (tree: gerbers, drill, `bom.csv`, `cpl.csv`, `positions.csv`) and the viewer files one by one, artifacts `fab/<key>` (2.3.1) |
+
+#### 2.3.1 The `fab` viewer files
+
+A browser reads only top-level run artifacts (`<stage>/<output key>`), not the files inside the `fab` tree, so the
+`fab` stage declares the viewer files as outputs of their own, besides the tree. `collect()` stores a file with the
+media type of its extension (`.svg` `image/svg+xml`, `.png` `image/png`, `.pdf` `application/pdf`, `.glb`
+`model/gltf-binary`, `.csv` `text/csv`, `.json` `application/json`, else `application/octet-stream`; `hwflow.artifacts.
+media_type_for`) and leaves out an output the stage did not write. Stage `fab` has `version` 2.
+
+| Artifact | File in `fab/` | Media type | Optional |
+|---|---|---|---|
+| `fab/fab` | the whole directory | `application/vnd.hwflow.tree+json` | no |
+| `fab/board_glb` | `pcb.glb` (board, component models, silkscreen, soldermask; no tracks or zones) | `model/gltf-binary` | yes (tool failure; a part whose model is not in the worker image is drawn without it, see `WITH_3D_MODELS` in docs/platform-k8s.md) |
+| `fab/board_png` | `pcb_3d_top.png` (needs OpenGL) | `image/png` | yes |
+| `fab/pcb_svg`, `fab/pcb_bottom_svg` | `pcb.svg` (top), `pcb_bottom.svg` (mirrored) | `image/svg+xml` | no |
+| `fab/pcb_layer_f_cu`, `_b_cu`, `_f_silk`, `_b_silk`, `_edge` | `pcb_F_Cu.svg`, `pcb_B_Cu.svg`, `pcb_F_SilkS.svg`, `pcb_B_SilkS.svg`, `pcb_Edge_Cuts.svg` (one layer each, same board-area page, not mirrored: they stack exactly) | `image/svg+xml` | yes |
+| `fab/pcb_layer_in1_cu`, `fab/pcb_layer_in2_cu` | `pcb_In1_Cu.svg`, `pcb_In2_Cu.svg` | `image/svg+xml` | only on a 4-layer board |
+| `fab/sch_svg` | `schematic.svg` (the only sheet: hwflow writes one flat sheet; transparent background) | `image/svg+xml` | no (with the schematic) |
+| `fab/sch_pdf` | `schematic.pdf` | `application/pdf` | no |
+| `fab/bom_csv`, `fab/cpl_csv` | `bom.csv`, `cpl.csv` | `text/csv` | no |
+| `sch/sch_nets` | `<name>.sch_nets.json`, output of stage `sch` (not `fab`): the net map of the schematic, schema `hwflow.sch_nets/1` (`hwflow.schematic.netmap`, `docs/schematic.md`): per net its pins `{ref, pin, x, y}`, its wire segments, per symbol `{ref, value, x, y, bbox}`, in millimetres on the sheet, the coordinate system of `fab/sch_svg`. The web viewer highlights a net with it. Stage `sch` has `version` 2 | `application/json` | yes for the viewer (a run from before it has none; the schematic then shows without highlight) |
+
+An optional file that cannot be made is a `... optional, not produced: <reason>` line in the stage `steps`, a
+`warnings` entry of the stage result and a line in `REPORT.md`; it does not fail the stage. The presigned download
+URL carries `response-content-type`, because an object in S3 keeps the type of whoever stored its bytes first (a file
+inside a tree is stored as `application/octet-stream`).
 
 `code_modules` lists the modules of the stage (e.g. layout: `placer, gplace, routing, regionroute, seedroute,
 repair, pcb, kicad, keepout, pinaccess, padiso, corridor, partescape, budgets, diagnose, design, libs, sexpr`).
@@ -730,7 +756,7 @@ gaps. A breaking change to `data` bumps the version in `dataschema`; additive fi
 | `question.auto_answered` | question_id, stage, answers (the agent's recommended options, after the timeout; #54) |
 | `question.waiting_critical` | question_id, stage (a critical question still open after the timeout; #54) |
 | `user.message`, `agent.message` | message_id, text, user_id / message_id, text, stage, reply_to (chat, #54) |
-| `artifact.created` | name, ref (user-visible run artifacts only: REPORT.md, board, fab, manifest) |
+| `artifact.created` | name, ref (user-visible run artifacts only: REPORT.md, board, fab, manifest, the fab viewer files of 2.3.1 and `sch/sch_nets`) |
 | `design_version.created` | design_version_id, seq, source, content_sha256 |
 
 ### 5.3 Outbox (migration `0005_outbox`, #11)
@@ -801,7 +827,7 @@ owner/admin/member. New: cursor pagination `?limit=50&cursor=<id>` on lists (UUI
 | `POST /runs/{id}/cancel` | member | 202; 409 if terminal |
 | `GET /runs/{id}/events`, `GET /events` | member | SSE (5.5): one run; the whole tenant |
 | `GET /runs/{id}/artifacts` | member | `[{name, stage_key, sha256, size, media_type}]` from `run_artifacts` |
-| `GET /runs/{id}/artifacts/{name:path}` | member | 302 to a presigned GET (TTL 300 s, `response-content-disposition`); `fab` (a tree) is served as a zip built once and stored as an artifact `fab.zip` by `render_run` |
+| `GET /runs/{id}/artifacts/{name:path}` | member | 302 to a presigned GET (TTL 300 s, `response-content-disposition`, `response-content-type` = the artifact's `media_type`); `fab` (a tree) is served as a zip built once and stored as an artifact `fab.zip` by `render_run` |
 | `GET /runs/{id}/questions` | member | open and answered questions |
 | `POST /questions/{qid}/answer` | member | body `{answers: {id: value}}`; writes the answer (transaction), then signals `answer_question(QuestionAnswer{question_id, answers, answered_by})`; 409 if not open |
 | `POST /evals` | admin | body `{suite, fixtures, baseline_run_id?}`; starts `EvalWorkflow` (run kind `eval`) |

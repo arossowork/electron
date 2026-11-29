@@ -105,7 +105,7 @@ components:
     package_pitch_mm: 0.95                  # optional: datasheet pitch (check error if off by > 10 % or 0.05 mm)
     pins: {"1": VBUS, "2": GND, "3": VBUS, "5": +3V3}   # symbol pin NUMBER -> net
     nc: ["4"]                               # pins left open on purpose
-    group: power                            # schematic column and placement cluster
+    group: power                            # schematic frame (docs/schematic.md) and placement cluster
     decouples: U2                           # for capacitors: the IC this cap serves
     placement: {edge: left}                 # courtyard within 1 mm of that edge (hard), or {x: 5, y: 10, rot: 90, fixed: true}
     tolerance: 0.01                         # Monte Carlo tolerance (R 1%, C 10%, L 20% default)
