@@ -207,8 +207,9 @@ def build_plan(design: Design, libs, wires: bool = True) -> Plan:
             break
     if paper is None:
         w = PAPERS[-1][1]
-        _, _, uh = _paper_fit(groups, w)
-        paper = ("User", float(w), float(int(uh * G / 10000 + 2 * MARGIN_MM + TITLE_BLOCK_MM) + 1))
+        _, uw, uh = _paper_fit(groups, w)
+        width = max(float(w), float(int(uw * G / 10000 + 2 * MARGIN_MM) + 2))
+        paper = ("User", width, float(int(uh * G / 10000 + 2 * MARGIN_MM + TITLE_BLOCK_MM) + 1))
     off = int(MARGIN_MM / (G / 10000)) + 1
     page = Canvas(rails)
     for g in groups:

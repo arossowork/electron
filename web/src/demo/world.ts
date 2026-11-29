@@ -385,12 +385,28 @@ export class World {
 
   answer(qid: string, answers: Record<string, string>): boolean {
     const f = this.findQuestion(qid);
-    if (!f || f.q.status !== "open") return false;
-    this.setQuestion(f.run, qid, { status: "answered", answers, answered_by: fx.USER, answered_at: iso() });
-    this.emit(f.run, "question.answered", { question_id: qid, answers, answered_by: fx.USER });
-    this.unblock(f.run);
-    this.save(f.run);
-    return true;
+    if (!f) return false;
+    if (f.q.status === "open") {
+      this.setQuestion(f.run, qid, { status: "answered", answers, answered_by: fx.USER, answered_at: iso() });
+      this.emit(f.run, "question.answered", { question_id: qid, answers, answered_by: fx.USER });
+      this.unblock(f.run);
+      this.save(f.run);
+      return true;
+    }
+    if (f.q.status === "answered" && f.q.auto_answered) {
+      const now = iso();
+      this.setQuestion(f.run, qid, { answers, answered_by: fx.USER, answered_at: now, auto_answered: false, overridden_at: now });
+      this.emit(f.run, "question.answered", {
+        question_id: qid,
+        answers,
+        answered_by: fx.USER,
+        overrides_default: true,
+        default_answers: f.q.default_answers ?? {},
+      });
+      this.save(f.run);
+      return true;
+    }
+    return false;
   }
 
   /** Nobody answered in time: the recommended options are used and the run continues (ADR 0001, `question.auto_answered`). */

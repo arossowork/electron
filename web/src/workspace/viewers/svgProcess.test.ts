@@ -114,6 +114,16 @@ describe("sanitizer", () => {
     expect(html).not.toMatch(/script|foreignObject|<style|onclick|onmouseover|onload|evil|<use|<image/i);
     expect(svg.querySelector("path")).not.toBeNull();
   });
+  it("strips unsafe attributes on the root svg and external url() presentation attributes", () => {
+    const svg = sanitizeSvg(
+      `<svg ${NS} viewBox="0 0 100 50" onload="alert(1)" STYLE="fill:red"><path d="M0 0" fill="url(https://evil.example/a#x)" stroke="url(#local)"/></svg>`,
+    );
+    expect(svg.hasAttribute("onload")).toBe(false);
+    expect(svg.hasAttribute("style")).toBe(false);
+    const p = svg.querySelector("path")!;
+    expect(p.hasAttribute("fill")).toBe(false);
+    expect(p.getAttribute("stroke")).toBe("url(#local)");
+  });
   it("rejects documents that are not SVG", () => {
     expect(() => sanitizeSvg("<html><body>hi</body></html>")).toThrow();
     expect(() => sanitizeSvg("<svg><g></svg>")).toThrow();

@@ -8,6 +8,7 @@ import "../styles/three.css";
 import { CanvasEmpty, stageMessage, ViewerError, ViewerLoading } from "./CanvasStates";
 import { findArtifact, type TabProps } from "./types";
 import { ART } from "./viewers/artifactNames";
+import { DownloadButton } from "./viewers/ViewerStates";
 import { FIG, THREE_D_STAGES } from "./viewers/tabMeta";
 import { bomMatches, formatDims, partsByRef, PRESET_IDS, PRESET_LABELS, presetForKey, viewerMode, type PartInfo, type PresetId } from "./viewers/threeLogic";
 import type { BoardViewer, HoverInfo, ModelInfo } from "./viewers/threeScene";
@@ -84,9 +85,9 @@ export function ThreeDTab({ run, artifacts }: TabProps) {
     return (
       <CanvasEmpty fig={FIG.threeD} title="Three dimensions" state="failed" message="WebGL is not available in this browser, so the 3D model cannot be drawn. Turn on hardware acceleration or try another browser.">
         <div className="canvas-actions">
-          <button type="button" onClick={() => void saveArtifact(run.id, glb)}>
-            <IconDownload /> Download GLB
-          </button>
+          <DownloadButton run={run} artifact={glb} filename={glb.name.split("/").pop() ?? "board.glb"}>
+            Download GLB
+          </DownloadButton>
         </div>
       </CanvasEmpty>
     );
@@ -151,7 +152,7 @@ function StaticRender({ run, png, glb, reason }: { run: Run; png: Artifact; glb?
       <p className="viewer-fig label three-note">{reason}: showing the static top render{glb ? "" : "."}</p>
       {glb && (
         <div className="viewer-toolbar" role="toolbar" aria-label="3D view controls">
-          <button type="button" className="ghost vbtn" onClick={() => void saveArtifact(run.id, glb)}>
+          <button type="button" className="ghost vbtn" onClick={() => void saveArtifact(run.id, glb).catch(setErr)}>
             <IconDownload /> GLB
           </button>
         </div>
@@ -187,14 +188,17 @@ function ThreeViewer({ run, glb, artifacts }: { run: Run; glb: Artifact; artifac
   const bomFile = findArtifact(artifacts, ART.bomCsv);
   const bomArtifact = bomFile && bomFile.size <= MAX_BOM_BYTES ? bomFile : undefined;
   const bomName = bomArtifact?.name;
+  const glbRef = useRef(glb);
+  glbRef.current = glb;
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    const curGlb = glbRef.current;
     const ac = new AbortController();
     let viewer: BoardViewer | null = null;
     let dead = false;
-    setPhase({ k: "loading", p: { stage: "download", loaded: 0, total: glb.size } });
+    setPhase({ k: "loading", p: { stage: "download", loaded: 0, total: curGlb.size } });
     setInfo(null);
     setHover(null);
     setSelected(null);
@@ -206,7 +210,7 @@ function ThreeViewer({ run, glb, artifacts }: { run: Run; glb: Artifact; artifac
     (async () => {
       try {
         const [buffer, mod] = await Promise.all([
-          fetchGlb(run.id, glb, ac.signal, (p) => !dead && setPhase({ k: "loading", p })),
+          fetchGlb(run.id, curGlb, ac.signal, (p) => !dead && setPhase({ k: "loading", p })),
           import("./viewers/threeScene"),
         ]);
         if (dead) return;
@@ -237,7 +241,7 @@ function ThreeViewer({ run, glb, artifacts }: { run: Run; glb: Artifact; artifac
       viewerRef.current = null;
       viewer?.dispose();
     };
-  }, [run.id, glb, attempt]);
+  }, [run.id, glb.name, glb.sha256, glb.size, attempt]);
 
   // value and part number for the chip; a failure only means the chip shows the reference alone
   useEffect(() => {

@@ -21,6 +21,7 @@ EXPECTED_TYPES = {"fab": "application/vnd.hwflow.tree+json", "board_glb": "model
 def test_fab_declares_the_tree_and_every_viewer_file():
     spec = STAGE_SPECS["fab"]
     assert spec.outputs is FAB_OUTPUTS and spec.version >= 2
+    assert "kicad-libs" in spec.tools  # kicad._env() probes kicad_share/3dmodels for the GLB export
     assert spec.outputs["fab"] == "fab"  # the fab package tree stays
     files = {k: v for k, v in spec.outputs.items() if k != "fab"}
     assert all(v.startswith("fab/") and "{" not in v for v in files.values())  # fixed names, inside the tree
@@ -104,6 +105,14 @@ def _board(tmp_path, inner: bool) -> Path:
 def test_board_layers_reads_the_layer_table(tmp_path):
     assert {"In1.Cu", "In2.Cu"} <= kicad._board_layers(_board(tmp_path, True))
     assert not {"In1.Cu", "In2.Cu"} & kicad._board_layers(_board(tmp_path, False))
+    # 2-space indented sexpr.dumps() format beyond 4000 bytes still matches the layers block
+    spaced = tmp_path / "spaced.kicad_pcb"
+    spaced.write_text(
+        '(kicad_pcb (version 20241229)\n'
+        + '  ' + ('(property "pad" "' + 'x' * 80 + '")\n  ') * 50
+        + '(layers\n    (0 "F.Cu" signal)\n    (4 "In1.Cu" signal)\n    (2 "B.Cu" signal)\n  )\n)\n'
+    )
+    assert {"F.Cu", "In1.Cu", "B.Cu"} <= kicad._board_layers(spaced)
 
 
 def test_export_fab_writes_one_svg_per_layer_the_board_has_and_one_schematic_sheet(tmp_path, monkeypatch):

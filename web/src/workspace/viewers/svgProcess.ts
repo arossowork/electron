@@ -149,7 +149,7 @@ export const STYLE_ATTR = "data-hw-style";
 
 /** `style="..."` to `data-hw-style="..."`, inside tags only (text content is left alone). */
 export function hideStyleAttrs(text: string): string {
-  return text.replace(/<[A-Za-z][^>]*>/g, (tag) => (tag.includes("style") ? tag.replace(/(\s)style(\s*=\s*["'])/g, `$1${STYLE_ATTR}$2`) : tag));
+  return text.replace(/<[A-Za-z][^>]*>/g, (tag) => (/style/i.test(tag) ? tag.replace(/(\s)style(\s*=\s*["'])/gi, `$1${STYLE_ATTR}$2`) : tag));
 }
 
 /** Parse and sanitize SVG text in place. Throws when the text is not an SVG document. */
@@ -168,14 +168,25 @@ export function sanitizeSvg(text: string): SVGSVGElement {
   });
   // belt and braces on top of DOMPurify: no script or foreign content may survive, on-handlers least of all
   if (root.querySelector("script, foreignObject, style, iframe, object, embed, use, image, a")) throw new Error("unsafe SVG");
-  const all = root.getElementsByTagName("*");
-  for (let i = 0; i < all.length; i++) {
-    const attrs = all[i].attributes;
+  const cleanAttrs = (el: Element) => {
+    const attrs = el.attributes;
     for (let j = attrs.length - 1; j >= 0; j--) {
-      const name = attrs[j].name.toLowerCase();
-      if (name.startsWith("on") || name === "href" || name === "xlink:href") all[i].removeAttribute(attrs[j].name);
+      const attr = attrs[j];
+      const name = attr.name.toLowerCase();
+      if (
+        name.startsWith("on") ||
+        name === "href" ||
+        name === "xlink:href" ||
+        name === "style" ||
+        (name !== STYLE_ATTR && /url\s*\(/i.test(attr.value) && !safeValue(attr.value))
+      ) {
+        el.removeAttribute(attr.name);
+      }
     }
-  }
+  };
+  cleanAttrs(root);
+  const all = root.getElementsByTagName("*");
+  for (let i = 0; i < all.length; i++) cleanAttrs(all[i]);
   return root as unknown as SVGSVGElement;
 }
 

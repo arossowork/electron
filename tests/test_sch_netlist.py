@@ -28,8 +28,10 @@ DESIGNS = {
     "home_thermostat_3": ROOT / "projects" / "home-thermostat-3",
 }
 needs_kicad = pytest.mark.skipif(not bool(get_settings().tools.kicad_cli), reason="kicad-cli not installed")
-needs_designs = pytest.mark.skipif(not all((p / "design.yaml").exists() for p in DESIGNS.values()),
-                                   reason="design not in this checkout")
+needs_designs = pytest.mark.skipif(
+    not all((p / "design.yaml").exists() for p in DESIGNS.values()) or not bool(get_settings().paths.kicad_share),
+    reason="design or KiCad libraries not in this checkout",
+)
 _CACHE: dict = {}
 
 

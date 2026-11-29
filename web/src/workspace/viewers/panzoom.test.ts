@@ -28,8 +28,13 @@ describe("fitView", () => {
     // overlays larger than the viewport are ignored
     expect(fitView({ w: 100, h: 100 }, content, 4, Infinity, { l: 90, t: 0, r: 90, b: 0 }).scale).toBeGreaterThan(0);
   });
-  it("survives an empty viewport", () => {
+  it("survives an empty or tiny viewport without recursing", () => {
     expect(fitView({ w: 0, h: 0 }, content)).toEqual({ scale: 1, x: 0, y: 0 });
+    const tiny = fitView({ w: 6, h: 500 }, { w: 100, h: 100 });
+    expect(tiny.scale).toBeCloseTo(0.06);
+    expect(tiny.x).toBeCloseTo(0);
+    const tinyInset = fitView({ w: 6, h: 6 }, { w: 100, h: 100 }, 24, Infinity, { l: 10, t: 10, r: 0, b: 0 });
+    expect(tinyInset.scale).toBeCloseTo(0.06);
   });
 });
 

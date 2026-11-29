@@ -77,7 +77,7 @@ export function activePreset(visible: Record<string, boolean>, flipped: boolean,
   for (const id of ["top", "bottom", "copper"] as PresetId[]) {
     const p = applyPreset(id, defs);
     if (p.flipped !== undefined && p.flipped !== flipped) continue;
-    if (defs.every((d) => !!visible[d.id] === p.visible[d.id])) return id;
+    if (defs.every((d) => (visible[d.id] !== false) === p.visible[d.id])) return id;
   }
   return null;
 }

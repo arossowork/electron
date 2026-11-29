@@ -7,7 +7,7 @@
 | Route | What |
 |---|---|
 | `/login`, `/signup`, `/verify?token=` | Sign in; sign up (with `HWPLATFORM_DEV_AUTO_VERIFY=true` the account exists at once and the UI signs in, otherwise it asks for the e-mailed token); verify |
-| top bar | Projects, Evals, Settings, tenant switch (asks for the password: the API issues tenant-scoped tokens by `login` with `tenant_id`), theme toggle, sign out |
+| top bar | Projects, Evals, Settings, tenant switch (exchanges the current session via `/auth/switch-tenant` for a token scoped to the selected tenant), theme toggle, sign out |
 | `/projects`, `/projects/:id` | Project list and create; design versions (drag and drop or choose `design.yaml`, `requirements.yaml`, `*.md` notes, a `.tar.gz` bundle), start a run, runs with status and verdict (refreshed from the project SSE stream) |
 | `/evals`, `/evals/:id` | Evaluations of the tenant (suite, status, verdict); the selected one lists its design runs, owners and admins can promote a succeeded one as the baseline, and its `report` renders as Markdown (the same sanitizing as a run report) |
 | `/runs/:id` | The run workspace (below): conversation rail and a tabbed canvas, live over SSE |
@@ -105,7 +105,7 @@ The viewers read these names, all in `workspace/viewers/artifactNames.ts` (`ART`
 | `sch/schematic`, `layout_select/board` | Schematic, PCB | the raw KiCad files, offered as a download when no SVG exists |
 | `score.json` | Overview | the score tiles |
 
-All per-layer SVGs share one framing (`pcb export svg --mode-multi --page-size-mode 2`), so the viewer stacks them without any alignment. `viewers/availability.ts` decides from the stage state and the artifact list whether a viewer shows its file, waits ("Available when the layout stage completes") or explains that the file is missing.
+All per-layer SVGs share one framing (`pcb export svg --mode-single --page-size-mode 2`), so the viewer stacks them without any alignment. `viewers/availability.ts` decides from the stage state and the artifact list whether a viewer shows its file, waits ("Available when the layout stage completes") or explains that the file is missing.
 
 KiCad writes `style="..."` attributes on nearly every SVG element. The viewers never insert the raw text: `viewers/svgProcess.ts` renames the attribute to `data-hw-style` in the text before `DOMParser` sees it, then converts the declarations to presentation attributes and classes and sanitizes the tree (see CSP below).
 
@@ -211,6 +211,6 @@ No worker runs in this stack (workflows are #9/#15), so a started run stays `que
 
 `npm run shots` runs `scripts/screenshots.mjs [outDir] [baseUrl]` (defaults `/tmp/hwflow-shots` and `http://localhost:5174`) against a demo server (`npm run dev:demo`). It writes PNGs at 1440 by 900 with reduced motion, so the 3D camera and the frame animation do not make shots differ between runs: every workspace tab of the finished run in dark, Overview, Schematic, PCB and 3D in light, the running run, the projects list, a project, settings and login, and three views at 600 px. It fails on any console error. Look at the files after a UI change; that is how the layout problems of this pass (a cut off BOM column, pours that covered the board) were found.
 
-## The old local UI
+## The local UI (`ui/`)
 
-`ui/server.py` and `ui/static/` (the local UI with no login that drives `claude -p`) are deprecated and will be removed once the platform runs the agent (#15). Its useful views live on here: report rendering, questions, artifacts. The shell and agent access of `ui/server.py` is deliberately not ported.
+`ui/server.py` and `ui/static/` remain the local single-user UI (no login, drives local `claude -p` and covers both the PCB flow and the `icflow` chip side; see `README.md` and `docs/architecture.md`). `web/` is the multi-tenant hosted platform UI on `/api/v1`; the local shell and direct agent process access of `ui/server.py` are deliberately not ported here.

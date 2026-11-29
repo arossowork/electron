@@ -27,11 +27,15 @@ export const NO_INSETS: Insets = { l: 0, t: 0, r: 0, b: 0 };
  * around it. Never zooms in past `maxFit`.
  */
 export function fitView(vp: Size, content: Size, pad = 24, maxFit = Infinity, inset: Insets = NO_INSETS): View {
+  if (vp.w <= 0 || vp.h <= 0 || content.w <= 0 || content.h <= 0) return { scale: 1, x: 0, y: 0 };
   const aw = vp.w - inset.l - inset.r;
   const ah = vp.h - inset.t - inset.b;
-  if (aw <= 2 * pad || ah <= 2 * pad || content.w <= 0 || content.h <= 0) {
-    if (vp.w <= 0 || vp.h <= 0 || content.w <= 0 || content.h <= 0) return { scale: 1, x: 0, y: 0 };
-    return fitView(vp, content, Math.min(pad, 4), maxFit); // overlays leave no room: ignore them
+  if (aw <= 2 * pad || ah <= 2 * pad) {
+    if (inset.l || inset.r || inset.t || inset.b) {
+      return fitView(vp, content, Math.min(pad, 4), maxFit); // overlays leave no room: ignore them
+    }
+    const s = Math.min(maxFit, Math.max(1e-4, Math.min(vp.w / content.w, vp.h / content.h)));
+    return { scale: s, x: (vp.w - content.w * s) / 2, y: (vp.h - content.h * s) / 2 };
   }
   const s = Math.min(maxFit, Math.max(1e-4, Math.min((aw - 2 * pad) / content.w, (ah - 2 * pad) / content.h)));
   return { scale: s, x: inset.l + (aw - content.w * s) / 2, y: inset.t + (ah - content.h * s) / 2 };

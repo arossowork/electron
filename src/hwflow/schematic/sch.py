@@ -131,8 +131,7 @@ def _emit(design: Design, libs, plan: Plan, w: Canvas) -> list:
 
     for part in plan.parts:
         embed(part.comp.get("symbol"))
-    used_kinds = sorted({p.kind for p in w.powers} | ({plan.rails.kinds[n] for n in plan.flags if n in plan.rails}
-                                                      if plan.flags else set()))
+    used_kinds = sorted({p.kind for p in w.powers} | {plan.rails.kinds.get(n, "pos") for n in plan.flags})
     for k in used_kinds:
         embed(POWER_SYMBOL[k])
     if plan.flags:
@@ -184,7 +183,6 @@ def _emit(design: Design, libs, plan: Plan, w: Canvas) -> list:
     # PWR_FLAG blocks: a flag on the pin of a power symbol of the net
     if plan.flags and plan.flag_box:
         fx, fy, fw, fh = plan.flag_box
-        cell = max(8, max(len(n) for n in plan.flags) * 1 + 4)
         per_row = 6
         cell = (fw - 2 * PAD) // min(per_row, len(plan.flags))
         items.append(["text", Q("ERC FLAGS"), ["exclude_from_sim", "no"],
@@ -193,6 +191,7 @@ def _emit(design: Design, libs, plan: Plan, w: Canvas) -> list:
         items.append(["rectangle", ["start", mm(fx * G), mm(fy * G)], ["end", mm((fx + fw) * G), mm((fy + fh) * G)],
                       ["stroke", ["width", 0.15], ["type", "dash"], ["color", 150, 150, 150, 1]],
                       ["fill", ["type", "none"]], ["uuid", uid()]])
+        pwr_base = max(900, len(w.powers))
         for i, net in enumerate(plan.flags):
             r, col = divmod(i, per_row)
             nx = fx + PAD + col * cell + cell // 2
@@ -202,7 +201,7 @@ def _emit(design: Design, libs, plan: Plan, w: Canvas) -> list:
             x, y = mm(nx * G), mm(ny * G)
             base_down = kind == "ground"
             prot = 0 if base_down == down else 180
-            ref = f"#PWR{900 + i + 1:03d}"
+            ref = f"#PWR{pwr_base + i + 1:03d}"
             tx = mm(nx * G)
             ty = mm((ny + (3 if down else -3)) * G)
             props = [_prop("Reference", ref, x, y, hide=True), _prop("Value", net, tx, ty, justify="center"),

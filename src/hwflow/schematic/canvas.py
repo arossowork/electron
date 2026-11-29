@@ -549,6 +549,8 @@ class Canvas:
             if path is None:
                 failed.append(other)
                 continue
+            for n in path:
+                self.occ[n] = net
             self.add_edges(net, path)
             base = self.node_tree[path[0]]
             rest = [c for c in rest if self.node_tree[min(c.nodes)] is not base]
@@ -623,7 +625,8 @@ class Canvas:
             self.trees.remove(tree)
             for n in tree.nodes:
                 self.node_tree.pop(n, None)
-            gone = [lb for lb in self.labels if lb.net == net and (lb.x // G, lb.y // G) in tree.nodes]
+            gone = [lb for lb in self.labels if lb.net == net and lb.x % G == 0 and lb.y % G == 0
+                    and (lb.x // G, lb.y // G) in tree.nodes]
             for lb in gone:
                 self.labels.remove(lb)
                 anchor = (lb.x // G, lb.y // G)
@@ -651,7 +654,8 @@ class Canvas:
             self.unwire(net)
 
     def named(self, tree: Tree) -> bool:
-        return any(lb.net == tree.net and (lb.x // G, lb.y // G) in tree.nodes for lb in self.labels)
+        return any(lb.net == tree.net and lb.x % G == 0 and lb.y % G == 0 and (lb.x // G, lb.y // G) in tree.nodes
+                   for lb in self.labels)
 
     # ------------------------------------------------------------------ finish, move, merge
     def finish(self) -> None:

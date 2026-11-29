@@ -41,6 +41,8 @@ export function useRunData(runId: string): RunData {
     const ac = new AbortController();
     let t: ReturnType<typeof setTimeout> | undefined;
     let artifactsStale = false;
+    let chatStale = false;
+    setCritical(new Set());
     setLog([]);
     void follow({
       path: `/runs/${runId}/events`,
@@ -62,12 +64,16 @@ export function useRunData(runId: string): RunData {
           }
         }
         if (m.event === "artifact.created") artifactsStale = true;
+        if (m.event === "user.message" || m.event === "agent.message") chatStale = true;
         if (m.event !== "stage.progress") {
           clearTimeout(t);
           t = setTimeout(() => {
             void reloads.current.run();
             void reloads.current.q();
-            if (m.event === "user.message" || m.event === "agent.message") void reloads.current.chat();
+            if (chatStale) {
+              chatStale = false;
+              void reloads.current.chat();
+            }
             if (artifactsStale) {
               artifactsStale = false;
               void reloads.current.arts();

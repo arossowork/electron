@@ -58,12 +58,13 @@ FROM ${UBUNTU} AS models
 ARG DEBIAN_FRONTEND=noninteractive
 ARG WITH_3D_MODELS=common
 ARG MODEL_MAX_KB=600
+COPY deploy/images/prune-3dmodels.sh deploy/images/3dmodels-common.txt /prune/
 RUN mkdir -p /pkg && if [ "$WITH_3D_MODELS" != none ]; then \
       apt-get update && apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates \
    && add-apt-repository -y ppa:kicad/kicad-10.0-releases && apt-get update \
-   && cd /tmp && apt-get download kicad-packages3d && dpkg -x kicad-packages3d_*.deb /pkg; fi
-COPY deploy/images/prune-3dmodels.sh deploy/images/3dmodels-common.txt /prune/
-RUN sh /prune/prune-3dmodels.sh "$WITH_3D_MODELS" /pkg/usr/share/kicad/3dmodels /out /prune/3dmodels-common.txt "$MODEL_MAX_KB"
+   && cd /tmp && apt-get download kicad-packages3d && dpkg -x kicad-packages3d_*.deb /pkg; fi \
+ && sh /prune/prune-3dmodels.sh "$WITH_3D_MODELS" /pkg/usr/share/kicad/3dmodels /out /prune/3dmodels-common.txt "$MODEL_MAX_KB" \
+ && rm -rf /pkg /tmp/kicad-packages3d_*.deb /var/lib/apt/lists/*
 
 # ---------------------------------------------------------------------------------------------- runtime
 FROM ${UBUNTU} AS runtime

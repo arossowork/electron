@@ -52,6 +52,7 @@ async function artifact(runId: string, name: string): Promise<Response> {
   if (!f || !listed) return err(404, "artifact not found");
   if (f.url) {
     const res = await fetch(f.url);
+    if (!res.ok) return err(res.status, "artifact asset unavailable");
     return new Response(await res.blob(), { status: 200, headers: { "content-type": f.media_type } });
   }
   return text(name === "REPORT.md" ? withSampleNote(runId, f.text ?? "") : (f.text ?? ""), f.media_type);

@@ -154,7 +154,7 @@ def _board_layers(pcb: Path) -> set[str]:
     """The layer names of the board's `(layers ...)` table (inner copper only when the board has it)."""
     import re
     head = Path(pcb).read_text(errors="replace")
-    m = re.search(r"\(layers\s(.*?)\n\t\)", head, re.S)
+    m = re.search(r"\(layers\s(.*?)\n[ \t]+\)", head, re.S)
     return set(re.findall(r'\(\d+\s+"([^"]+)"', m.group(1) if m else head[:4000]))
 
 

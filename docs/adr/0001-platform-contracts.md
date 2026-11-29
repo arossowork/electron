@@ -181,7 +181,7 @@ changes an undeclared section and gets identical outputs (a too-narrow key gives
 | layout_attempt | sch | layout, repair, router | seeds, iters, passes, k, seed0 | krt, freerouting, kicad-cli | `board`, `drc`=`<name>.drc.json`, `placement`, `krt_log`, `metrics` |
 | layout_select | all `layout_attempt` | - | - | kicad-cli | as `layout` today: `board`, `drc`, `placement`, `dru`, `project`; `state_out`: placement, layout_history |
 | post | layout_select, sim | - | - | ngspice | `post` (tree) |
-| fab | layout_select, sch | - | - | kicad-cli | `fab` (tree: gerbers, drill, `bom.csv`, `cpl.csv`, `positions.csv`) and the viewer files one by one, artifacts `fab/<key>` (2.3.1) |
+| fab | layout_select, sch | - | - | kicad-cli, kicad-libs | `fab` (tree: gerbers, drill, `bom.csv`, `cpl.csv`, `positions.csv`) and the viewer files one by one, artifacts `fab/<key>` (2.3.1) |
 
 #### 2.3.1 The `fab` viewer files
 

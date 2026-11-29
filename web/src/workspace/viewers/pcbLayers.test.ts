@@ -34,5 +34,8 @@ describe("layers", () => {
     expect(activePreset(applyPreset("bottom", defs).visible, true, defs)).toBe("bottom");
     expect(activePreset(applyPreset("bottom", defs).visible, false, defs)).toBeNull();
     expect(activePreset(applyPreset("copper", defs).visible, true, defs)).toBe("copper");
+    // missing keys default to visible, matching PcbTab
+    const { fcu: _, ...copperMissingFcu } = applyPreset("copper", defs).visible;
+    expect(activePreset(copperMissingFcu, true, defs)).toBe("copper");
   });
 });

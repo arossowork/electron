@@ -290,7 +290,8 @@ def _specs() -> dict[str, StageSpec]:
                   tools=("ngspice", "kicad-libs"), outputs={"post": "post"}, run=_run_post, summarize=_summary(()),
                   **common),
         StageSpec(name="fab", queue="hwflow-verify", project_files=_rel_inputs, upstream=("layout_select", "sch"),
-                  state_in=(), settings_groups=(), params=(), code_modules=CODE["fab"], tools=("kicad-cli",),
+                  state_in=(), settings_groups=(), params=(), code_modules=CODE["fab"],
+                  tools=("kicad-cli", "kicad-libs"),
                   outputs=FAB_OUTPUTS, run=_run_fab, summarize=_summary(("steps",)), **{**common, "version": 2}),
     ]}
 
