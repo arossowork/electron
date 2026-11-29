@@ -69,7 +69,7 @@ Still cyclic through lazy imports, each inside one package (the layer contracts 
 
 ## Contracts (`pyproject.toml`, `[tool.importlinter]`)
 
-1. `hwflow` imports nothing from `hwharness`, `hwplatform`, `harness`, `ui`, `evals`.
+1. `hwflow` imports nothing from `hwharness`, `hwplatform`, `icflow`, `harness`, `ui`, `evals`.
 2. No engine package imports `hwflow.cli`.
 3. Layers: `pipeline` > `verify` > `layout` > `sim | schematic` > `core`.
 4. `hwflow.fw` imports none of sim, schematic, layout, verify, pipeline, commands, cli.
@@ -77,6 +77,8 @@ Still cyclic through lazy imports, each inside one package (the layer contracts 
 6. `pipeline` and `commands` do not import `cli`.
 7. The contract modules the platform imports (`hwflow.artifacts`, `hwflow.ids`, `hwflow.runs`) are
    stdlib-only: no engine package, no yaml/pydantic. They sit outside the layers (any layer may import them).
+8. `icflow` imports nothing from `hwharness`, `hwplatform`, `harness`, `ui`, `evals`; no `icflow` package imports
+   `icflow.cli`; and lower `icflow` packages (`core`, `tools`, `thermal`, `profiles`) do not import `icflow.pipeline`.
 
 There are no `ignore_imports`. A layer violation is fixed by moving the shared code down, not by an exception.
 

@@ -89,6 +89,7 @@ GATE_TRUE_FAILS = ("oshw_b_parasite", "oshw_rocketbeacon")
 
 
 @pytest.mark.slow
+@needs_router
 @pytest.mark.parametrize("name", sorted(GATE_FALSE_POSITIVES) + list(GATE_TRUE_FAILS))
 def test_gate_route_check_clears_only_the_false_positive(name, tmp_path):
     """The floorplan routes each congestion-gate spot as a cutout before it sends a design back (floorplan.
@@ -131,9 +132,9 @@ def _check(case):
     # a generous budget, not a tight wall time
     budget = max(120.0, 5 * e["fast"]["seconds"]["check"])
     assert f["seconds"]["check"] <= budget, f"check {f['seconds']['check']} s > {budget:.0f} s"
-    assert got["ok"] == want["ok"]
+    assert got["ok"] == want["ok"], got
     assert got["errors"] == want["errors"], got
-    assert got["codes"] == want["codes"]
+    assert got["codes"] == want["codes"], got
 
 
 FAST_CHECK = [c for c in CASES if (lc.expected(c).get("tiers") or {}).get("check") == "fast"]

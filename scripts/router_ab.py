@@ -7,7 +7,12 @@
 Run dir layout (evals/harness.py): <run_dir>/<fixture>__<model>__t<N>/{score.json, proj/build/{status.json,*.kicad_pcb}}.
 Layout time: status.json timing.stages.layout.s (stage wall time, incl. DRC); fallback layout.seconds.
 """
-import argparse, json, math, re, statistics, sys
+import argparse
+import json
+import math
+import re
+import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
