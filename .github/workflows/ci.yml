@@ -22,7 +22,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run ruff check src harness tests evals ui scripts
+      - run: uv run ruff check src harness tests evals ui scripts chip
       - run: uv run --all-packages lint-imports
 
   test:
@@ -50,7 +50,7 @@ jobs:
     # (cold == cached full build of examples/sensor_preamp, a few minutes). Tests that need KRT still skip.
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       FREEROUTING_VERSION: "2.5.0"
     steps:
